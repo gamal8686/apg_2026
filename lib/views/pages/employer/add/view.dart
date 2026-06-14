@@ -89,7 +89,7 @@ class _AddEmployerViewState extends State<AddEmployerView> {
                             );
                             if (resp != null) {
                               setState(() {
-                                cubit.imageFile = File(resp.path);
+                                cubit.pickImage(File(resp.path));
                               });
                             }
                           },

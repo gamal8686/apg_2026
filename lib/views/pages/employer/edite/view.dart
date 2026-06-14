@@ -75,7 +75,7 @@ class _EditeEmployerViewState extends State<EditeEmployerView> {
                             source: ImageSource.gallery,
                           );
                           if (resp != null) {
-                            cubit.imageFile = File(resp.path);
+                            cubit.pickImage(File(resp.path));
                           }
                         },
                         child: cubit.imageFile != null

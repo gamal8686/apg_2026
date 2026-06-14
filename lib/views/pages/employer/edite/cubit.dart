@@ -1,5 +1,3 @@
-
-
 import 'dart:io';
 
 import 'package:company_apg_2026/views/pages/employer/edite/state.dart';
@@ -15,12 +13,18 @@ import 'model.dart';
 
 class EditEmployerCubit extends Cubit<EditEmployerState> {
   final int employeeId;
+
   EditEmployerCubit(this.employeeId) : super(EditEmployerLoadingState()) {
-    Future.delayed(Duration.zero, () async{
-      getDepartments();
-      getShifts();
-      getEmployeeData();
+    Future.delayed(Duration.zero, () async {
+      init();
     });
+  }
+
+  Future<void> init() async {
+    await getDepartments();
+    await getShifts();
+    await getEmployeeData();
+    emit(EditEmployerUpdateState());
   }
 
   final nameController = TextEditingController(text: '  Gamal osama');
@@ -67,6 +71,7 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
 
     emit(EditEmployerUpdateState());
   }
+
   Future<void> getEmployeeData() async {
     final response = await Supabase.instance.client
         .from('employees')
@@ -82,8 +87,8 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
     salaryController.text = response['salary'].toString();
     nationalIdController.text = response['national_id'] ?? '';
 
-    status = response['status']?? 'active';
-    role = response['role']??'employee';
+    status = response['status'] ?? 'active';
+    role = response['role'] ?? 'employee';
     departmentId = response['department_id'];
     shiftId = response['shift_id'];
     departmentId = response['department_id'];
@@ -91,6 +96,7 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
 
     emit(EditEmployerUpdateState());
   }
+
   Future<String> uploadImage() async {
     if (imageFile == null) return '';
 
@@ -105,12 +111,12 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
         .getPublicUrl(fileName);
 
     return imageUrl;
+
   }
 
   void changeShift(int? value) {
     shiftId = value;
     emit(EditEmployerUpdateState());
-
   }
 
   void changeDepartment(int? value) {
@@ -119,8 +125,6 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
   }
 
   Future<void> getShifts() async {
-
-
     final response = await Supabase.instance.client.from('shifts').select();
 
     print("SHIFTS RESPONSE: $response");
@@ -144,20 +148,21 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
         await Supabase.instance.client
             .from('employees')
             .update({
-          'employee_number': numberController.text,
-          'name': nameController.text,
-          'phone': phoneController.text,
-          'address': addressController.text,
-          'department_id': departmentId,
-          'shift_id': shiftId,
-          'job_title': jobTitleController.text,
-          'salary': salaryController.text,
-          'national_id': nationalIdController.text,
-          'status': status,
-          'role': role,
-          if (imageUrl != null) 'image': imageUrl,
-        })
+              'employee_number': numberController.text,
+              'name': nameController.text,
+              'phone': phoneController.text,
+              'address': addressController.text,
+              'department_id': departmentId,
+              'shift_id': shiftId,
+              'job_title': jobTitleController.text,
+              'salary': salaryController.text,
+              'national_id': nationalIdController.text,
+              'status': status,
+              'role': role,
+              if (imageUrl != null) 'image': imageUrl,
+            })
             .eq('id', employeeId);
+        await getEmployeeData();
 
         emit(EditEmployerSuccessState("تم تعديل البيانات بنجاح ✅"));
 
@@ -166,5 +171,9 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
         emit(EditEmployerErrorState(e.message));
       }
     }
+  }
+  void pickImage(File file) {
+    imageFile = file;
+    emit(EditEmployerUpdateState());
   }
 }

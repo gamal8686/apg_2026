@@ -150,4 +150,8 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
       }
     }
   }
+  void pickImage(File file) {
+    imageFile = file;
+    emit(AddEmployerUpdateState());
+  }
 }

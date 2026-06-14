@@ -67,7 +67,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                 SizedBox(height: 20.h),
                 Center(
                   child: ClipOval(
-                    child: AppImage(path: widget.pass ?? '', height: 100.h),
+                    child: AppImage(path: widget.pass ?? 'edite_image.png', height: 100.h),
                   ),
                 ),
                 SizedBox(height: 10.h),
