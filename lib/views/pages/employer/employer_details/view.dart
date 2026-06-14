@@ -7,6 +7,7 @@ import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/components/app_container_par.dart';
 import '../../../../core/components/app_divider.dart';
 import '../../../../core/components/app_employer_icon.dart';
@@ -19,16 +20,53 @@ import 'cubit.dart';
 
 class EmployerDetailsView extends StatefulWidget {
   final String? pass;
+  final int employeeId;
 
-  const EmployerDetailsView({super.key, this.pass});
+  const EmployerDetailsView({
+    super.key,
+    this.pass,
+    required this.employeeId,
+  });
 
   @override
   State<EmployerDetailsView> createState() => _EmployerDetailsViewState();
 }
 
 class _EmployerDetailsViewState extends State<EmployerDetailsView> {
+  Map<String, dynamic>? employeeData;
+  List<Map<String, dynamic>> penalties = [];
+  Future<void> getEmployeeData() async {
+    final resp = await Supabase.instance.client
+        .from('employees')
+        .select()
+        .eq('id', widget.employeeId)
+        .single();
+    print(resp);
+setState(() {
+  employeeData = resp;
+});
 
+  }
+  //todo
+  Future<void> getPenalties() async {
+    final penaltiesResp = await Supabase.instance.client
+        .from('penalties')
+        .select()
+        .eq('employee_id', widget.employeeId);
 
+    print(penaltiesResp);
+
+    setState(() {
+      penalties = penaltiesResp;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    getEmployeeData();
+    getPenalties();
+  }
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -73,11 +111,12 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                 SizedBox(height: 10.h),
                 Row(
                   mainAxisSize: MainAxisSize.min,
+                  spacing: 5.w,
                   children: [
-                    AppImage(path: 'email.png', height: 20.h),
+                    AppImage(path: 'profile.svg', height: 20.h),
                     SizedBox(width: 10.w),
                     Text(
-                      'swemad2004@gmail.com ',
+                        employeeData?['name'] ?? '...loading',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15.sp,
@@ -90,11 +129,12 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                 SizedBox(height: 10.h),
                 Row(
                   mainAxisSize: MainAxisSize.min,
+                  spacing: 5.w,
                   children: [
                     AppImage(path: 'phone.png', height: 20.h),
                     SizedBox(width: 10.w),
                     Text(
-                      '01065953330',
+                      employeeData?['phone'] ?? '...loading',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15.sp,
@@ -113,15 +153,15 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                       child: AppEmployerIcon(
                         pass: 'data_employer.png',
                         title: 'الاجازات',
-                        subTitle: '12 يوم',
-                        subTitle2: 'المتبقى 21',
+                        subTitle: employeeData?['holiday']?.toString() ?? '...loading',
+                        subTitle2: 'في الصندوق ${employeeData?['box']?.toString() ?? '0'} يوم',
                       ),
                     ),
                     Expanded(
                       child: AppEmployerIcon(
                         pass: 'x_employer.png',
                         title: 'الغيابات',
-                        subTitle: '3 أيام',
+                        subTitle: employeeData?['penalties_count']?.toString() ?? '...loading',
                         subTitle2: ' هذا الشهر',
                       ),
                     ),
@@ -134,7 +174,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                       child: AppEmployerIcon(
                         pass: 'wallet_employer.png',
                         title: 'الراتب',
-                        subTitle: ' 8500 جنيه',
+                        subTitle: employeeData?['salary']?.toString() ?? '...loading',
                         subTitle2: ' الصافي',
                       ),
                     ),
@@ -178,7 +218,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                           AppButton(
                             text: 'الاجازات',
                             onPressed: () {
-                              goTo(HolidayDetailsView());
+                              goTo(HolidayDetailsView(employeeId:widget.employeeId ,));
                             },
                             width: double.infinity,
                           ),

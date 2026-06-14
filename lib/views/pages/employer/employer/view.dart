@@ -177,6 +177,7 @@ class _EmployerViewState extends State<EmployerView> {
                                     goTo(
                                       EmployerDetailsView(
                                         pass: employee.image,
+                                        employeeId: employee.id,
                                       ),
                                     );
                                   } else {

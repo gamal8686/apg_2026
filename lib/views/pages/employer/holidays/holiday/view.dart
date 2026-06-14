@@ -15,7 +15,12 @@ import 'model.dart';
 
 
 class HolidayDetailsView extends StatefulWidget {
-  const HolidayDetailsView({super.key});
+  final int employeeId;
+
+  const HolidayDetailsView({
+    super.key,
+    required this.employeeId,
+  });
 
   @override
   State<HolidayDetailsView> createState() => _HolidayDetailsViewState();
@@ -38,7 +43,7 @@ class _HolidayDetailsViewState extends State<HolidayDetailsView> {
                 Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: AppBack(pass: 'plus.svg',onTap: () {
-                    goTo(AddHolidayView());
+                    goTo(AddHolidayView(employeeId:widget.employeeId ,));
                   },),
                 ),
                 SizedBox(width: 10.w,),
@@ -49,7 +54,7 @@ class _HolidayDetailsViewState extends State<HolidayDetailsView> {
                 child: AppBack(
                   pass: 'arrow-left.svg',
                   onTap: () {
-                    goTo(EmployerDetailsView());
+                    goTo(EmployerDetailsView(employeeId:widget.employeeId ,));
                   },
                 ),
 

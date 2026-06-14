@@ -23,7 +23,7 @@ class AppEmployerIcon extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             AppImage(path: pass, height: 25.h),
             SizedBox(height: 10.h),

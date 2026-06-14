@@ -14,7 +14,13 @@ import '../../../../../core/components/app_validator.dart';
 import '../../../../../core/logic/data.dart';
 
 class AddHolidayView extends StatefulWidget {
-  const AddHolidayView({super.key});
+  final int employeeId;
+
+  const AddHolidayView({
+    super.key,
+    required this.employeeId,
+  });
+
 
   @override
   State<AddHolidayView> createState() => _AddHolidaysViewState();
@@ -37,7 +43,7 @@ class _AddHolidaysViewState extends State<AddHolidayView> {
               leading: Padding(
                 padding: const EdgeInsets.all(15.0),
                 child: AppBack(pass: 'arrow-left.svg',onTap: () {
-                  goTo(HolidayDetailsView());
+                  goTo(HolidayDetailsView(employeeId: widget.employeeId,));
                 },),
               ),
               centerTitle: true,
