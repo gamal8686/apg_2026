@@ -117,8 +117,9 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                 Center(
                   child: ClipOval(
                     child: AppImage(
-                      path: widget.pass ?? 'edite_image.png',
+                      path: employeeData?['image']?? 'edite_image.png',
                       height: 100.h,
+                      width: 100.w,
                     ),
                   ),
                 ),

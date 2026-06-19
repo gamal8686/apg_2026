@@ -43,7 +43,9 @@ class EmployerCubit extends Cubit<EmployerState> {
     allEmployees = (response as List)
         .map((e) => EmployeeModel.fromJson(e))
         .toList();
-
+    print(response);
+    print(allEmployees.length);
+    print(filteredEmployees.length);
     filteredEmployees = List.from(allEmployees);
 
     emit(EmployerSuccessState());

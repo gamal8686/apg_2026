@@ -155,7 +155,7 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
               'department_id': departmentId,
               'shift_id': shiftId,
               'job_title': jobTitleController.text,
-              'salary': salaryController.text,
+
               'national_id': nationalIdController.text,
               'status': status,
               'role': role,

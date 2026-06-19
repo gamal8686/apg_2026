@@ -60,15 +60,13 @@ class EmployeeModel {
 
   factory EmployeeModel.fromJson(Map<String, dynamic> json) {
     return EmployeeModel(
-      id: json['id'],
-      name: json['name'],
-      phone: json['phone'],
+      id: json['id']??0,
+      name: json['name']??'',
+      phone: json['phone']??'',
       image: json['image'] ?? '',
-      jobTitle: json['job_title'],
+      jobTitle: json['job_title']??'',
       email: json['email'] ?? '',
-      department: json['departments'] != null
-          ? json['departments']['name']
-          : '',
+      department: json['departments']?['name'] ?? '',
       userId: json['user_id'] ?? '',
 
     );

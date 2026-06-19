@@ -19,14 +19,13 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
     });
   }
 
-  final nameController = TextEditingController(text: '  Gamal osama');
+  final nameController = TextEditingController();
 
-  final phoneController = TextEditingController(text: '  01065953330');
-  final addressController = TextEditingController(text: '  abrag rawda');
-  final numberController = TextEditingController(text: '  1390');
-  final jobTitleController = TextEditingController(text: 'driver');
-  final salaryController = TextEditingController(text: ' 12000');
-  final nationalIdController = TextEditingController(text: ' 8888888888');
+  final phoneController = TextEditingController();
+  final addressController = TextEditingController();
+  final numberController = TextEditingController();
+  final jobTitleController = TextEditingController();
+  final nationalIdController = TextEditingController();
 
   String status = 'active';
   String role = 'employee';
@@ -134,7 +133,7 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
 
               'image': imageUrl,
               'job_title': jobTitleController.text,
-              'salary': salaryController.text,
+
               'national_id': nationalIdController.text,
               'status': status,
               'role': role,

@@ -181,23 +181,9 @@ class _EditeEmployerViewState extends State<EditeEmployerView> {
 
                     SizedBox(height: 5.h),
 
-                    Text(
-                      'الراتب',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: 'Cairo',
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    AppInput(
-                      isKeyboardType: true,
-                      label: 'ادخل الراتب',
-                      controller: cubit.salaryController,
-                    ),
 
-                    SizedBox(height: 5.h),
+
+
 
                     Text(
                       'الرقم القومي',
