@@ -41,7 +41,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
         .select()
         .eq('id', widget.employeeId)
         .single();
-    print(resp);
+
 setState(() {
   employeeData = resp;
 });
@@ -53,12 +53,14 @@ setState(() {
         .from('penalties')
         .select()
         .eq('employee_id', widget.employeeId);
-
+    print(widget.employeeId);
     print(penaltiesResp);
 
     setState(() {
-      penalties = penaltiesResp;
+      penalties = List<Map<String, dynamic>>.from(penaltiesResp );
     });
+
+
   }
 
   @override
@@ -255,50 +257,85 @@ setState(() {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(height: 5.h),
-                          Text(
-                            'غياب بعذر',
+                          penalties.isNotEmpty
+                              ? Column(
+                            children: penalties.map((p) {
+                              return Container(
+                                margin: EdgeInsets.only(bottom: 10.h),
+                                padding: EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(15.r),
+                                  border: Border.all(color: Colors.grey.shade300),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black12,
+                                      blurRadius: 5,
+                                      offset: Offset(0, 3),
+                                    )
+                                  ],
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+
+                                    Text(
+                                      p['reason']?.toString() ?? 'بدون سبب',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 16.sp,
+                                        fontFamily: 'Cairo',
+                                      ),
+                                    ),
+
+                                    SizedBox(height: 8.h),
+
+
+                                    Row(
+                                      children: [
+                                        AppImage(path: 'data_time.png', height: 18.h),
+                                        SizedBox(width: 8.w),
+                                        Text(
+                                          p['penalty_date'] != null
+                                              ? p['penalty_date'].toString().substring(0, 10)
+                                              : 'بدون تاريخ',
+                                          style: TextStyle(
+                                            fontSize: 13.sp,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    SizedBox(height: 6.h),
+
+
+                                    if (p['Side'] != null)
+                                      Row(
+                                        children: [
+                                          AppImage(path: 'i_image.png', height: 18.h),
+                                          SizedBox(width: 8.w),
+                                          Text(
+                                            p['Side'].toString()??'بدون جهة',
+                                            style: TextStyle(
+                                              fontSize: 13.sp,
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          )
+                              : Text(
+                            'لا يوجد غيابات',
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              fontSize: 18.sp,
-                              fontFamily: 'Cairo',
-                              color: Color(0xff292D32),
+                              fontSize: 16.sp,
                             ),
-                          ),
-                          SizedBox(height: 10.h),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              AppImage(path: 'data_time.png', height: 20.h),
-                              SizedBox(width: 10.w),
-                              Text(
-                                '10-05-2024 - 15-05-2024',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 15.sp,
-                                  fontFamily: 'Cairo',
-                                  color: Color(0xff292D32),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 5.h),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              AppImage(path: 'i_image.png', height: 20.h),
-                              SizedBox(width: 10.w),
-                              Text(
-                                'عذر طبي',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 15.sp,
-                                  fontFamily: 'Cairo',
-                                  color: Color(0xff292D32),
-                                ),
-                              ),
-                            ],
-                          ),
+                          )
                         ],
                       ),
                     ),
