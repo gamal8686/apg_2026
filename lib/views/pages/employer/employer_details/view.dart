@@ -2,6 +2,8 @@ import 'package:company_apg_2026/core/components/app_back.dart';
 import 'package:company_apg_2026/core/components/app_button.dart';
 import 'package:company_apg_2026/core/components/app_image.dart';
 import 'package:company_apg_2026/core/logic/admin.dart';
+import 'package:company_apg_2026/views/pages/employer/employer_details/App/appHoliday.dart';
+import 'package:company_apg_2026/views/pages/employer/employer_details/App/appPenalties.dart';
 import 'package:company_apg_2026/views/pages/employer/holidays/holiday/view.dart';
 import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/material.dart';
@@ -16,17 +18,14 @@ import '../../../../core/logic/helper_methods.dart';
 
 import '../../home_page/view.dart';
 import '../edite/view.dart';
+import 'App/app_salary.dart';
 import 'cubit.dart';
 
 class EmployerDetailsView extends StatefulWidget {
   final String? pass;
   final int employeeId;
 
-  const EmployerDetailsView({
-    super.key,
-    this.pass,
-    required this.employeeId,
-  });
+  const EmployerDetailsView({super.key, this.pass, required this.employeeId});
 
   @override
   State<EmployerDetailsView> createState() => _EmployerDetailsViewState();
@@ -35,6 +34,8 @@ class EmployerDetailsView extends StatefulWidget {
 class _EmployerDetailsViewState extends State<EmployerDetailsView> {
   Map<String, dynamic>? employeeData;
   List<Map<String, dynamic>> penalties = [];
+  List<Map<String, dynamic>> salary=[];
+
   Future<void> getEmployeeData() async {
     final resp = await Supabase.instance.client
         .from('employees')
@@ -42,25 +43,31 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
         .eq('id', widget.employeeId)
         .single();
 
-setState(() {
-  employeeData = resp;
-});
-
+    setState(() {
+      employeeData = resp;
+    });
   }
-  //todo
+
+  Future<void> getSalary() async {
+    final resp = await Supabase.instance.client
+        .from('salary_details')
+        .select()
+        .eq('employee_id', widget.employeeId);
+
+    setState(() {
+      salary = List<Map<String, dynamic>>.from(resp);
+    });
+  }
+
   Future<void> getPenalties() async {
     final penaltiesResp = await Supabase.instance.client
         .from('penalties')
         .select()
         .eq('employee_id', widget.employeeId);
-    print(widget.employeeId);
-    print(penaltiesResp);
 
     setState(() {
-      penalties = List<Map<String, dynamic>>.from(penaltiesResp );
+      penalties = List<Map<String, dynamic>>.from(penaltiesResp);
     });
-
-
   }
 
   @override
@@ -68,7 +75,9 @@ setState(() {
     super.initState();
     getEmployeeData();
     getPenalties();
+    getSalary();
   }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -107,7 +116,10 @@ setState(() {
                 SizedBox(height: 20.h),
                 Center(
                   child: ClipOval(
-                    child: AppImage(path: widget.pass ?? 'edite_image.png', height: 100.h),
+                    child: AppImage(
+                      path: widget.pass ?? 'edite_image.png',
+                      height: 100.h,
+                    ),
                   ),
                 ),
                 SizedBox(height: 10.h),
@@ -118,7 +130,7 @@ setState(() {
                     AppImage(path: 'profile.svg', height: 20.h),
                     SizedBox(width: 10.w),
                     Text(
-                        employeeData?['name'] ?? '...loading',
+                      employeeData?['name'] ?? 'موظف جديد',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15.sp,
@@ -136,7 +148,7 @@ setState(() {
                     AppImage(path: 'phone.png', height: 20.h),
                     SizedBox(width: 10.w),
                     Text(
-                      employeeData?['phone'] ?? '...loading',
+                      employeeData?['phone'] ?? 'ادخل رقم الهاتف',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15.sp,
@@ -155,15 +167,19 @@ setState(() {
                       child: AppEmployerIcon(
                         pass: 'data_employer.png',
                         title: 'الاجازات',
-                        subTitle: employeeData?['holiday']?.toString() ?? '...loading',
-                        subTitle2: 'في الصندوق ${employeeData?['box']?.toString() ?? '0'} يوم',
+                        subTitle:
+                            employeeData?['holiday']?.toString() ?? 'لا يوجد',
+                        subTitle2:
+                            'في الصندوق ${employeeData?['box']?.toString() ?? '0'} يوم',
                       ),
                     ),
                     Expanded(
                       child: AppEmployerIcon(
                         pass: 'x_employer.png',
                         title: 'الغيابات',
-                        subTitle: employeeData?['penalties_count']?.toString() ?? '...loading',
+                        subTitle:
+                            employeeData?['penalties_count']?.toString() ??
+                            'لا يوجد',
                         subTitle2: ' هذا الشهر',
                       ),
                     ),
@@ -176,284 +192,43 @@ setState(() {
                       child: AppEmployerIcon(
                         pass: 'wallet_employer.png',
                         title: 'الراتب',
-                        subTitle: employeeData?['salary']?.toString() ?? '...loading',
-                        subTitle2: ' الصافي',
+                        subTitle:
+                        (salary != null && salary.isNotEmpty)
+                            ? salary[0]['total_salary']?.toString() ?? '0'
+                            : 'لا يوجد',
+                        subTitle2: ' الاجمالى',
                       ),
                     ),
                     Expanded(
                       child: AppEmployerIcon(
                         pass: 'boll_employer.png',
                         title: 'التعليمات',
-                        subTitle: '5 تعليمات',
+                        subTitle: '5 تعليمات' ?? 'لا يوجد',
                         subTitle2: ' نشطه ',
                       ),
                     ),
                   ],
                 ),
                 SizedBox(height: 10.h),
-                ExpansionTileCard(
-                  key: cubit.tileKey,
-                  onExpansionChanged: (isExpanded) {
-                    if (isExpanded) {
-                      Future.delayed(Duration(milliseconds: 300), () {
-                        Scrollable.ensureVisible(
-                          cubit.tileKey.currentContext!,
-                          duration: Duration(milliseconds: 500),
-                          curve: Curves.easeInOut,
-                        );
-                      });
-                    }
-                  },
-                  baseColor: Colors.grey[200],
-
-                  expandedColor: Colors.white,
-                  title: Text(
-                    'سجل الاجازات',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppButton(
-                            text: 'الاجازات',
-                            onPressed: () {
-                              goTo(HolidayDetailsView(employeeId:widget.employeeId ,));
-                            },
-                            width: double.infinity,
-                          ),
-
-                          SizedBox(height: 5),
-                        ],
-                      ),
-                    ),
-                  ],
+                AppHoliday(
+                  employeeId: widget.employeeId,
+                  tileKey: cubit.holidayKey,
                 ),
+
+                SizedBox(height: 5.h),
+                AppPenalties(penalties: penalties, tileKey: cubit.penaltiesKey),
+
+                SizedBox(height: 5.h),
+
+                  AppSalary(salary: salary, salaryKey: cubit.salaryKey),
+
                 SizedBox(height: 5.h),
                 ExpansionTileCard(
                   onExpansionChanged: (isExpanded) {
                     if (isExpanded) {
                       Future.delayed(Duration(milliseconds: 300), () {
                         Scrollable.ensureVisible(
-                          cubit.tileKey.currentContext!,
-                          duration: Duration(milliseconds: 500),
-                          curve: Curves.easeInOut,
-                        );
-                      });
-                    }
-                  },
-                  baseColor: Colors.grey[200],
-
-                  expandedColor: Colors.white,
-                  title: Text(
-                    'سجل الغيابات',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          penalties.isNotEmpty
-                              ? Column(
-                            children: penalties.map((p) {
-                              return Container(
-                                margin: EdgeInsets.only(bottom: 10.h),
-                                padding: EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(15.r),
-                                  border: Border.all(color: Colors.grey.shade300),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black12,
-                                      blurRadius: 5,
-                                      offset: Offset(0, 3),
-                                    )
-                                  ],
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-
-                                    Text(
-                                      p['reason']?.toString() ?? 'بدون سبب',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 16.sp,
-                                        fontFamily: 'Cairo',
-                                      ),
-                                    ),
-
-                                    SizedBox(height: 8.h),
-
-
-                                    Row(
-                                      children: [
-                                        AppImage(path: 'data_time.png', height: 18.h),
-                                        SizedBox(width: 8.w),
-                                        Text(
-                                          p['penalty_date'] != null
-                                              ? p['penalty_date'].toString().substring(0, 10)
-                                              : 'بدون تاريخ',
-                                          style: TextStyle(
-                                            fontSize: 13.sp,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-
-                                    SizedBox(height: 6.h),
-
-
-                                    if (p['Side'] != null)
-                                      Row(
-                                        children: [
-                                          AppImage(path: 'i_image.png', height: 18.h),
-                                          SizedBox(width: 8.w),
-                                          Text(
-                                            p['Side'].toString()??'بدون جهة',
-                                            style: TextStyle(
-                                              fontSize: 13.sp,
-                                              color: Colors.grey,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
-                          )
-                              : Text(
-                            'لا يوجد غيابات',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16.sp,
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 5.h),
-                ExpansionTileCard(
-                  onExpansionChanged: (isExpanded) {
-                    if (isExpanded) {
-                      Future.delayed(Duration(milliseconds: 300), () {
-                        Scrollable.ensureVisible(
-                          cubit.
-                          tileKey.currentContext!,
-                          duration: Duration(milliseconds: 500),
-                          curve: Curves.easeInOut,
-                        );
-                      });
-                    }
-                  },
-                  baseColor: Colors.grey[200],
-
-                  expandedColor: Colors.white,
-                  title: Text(
-                    'تفاصيل الراتب',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: 5.h),
-                          Row(
-                            children: [
-                              Text(
-                                'الراتب الاساسي : ',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 15.sp,
-                                  fontFamily: 'Cairo',
-                                  color: Color(0xff292D32),
-                                ),
-                              ),
-                              Text(
-                                '8500 جنيه',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 18.sp,
-                                  fontFamily: 'Cairo',
-                                  color: Theme.of(context).primaryColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 10.h),
-                          Text(
-                            '+ 500 جنيه بدل انتقال',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15.sp,
-                              fontFamily: 'Cairo',
-                              color: Colors.green,
-                            ),
-                          ),
-                          SizedBox(height: 5.h),
-                          Text(
-                            '+ 500 جنيه حافز اداء',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15.sp,
-                              fontFamily: 'Cairo',
-                              color: Colors.green,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          Text(
-                            '-800 جنيه تامينات',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15.sp,
-                              fontFamily: 'Cairo',
-                              color: Colors.red,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
-                          Text(
-                            '-300 جنيه ضرائب',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15.sp,
-                              fontFamily: 'Cairo',
-                              color: Colors.red,
-                            ),
-                          ),
-                          SizedBox(height: 5.h),
-                          Text(
-                            '-200 جنيه خصم غيابات',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15.sp,
-                              fontFamily: 'Cairo',
-                              color: Colors.red,
-                            ),
-                          ),
-                          SizedBox(height: 5.h),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 5.h),
-                ExpansionTileCard(
-                  onExpansionChanged: (isExpanded) {
-                    if (isExpanded) {
-                      Future.delayed(Duration(milliseconds: 300), () {
-                        Scrollable.ensureVisible(
-                          cubit.tileKey.currentContext!,
+                          cubit.order.currentContext!,
                           duration: Duration(milliseconds: 500),
                           curve: Curves.easeInOut,
                         );
@@ -553,28 +328,10 @@ setState(() {
                   ],
                 ),
                 SizedBox(height: 5.h),
-                //todo
-                // if(Admin.isAdmin)
-                AppButton(
-                  text: 'تعديل بيانات الموظف',
-                  onPressed: () {
-                   // goTo(EditeEmployerView(employeeId: userData!['id'],));
-                  },
-                  width: 122.w,
-                ),
-                SizedBox(height: 5.h),
-                //todo
-                //if(Admin.isAdmin)
-                AppButton(
-                  text: 'حذف الموظف',
-                  onPressed: () {},
-                  width: 122.w,
-                  color: Color(0xffC92A2A),
-                ),
               ],
             ),
           );
-        }
+        },
       ),
     );
   }
