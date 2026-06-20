@@ -28,7 +28,7 @@ class AppPenalties extends StatelessWidget {
 
       expandedColor: Colors.white,
       title: Text(
-        'سجل الغيابات',
+        'سجل الغيايات والجزاءات',
         style: TextStyle(fontWeight: FontWeight.bold),
       ),
       children: [

@@ -254,12 +254,13 @@ class _EmployerViewState extends State<EmployerView> {
                                               SizedBox(height: 10.h),
 
                                               Row(
+
                                                 children: [
                                                   AppImage(
                                                     path: 'phone.png',
                                                     height: 20.h,
                                                   ),
-                                                  SizedBox(width: 10.w),
+
                                                   Expanded(
                                                     child: Text(
                                                       employee.phone,

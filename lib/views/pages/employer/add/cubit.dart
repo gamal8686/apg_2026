@@ -90,11 +90,11 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
   }
 
   Future<void> getShifts() async {
-    print("Loading shifts...");
+
 
     final response = await Supabase.instance.client.from('shifts').select();
 
-    print("SHIFTS RESPONSE: $response");
+
 
     shifts = (response as List).map((e) => Shift.fromJson(e)).toList();
 

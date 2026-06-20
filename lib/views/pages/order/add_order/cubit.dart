@@ -3,8 +3,8 @@ import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class AddOrderCubit extends Cubit<OrderState> {
-  AddOrderCubit() : super(OrderInitialState());
+class AddOrderCubit extends Cubit<AddOrderState> {
+  AddOrderCubit() : super(AddOrderInitialState());
   final instructionTitleController = TextEditingController();
   final instructionContentController = TextEditingController();
 

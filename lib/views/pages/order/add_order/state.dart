@@ -1,9 +1,9 @@
-abstract class OrderState {}
-class OrderInitialState extends OrderState {}
-class OrderLoadingState extends OrderState {}
-class OrderSuccessState extends OrderState {
+abstract class AddOrderState {}
+class AddOrderInitialState extends AddOrderState {}
+class AddOrderLoadingState extends AddOrderState {}
+class AddOrderSuccessState extends AddOrderState {
 }
-class OrderErrorState extends OrderState {
+class AddOrderErrorState extends AddOrderState {
   final String message;
-  OrderErrorState(this.message);
+  AddOrderErrorState(this.message);
 }
