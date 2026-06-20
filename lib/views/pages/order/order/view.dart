@@ -245,6 +245,7 @@ class _OrderPageState extends State<OrderPage> {
                                         style: TextStyle(
                                           fontFamily: 'Cairo',
                                           fontSize: 25.sp,
+                                          color: Theme.of(context).primaryColor,
                                           fontWeight: FontWeight.w900,),
                                       ),
                                       SizedBox(height: 5.h),
@@ -252,9 +253,10 @@ class _OrderPageState extends State<OrderPage> {
                                         cubit.orders[index].title,
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
                                           fontFamily: 'Cairo',
                                           fontSize: 20.sp,
-                                          fontWeight: FontWeight.w700,),
+                                          fontWeight: FontWeight.w600,),
                                       ),  SizedBox(height: 5.h),
                                   Row(
                                     children: [
@@ -269,6 +271,7 @@ class _OrderPageState extends State<OrderPage> {
                                         cubit.orders[index].createdAt.toString(),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
                                           fontFamily: 'Cairo',
                                           fontSize: 20.sp,
                                           fontWeight: FontWeight.w700,),

@@ -22,7 +22,6 @@ class CategoryPage extends StatefulWidget {
 }
 
 class _CategoryPageState extends State<CategoryPage> {
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -41,25 +40,27 @@ class _CategoryPageState extends State<CategoryPage> {
                       ClipOval(
                         child: GestureDetector(
                           onTap: () {
-                            goTo(EditeEmployerView(employeeId:   cubit.userData!['id']));
+                            goTo(
+                              EditeEmployerView(
+                                employeeId: cubit.userData!['id'],
+                              ),
+                            );
                           },
                           child: AppImage(
-                            path:
-                            cubit. userData?['image'] ?? '',
-                            height: 70.h, width: 70.w,
+                            path: cubit.userData?['image'] ?? '',
+                            height: 70.h,
+                            width: 70.w,
                           ),
                         ),
                       ),
                       SizedBox(width: 10.w),
                       Column(
                         children: [
-
                           Text(
                             cubit.userData?['name'] ?? 'موظف جديد',
                             textAlign: TextAlign.center,
 
                             style: TextStyle(
-
                               fontWeight: FontWeight.w900,
                               fontSize: 20.sp,
                               fontFamily: 'Cairo',
@@ -87,7 +88,6 @@ class _CategoryPageState extends State<CategoryPage> {
                         onTap: () async {
                           await Supabase.instance.client.auth.signOut();
 
-
                           goTo(LoginView(), canPop: false);
                         },
                       ),
@@ -107,7 +107,7 @@ class _CategoryPageState extends State<CategoryPage> {
                   SizedBox(height: 15.h),
                   Text(
                     'اداره الانتاج والمخزون بكفاءه',
-                    textAlign:  TextAlign.center,
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 16.sp,
@@ -120,9 +120,9 @@ class _CategoryPageState extends State<CategoryPage> {
                     children: [
                       Expanded(
                         child: GestureDetector(
-                      onTap: () {
-                            goTo(HomePage(initialIndex: 1,));
-          },
+                          onTap: () {
+                            goTo(HomePage(initialIndex: 1));
+                          },
                           child: AppAdminCard(
                             title: 'الانتاج التام',
                             subtitle: 'عرض كل الزجاجات والعبوات\nواماكنها',
@@ -135,7 +135,7 @@ class _CategoryPageState extends State<CategoryPage> {
                       Expanded(
                         child: GestureDetector(
                           onTap: () {
-                            goTo(HomePage(initialIndex: 3,));
+                            goTo(HomePage(initialIndex: 3));
                           },
                           child: AppAdminCard(
                             title: 'العاملين',
@@ -153,7 +153,7 @@ class _CategoryPageState extends State<CategoryPage> {
                       Expanded(
                         child: GestureDetector(
                           onTap: () {
-                            goTo(HomePage(initialIndex: 2,));
+                            goTo(HomePage(initialIndex: 2));
                           },
                           child: AppAdminCard(
                             title: 'سيارات التحميل',
@@ -167,25 +167,23 @@ class _CategoryPageState extends State<CategoryPage> {
                       Expanded(
                         child: GestureDetector(
                           onTap: () {
-                            goTo(HomePage(initialIndex: 4,));
+                            goTo(HomePage(initialIndex: 4));
                           },
                           child: AppAdminCard(
                             title: 'التعليمات',
                             subtitle: 'اطلع علي تعليماتك\n او تعليمات المدير',
                             path: 'sheet.png',
-                            count: '3 تعليمات جديده',
+                            count: '${cubit.ordersCount}',
                           ),
                         ),
                       ),
                     ],
                   ),
-
-
                 ],
               ),
             ),
           );
-        }
+        },
       ),
     );
   }
