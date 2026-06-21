@@ -5,7 +5,7 @@ import 'package:company_apg_2026/core/logic/helper_methods.dart';
 import 'package:company_apg_2026/views/pages/products/product_location/view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:company_apg_2026/core/components/app_admin.dart';
+import 'package:company_apg_2026/core/components/app_parson.dart';
 
 import '../../../../core/components/app_container_par.dart';
 import '../../../../core/components/app_light_dark.dart';

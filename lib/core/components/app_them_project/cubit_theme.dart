@@ -19,7 +19,9 @@ class CubitTheme extends Cubit<StateTheme> {
     emit(StateChangeTheme());
   }
 
-  static CubitTheme get(context) => BlocProvider.of(context);
+  static CubitTheme get(context) {
+    return BlocProvider.of(context);
+  }
 
   ThemeMode getTheme() {
     switch (currentTheme) {

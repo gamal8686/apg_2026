@@ -191,14 +191,20 @@ class _OrderPageState extends State<OrderPage> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
                                         children: [
-
                                           Container(
-                                            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 14.w,
+                                              vertical: 6.h,
+                                            ),
                                             decoration: BoxDecoration(
-                                              color: Theme.of(context).primaryColor,
-                                              borderRadius: BorderRadius.circular(20.r),
+                                              color: Theme.of(
+                                                context,
+                                              ).primaryColor,
+                                              borderRadius:
+                                                  BorderRadius.circular(20.r),
                                             ),
                                             child: Text(
                                               'عاجل',
@@ -213,29 +219,30 @@ class _OrderPageState extends State<OrderPage> {
 
                                           SizedBox(width: 10.w),
 
-
                                           Text(
                                             'إشعار رسمي',
                                             style: TextStyle(
                                               fontFamily: 'Cairo',
                                               fontSize: 16.sp,
                                               fontWeight: FontWeight.w600,
-                                              color: Theme.of(context).primaryColor,
+                                              color: Theme.of(
+                                                context,
+                                              ).primaryColor,
                                             ),
                                           ),
 
                                           Spacer(),
 
-
                                           Container(
                                             height: 10.h,
                                             width: 10.w,
                                             decoration: BoxDecoration(
-                                              color: Theme.of(context).primaryColor,
+                                              color: Theme.of(
+                                                context,
+                                              ).primaryColor,
                                               shape: BoxShape.circle,
                                             ),
                                           ),
-
                                         ],
                                       ),
                                       SizedBox(height: 10.h),
@@ -246,7 +253,8 @@ class _OrderPageState extends State<OrderPage> {
                                           fontFamily: 'Cairo',
                                           fontSize: 25.sp,
                                           color: Theme.of(context).primaryColor,
-                                          fontWeight: FontWeight.w900,),
+                                          fontWeight: FontWeight.w900,
+                                        ),
                                       ),
                                       SizedBox(height: 5.h),
                                       Text(
@@ -256,89 +264,98 @@ class _OrderPageState extends State<OrderPage> {
                                           color: Theme.of(context).primaryColor,
                                           fontFamily: 'Cairo',
                                           fontSize: 20.sp,
-                                          fontWeight: FontWeight.w600,),
-                                      ),  SizedBox(height: 5.h),
-                                  Row(
-                                    children: [
-                                      AppImage(
-                                        color: Theme.of(context).primaryColor,
-                                        path: 'time.png',
-                                        height: 20.h,
-                                        width: 20.w,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
-                                      SizedBox(width: 10.w),
-                                      Text(
-                                        cubit.orders[index].createdAt.toString(),
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: Theme.of(context).primaryColor,
-                                          fontFamily: 'Cairo',
-                                          fontSize: 20.sp,
-                                          fontWeight: FontWeight.w700,),
+                                      SizedBox(height: 5.h),
+                                      Row(
+                                        children: [
+                                          AppImage(
+                                            color: Theme.of(
+                                              context,
+                                            ).primaryColor,
+                                            path: 'time.png',
+                                            height: 20.h,
+                                            width: 20.w,
+                                          ),
+                                          SizedBox(width: 10.w),
+                                          Text(
+                                            cubit.orders[index].createdAt
+                                                .toString(),
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: Theme.of(
+                                                context,
+                                              ).primaryColor,
+                                              fontFamily: 'Cairo',
+                                              fontSize: 20.sp,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          SizedBox(width: 10.w),
+
+                                          // Row(
+                                          //   children: [
+                                          //     Expanded(
+                                          //       child: GestureDetector(
+                                          //         onTap: () {
+                                          //           goTo(OrderDetails());
+                                          //         },
+                                          //         child: Container(
+                                          //           height: 40.h,
+                                          //           width: 90.w,
+                                          //           decoration: BoxDecoration(
+                                          //             color: Theme.of(
+                                          //               context,
+                                          //             ).primaryColor,
+                                          //             borderRadius:
+                                          //                 BorderRadius.circular(
+                                          //                   25.r,
+                                          //                 ),
+                                          //           ),
+                                          //           child: Center(
+                                          //             child: Text(
+                                          //               'تفاصيل',
+                                          //               style: TextStyle(
+                                          //                 color: Colors.white,
+                                          //                 fontFamily: 'Cairo',
+                                          //                 fontSize: 18.sp,
+                                          //                 fontWeight:
+                                          //                     FontWeight.w700,
+                                          //               ),
+                                          //             ),
+                                          //           ),
+                                          //         ),
+                                          //       ),
+                                          //     ),
+                                          //
+                                          //     Spacer(),
+                                          //     //todo
+                                          //     // if(Admin.isAdmin)
+                                          //     GestureDetector(
+                                          //       onTap: () {},
+                                          //       child: CircleAvatar(
+                                          //         radius: 30.r,
+                                          //         backgroundColor: Theme.of(
+                                          //           context,
+                                          //         ).primaryColor,
+                                          //         child: AppImage(
+                                          //           path: 'delete_order.png',
+                                          //
+                                          //           width: 25.w,
+                                          //           color: Colors.white,
+                                          //         ),
+                                          //       ),
+                                          //     ),
+                                          //   ],
+                                          // ),
+                                        ],
                                       ),
-                                      SizedBox(width: 10.w),
-
-
-                                      // Row(
-                                      //   children: [
-                                      //     Expanded(
-                                      //       child: GestureDetector(
-                                      //         onTap: () {
-                                      //           goTo(OrderDetails());
-                                      //         },
-                                      //         child: Container(
-                                      //           height: 40.h,
-                                      //           width: 90.w,
-                                      //           decoration: BoxDecoration(
-                                      //             color: Theme.of(
-                                      //               context,
-                                      //             ).primaryColor,
-                                      //             borderRadius:
-                                      //                 BorderRadius.circular(
-                                      //                   25.r,
-                                      //                 ),
-                                      //           ),
-                                      //           child: Center(
-                                      //             child: Text(
-                                      //               'تفاصيل',
-                                      //               style: TextStyle(
-                                      //                 color: Colors.white,
-                                      //                 fontFamily: 'Cairo',
-                                      //                 fontSize: 18.sp,
-                                      //                 fontWeight:
-                                      //                     FontWeight.w700,
-                                      //               ),
-                                      //             ),
-                                      //           ),
-                                      //         ),
-                                      //       ),
-                                      //     ),
-                                      //
-                                      //     Spacer(),
-                                      //     //todo
-                                      //     // if(Admin.isAdmin)
-                                      //     GestureDetector(
-                                      //       onTap: () {},
-                                      //       child: CircleAvatar(
-                                      //         radius: 30.r,
-                                      //         backgroundColor: Theme.of(
-                                      //           context,
-                                      //         ).primaryColor,
-                                      //         child: AppImage(
-                                      //           path: 'delete_order.png',
-                                      //
-                                      //           width: 25.w,
-                                      //           color: Colors.white,
-                                      //         ),
-                                      //       ),
-                                      //     ),
-                                      //   ],
-                                      // ),
                                     ],
                                   ),
-                                ]),
+                                ),
                               ),
-                            ));
+                            );
                           },
                         );
                       },

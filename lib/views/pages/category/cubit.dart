@@ -31,7 +31,7 @@ int ordersCount = 0;
 
 
       ordersCount = (response as List).length;
-      print(ordersCount);
+
       emit(CategorySuccessState());
     } catch (e) {
       print(e);

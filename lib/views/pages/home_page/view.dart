@@ -9,7 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/components/app_image.dart';
 import '../car/car/view.dart';
-import '../employer/employer/view.dart';
+
 import '../category/view.dart';
 import '../order/order/view.dart';
 

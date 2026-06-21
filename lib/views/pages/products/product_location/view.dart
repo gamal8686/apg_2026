@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/components/app_admin.dart';
+import '../../../../core/components/app_parson.dart';
 import '../../../../core/components/app_back.dart';
 import '../../../../core/components/app_container_par.dart';
 import '../../../../core/components/app_light_dark.dart';

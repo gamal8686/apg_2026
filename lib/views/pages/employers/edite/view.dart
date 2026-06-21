@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:company_apg_2026/views/pages/employer/edite/state.dart';
+import 'package:company_apg_2026/views/pages/employers/edite/state.dart';
 import 'package:company_apg_2026/views/pages/home_page/view.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

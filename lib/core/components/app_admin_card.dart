@@ -4,18 +4,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'app_back.dart';
 
-class AppAdminCard extends StatefulWidget {
+class AppParsonCard extends StatefulWidget {
   final String title;
   final String subtitle;
   final String path;
   final String count;
-  const AppAdminCard({super.key, required this.title, required this.subtitle, required this.path, required this.count});
+  const AppParsonCard({super.key, required this.title, required this.subtitle, required this.path, required this.count});
 
   @override
-  State<AppAdminCard> createState() => _AppAdminCardState();
+  State<AppParsonCard> createState() => _AppParsonCardState();
 }
 
-class _AppAdminCardState extends State<AppAdminCard> {
+class _AppParsonCardState extends State<AppParsonCard> {
 
   @override
   Widget build(BuildContext context) {

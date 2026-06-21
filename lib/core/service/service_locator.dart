@@ -10,12 +10,12 @@ import '../../views/auth/otp_view/cubit.dart';
 import '../../views/pages/car/add_car/cubit.dart';
 import '../../views/pages/car/car/cubit.dart';
 import '../../views/pages/car/details_car/cubit.dart';
-import '../../views/pages/employer/add/cubit.dart';
-import '../../views/pages/employer/edite/cubit.dart';
-import '../../views/pages/employer/employer/cubit.dart';
-import '../../views/pages/employer/employer_details/cubit.dart';
-import '../../views/pages/employer/holidays/add/cubit.dart';
-import '../../views/pages/employer/holidays/holiday/cubit.dart';
+
+import '../../views/pages/employers/add/cubit.dart';
+import '../../views/pages/employers/employer/cubit.dart';
+import '../../views/pages/employers/employer_details/cubit.dart';
+import '../../views/pages/employers/holidays/add/cubit.dart';
+import '../../views/pages/employers/holidays/holiday/cubit.dart';
 import '../../views/pages/home_page/cubit.dart';
 import '../../views/pages/order/add_order/cubit.dart';
 import '../../views/pages/order/order/cubit.dart';

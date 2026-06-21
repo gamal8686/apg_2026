@@ -2,9 +2,7 @@ import 'package:company_apg_2026/core/components/app_back.dart';
 import 'package:company_apg_2026/core/components/app_button.dart';
 import 'package:company_apg_2026/core/components/app_image.dart';
 import 'package:company_apg_2026/core/logic/admin.dart';
-import 'package:company_apg_2026/views/pages/employer/employer_details/App/appHoliday.dart';
-import 'package:company_apg_2026/views/pages/employer/employer_details/App/appPenalties.dart';
-import 'package:company_apg_2026/views/pages/employer/holidays/holiday/view.dart';
+
 import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,6 +16,8 @@ import '../../../../core/logic/helper_methods.dart';
 
 import '../../home_page/view.dart';
 import '../edite/view.dart';
+import 'App/appHoliday.dart';
+import 'App/appPenalties.dart';
 import 'App/app_salary.dart';
 import 'cubit.dart';
 

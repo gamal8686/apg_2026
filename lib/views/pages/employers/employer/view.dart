@@ -1,22 +1,17 @@
 import 'package:company_apg_2026/core/components/app_image.dart';
 import 'package:company_apg_2026/core/logic/admin.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
-import 'package:company_apg_2026/views/pages/employer/add/cubit.dart';
-import 'package:company_apg_2026/views/pages/employer/employer/state.dart';
+import 'package:company_apg_2026/views/pages/employers/employer/state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/components/app_admin.dart';
 import '../../../../core/components/app_container_par.dart';
 import '../../../../core/components/app_light_dark.dart';
 import '../../../../core/components/app_search.dart';
 import '../../../../core/logic/shared_preferences.dart';
-import '../add/view.dart';
 import '../employer_details/view.dart';
 import 'cubit.dart';
-import 'model.dart';
 
 
 class EmployerView extends StatefulWidget {

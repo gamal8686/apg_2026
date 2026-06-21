@@ -12,7 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/components/app_validator.dart';
 import '../../../core/logic/helper_methods.dart';
 import '../../../core/service/service_locator.dart';
-import '../../pages/employer/add/view.dart';
+import '../../pages/employers/add/view.dart';
 import '../../pages/home_page/view.dart';
 import '../Create_Login/cubit.dart';
 import '../create_login/view.dart';

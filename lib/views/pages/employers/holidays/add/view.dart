@@ -1,7 +1,5 @@
 import 'package:company_apg_2026/core/components/app_button.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
-import 'package:company_apg_2026/views/pages/employer/holidays/add/cubit.dart';
-import 'package:company_apg_2026/views/pages/employer/holidays/holiday/view.dart';
 import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,6 +10,8 @@ import '../../../../../core/components/app_container_par.dart';
 import '../../../../../core/components/app_input.dart';
 import '../../../../../core/components/app_validator.dart';
 import '../../../../../core/logic/data.dart';
+import '../holiday/view.dart';
+import 'cubit.dart';
 
 class AddHolidayView extends StatefulWidget {
   final int employeeId;

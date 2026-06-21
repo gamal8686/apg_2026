@@ -10,9 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/components/app_admin_card.dart';
-import '../employer/edite/view.dart';
-import '../employer/employer/model.dart';
-import '../employer/employer/state.dart';
+import '../employers/edite/view.dart';
 
 class CategoryPage extends StatefulWidget {
   const CategoryPage({super.key});
@@ -98,7 +96,7 @@ class _CategoryPageState extends State<CategoryPage> {
                     'اهلا بكم في الشركة العربية للزجاج الدوائى',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w900,
                       fontSize: 18.sp,
                       fontFamily: 'Cairo',
                       color: Theme.of(context).primaryColor,
@@ -110,9 +108,9 @@ class _CategoryPageState extends State<CategoryPage> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
-                      fontSize: 16.sp,
+                      fontSize: 18.sp,
                       fontFamily: 'Cairo',
-                      color: Color(0xff7F8B8B),
+                      color: Theme.of(context).primaryColor.withValues(alpha: 0.70),
                     ),
                   ),
                   SizedBox(height: 15.h),
@@ -123,7 +121,7 @@ class _CategoryPageState extends State<CategoryPage> {
                           onTap: () {
                             goTo(HomePage(initialIndex: 1));
                           },
-                          child: AppAdminCard(
+                          child: AppParsonCard(
                             title: 'الانتاج التام',
                             subtitle: 'عرض كل الزجاجات والعبوات\nواماكنها',
                             path: 'box_admin.png',
@@ -137,7 +135,7 @@ class _CategoryPageState extends State<CategoryPage> {
                           onTap: () {
                             goTo(HomePage(initialIndex: 3));
                           },
-                          child: AppAdminCard(
+                          child: AppParsonCard(
                             title: 'العاملين',
                             subtitle: 'تحديث عدد العاملين:\n      لهذا اليوم',
                             path: 'under_ review.png',
@@ -155,7 +153,7 @@ class _CategoryPageState extends State<CategoryPage> {
                           onTap: () {
                             goTo(HomePage(initialIndex: 2));
                           },
-                          child: AppAdminCard(
+                          child: AppParsonCard(
                             title: 'سيارات التحميل',
                             subtitle: 'مواعيد الشحنات \nالقادمه وتفاصيلها',
                             path: 'car_car.png',
@@ -169,7 +167,7 @@ class _CategoryPageState extends State<CategoryPage> {
                           onTap: () {
                             goTo(HomePage(initialIndex: 4));
                           },
-                          child: AppAdminCard(
+                          child: AppParsonCard(
                             title: 'التعليمات',
                             subtitle: 'اطلع علي تعليماتك\n او تعليمات المدير',
                             path: 'sheet.png',

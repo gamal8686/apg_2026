@@ -3,12 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../order/order/model.dart';
-import '../add_order/state.dart';
 
 class OrderCubit extends Cubit<OrderState> {
   OrderCubit() : super(OrderInitialState()) {
-    Future.delayed(Duration.zero, () {
-      getShifts();
+    Future.delayed(Duration.zero, () async {
+      await  getShifts();
+      await getOrdersByShift();
     });
   }
   void changeIndex(int index) {
