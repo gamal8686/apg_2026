@@ -13,11 +13,8 @@ import 'core/components/app_them_project/state_theme.dart';
 import 'core/logic/helper_methods.dart';
 import 'core/service/service_locator.dart';
 
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-
 
   await Supabase.initialize(
     url: 'https://eksdncdxluuukcrbzkdd.supabase.co',
@@ -59,7 +56,6 @@ class MyApp extends StatelessWidget {
                 child: child!,
               ),
               home: SplashView(),
-
             ),
           ),
         );
