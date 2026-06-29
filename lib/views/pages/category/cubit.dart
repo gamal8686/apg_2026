@@ -15,6 +15,7 @@ class CategoryCubit extends Cubit<CategoryState> {
       await getUserData();
       await getEmployeesCount();
       await getOrdersCount();
+      await getProductCount();
       emit(CategorySuccessState());
     } catch (e) {
       emit(CategoryErrorState(e.toString()));
@@ -23,6 +24,23 @@ class CategoryCubit extends Cubit<CategoryState> {
 
   int employeesCount = 0;
 int ordersCount = 0;
+int productCount=0;
+  Future<void> getProductCount() async {
+    try {
+      final response = await Supabase.instance.client
+          .from('glass_products')
+          .select('id');
+
+
+      productCount = (response as List).length;
+
+      emit(CategorySuccessState());
+    } catch (e) {
+      print(e);
+      emit(CategoryErrorState(e.toString()));
+    }
+  }
+
   Future<void> getOrdersCount() async {
     try {
       final response = await Supabase.instance.client

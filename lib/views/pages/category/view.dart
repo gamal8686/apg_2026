@@ -123,9 +123,9 @@ class _CategoryPageState extends State<CategoryPage> {
                           },
                           child: AppParsonCard(
                             title: 'الانتاج التام',
-                            subtitle: 'عرض كل الزجاجات والعبوات\nواماكنها',
+                            subtitle: '        عرض كل الزجاجات \n         والعبوات واماكنها',
                             path: 'box_admin.png',
-                            count: '1,200',
+                            count:'${cubit.productCount}',
                           ),
                         ),
                       ),

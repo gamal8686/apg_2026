@@ -1,4 +1,4 @@
-import 'model.dart';
+
 
 class ProductState {}
 
