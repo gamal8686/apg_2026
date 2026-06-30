@@ -16,6 +16,7 @@ class CategoryCubit extends Cubit<CategoryState> {
       await getEmployeesCount();
       await getOrdersCount();
       await getProductCount();
+      await getCarCount() ;
       emit(CategorySuccessState());
     } catch (e) {
       emit(CategoryErrorState(e.toString()));
@@ -23,14 +24,29 @@ class CategoryCubit extends Cubit<CategoryState> {
   }
 
   int employeesCount = 0;
-int ordersCount = 0;
-int productCount=0;
+  int ordersCount = 0;
+  int productCount = 0;
+  int carCount = 0;
+
+  Future<void> getCarCount() async {
+    try {
+      final data = await Supabase.instance.client
+          .from('car')
+          .select('id');
+
+      carCount = (data as List).length;
+
+      emit(CategorySuccessState());
+    } catch (e) {
+      emit(CategoryErrorState(e.toString()));
+    }
+  }
+
   Future<void> getProductCount() async {
     try {
       final response = await Supabase.instance.client
           .from('glass_products')
           .select('id');
-
 
       productCount = (response as List).length;
 
@@ -47,7 +63,6 @@ int productCount=0;
           .from('orders')
           .select('id');
 
-
       ordersCount = (response as List).length;
 
       emit(CategorySuccessState());
@@ -56,18 +71,17 @@ int productCount=0;
       emit(CategoryErrorState(e.toString()));
     }
   }
+
   Future<void> getEmployeesCount() async {
     try {
       final response = await Supabase.instance.client
           .from('employees')
           .select('id');
 
-
       employeesCount = (response as List).length;
 
       emit(CategorySuccessState());
     } catch (e) {
-
       emit(CategoryErrorState(e.toString()));
     }
   }
@@ -111,7 +125,6 @@ int productCount=0;
           .single();
 
       userData = response;
-
     } catch (e) {
       emit(CategoryErrorState(e.toString()));
     }
