@@ -4,6 +4,7 @@ import 'package:company_apg_2026/core/components/app_button.dart';
 import 'package:company_apg_2026/core/logic/admin.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/cubit.dart';
+import 'package:company_apg_2026/views/pages/car/add_car/state.dart';
 import 'package:company_apg_2026/views/pages/home_page/view.dart';
 import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/cupertino.dart';
@@ -27,7 +28,7 @@ class AddCarView extends StatelessWidget {
       create: (context) => AddCarCubit(),
       child: Builder(
         builder: (context) {
-          final cubit = BlocProvider.of<AddCarCubit>(context);
+          final cubitFirst = BlocProvider.of<AddCarCubit>(context);
           return Scaffold(
             appBar: AppBar(
               leading: Padding(
@@ -54,7 +55,7 @@ class AddCarView extends StatelessWidget {
             body: SingleChildScrollView(
               padding: EdgeInsetsGeometry.all(15.w),
               child: Form(
-                key: cubit.fromKey,
+                key: cubitFirst.fromKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -73,7 +74,7 @@ class AddCarView extends StatelessWidget {
                     SizedBox(height: 5.h),
                     AppInput(
                       isKeyboardType: true,
-                      controller: cubit.numberController,
+                      controller: cubitFirst.numberController,
                       label: 'ادخل الرقم الشحنه',
                       validator: InputValidator.passwordValidator,
                     ),
@@ -88,62 +89,67 @@ class AddCarView extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 5.h),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.shade400),
-                      ),
-                      child: ExpansionTileCard(
-                        key: cubit.tileKey,
+                    BlocBuilder<AddCarCubit, AddCarState>(
+                      builder: (context, state) {
+                        final cubit = BlocProvider.of<AddCarCubit>(context);
 
-                        elevation: 0,
-                        baseColor: Colors.transparent,
-                        expandedColor: Colors.white,
-                        shadowColor: Colors.transparent,
-
-                        onExpansionChanged: (isExpanded) {
-                          if (isExpanded) {
-                            Future.delayed(Duration(milliseconds: 300), () {
-                              Scrollable.ensureVisible(
-                                cubit.tileKey.currentContext!,
-                                duration: Duration(milliseconds: 500),
-                                curve: Curves.easeInOut,
-                              );
-                            });
-                          }
-                        },
-
-                        title: Text(
-                          cubit.selectedDepartment ?? 'اختار الشركه',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: cubit.selectedDepartment == null
-                                ? Colors.grey
-                                : Colors.black,
+                        return Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade400),
                           ),
-                        ),
+                          child: ExpansionTileCard(
+                            key: cubit.tileKey,
 
-                        trailing: Icon(Icons.arrow_drop_down),
+                            elevation: 0,
+                            baseColor: Colors.transparent,
+                            expandedColor: Colors.white,
+                            shadowColor: Colors.transparent,
 
-                        children: [
-                          Column(
-                            children: cubit.departments.map((dept) {
+                            onExpansionChanged: (isExpanded) {
+                              if (isExpanded) {
+                                Future.delayed(Duration(milliseconds: 300), () {
+                                  Scrollable.ensureVisible(
+                                    cubit.tileKey.currentContext!,
+                                    duration: Duration(milliseconds: 500),
+                                    curve: Curves.easeInOut,
+                                  );
+                                });
+                              }
+                            },
+
+                            title: Text(
+                              cubit.selectedCompany == null
+                                  ? 'اختار الشركة'
+                                  : cubit.selectedCompany!['company_name'],
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: cubit.selectedCompany == null
+                                    ? Colors.grey
+                                    : Colors.black,
+                              ),
+                            ),
+
+                            trailing: Icon(Icons.arrow_drop_down),
+
+                            children: cubit.company.map((dept) {
                               return ListTile(
+                                title: Text(dept['company_name']),
+                                leading: const Icon(Icons.business),
                                 onTap: () {
-                                  cubit.selectedDepartment = dept;
-
+                                  cubit.selectCompany(dept);
                                   cubit.tileKey.currentState?.collapse();
+
                                 },
-                                leading: Icon(Icons.apartment),
-                                title: Text(dept),
                               );
                             }).toList(),
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                    SizedBox(height: 5.h),
+
+                    SizedBox(height: 10.h),
 
                     Text(
                       'عدد العبوات  ',
@@ -157,7 +163,7 @@ class AddCarView extends StatelessWidget {
                     SizedBox(height: 5.h),
                     AppInput(
                       label: 'ادخل عدد العبوات',
-                      controller: cubit.numberPackagesController,
+                      controller: cubitFirst.numberPackagesController,
                       validator: InputValidator.phoneValidator,
                     ),
                     SizedBox(height: 5.h),
@@ -174,7 +180,7 @@ class AddCarView extends StatelessWidget {
                     AppInput(
                       isData: true,
                       label: 'تاريخ التسجيل ',
-                      controller: cubit.dateRegistrationController,
+                      controller: cubitFirst.dateRegistrationController,
                       validator: InputValidator.phoneValidator,
                       isKeyboardType: true,
                     ),
@@ -192,7 +198,7 @@ class AddCarView extends StatelessWidget {
                     AppInput(
                       maxLines: 5,
                       label: 'ادخل العنوان',
-                      controller: cubit.packageDescriptionController,
+                      controller: cubitFirst.packageDescriptionController,
                       validator: InputValidator.phoneValidator,
                     ),
                     SizedBox(height: 5.h),
@@ -201,7 +207,7 @@ class AddCarView extends StatelessWidget {
                       width: 390.w,
                       text: 'حفظ الشحنه',
                       onPressed: () {
-                        cubit.sendData();
+                        cubitFirst.sendData();
                       },
                     ),
                   ],
