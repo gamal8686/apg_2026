@@ -249,6 +249,7 @@ class _CarViewState extends State<CarView> with SingleTickerProviderStateMixin {
                                       children: [
                                         Text(
                                           car.companyName ?? '',
+
                                           style: TextStyle(
                                             color: const Color(0xff292D32),
                                             fontFamily: 'Cairo',
@@ -269,7 +270,7 @@ class _CarViewState extends State<CarView> with SingleTickerProviderStateMixin {
                                           child: CircleAvatar(
                                             maxRadius: 15,
                                             child: Text(
-                                              '${car.orderNumber ?? 0}',
+                                              '${car.orderNumber }',
                                               style: TextStyle(
                                                 color: const Color(0xff292D32),
                                                 fontSize: 20.sp,
@@ -287,19 +288,20 @@ class _CarViewState extends State<CarView> with SingleTickerProviderStateMixin {
                                         AppImage(path: 'inbox_car.png', height: 30.h),
                                         SizedBox(width: 8.w),
                                         Text(
-                                          '${car.palletCount ?? 0}',
+                                         "${car.palletCount}"??'',
                                           style: TextStyle(
-                                            color: Theme.of(context).primaryColor,
+                                            color: const Color(0xff292D32),
                                             fontFamily: 'Cairo',
-                                            fontSize: 20.sp,
-                                            fontWeight: FontWeight.w700,
+                                            fontSize: 15.sp,
+                                            fontWeight: FontWeight.w500,
                                           ),
                                         ),
+                                        SizedBox(width: 5.w),
                                         const Text('بالتة'),
                                         SizedBox(width: 80.w),
                                         AppImage(path: 'millimeter.png', height: 30.h),
                                         SizedBox(width: 8.w),
-                                        Text('${car.quantityMl ?? 0}'),
+                                        Text('${car.quantityMl}'),
                                         const Text('مل'),
                                       ],
                                     ),
@@ -328,7 +330,7 @@ class _CarViewState extends State<CarView> with SingleTickerProviderStateMixin {
                                           width: 30,
                                         ),
                                         SizedBox(width: 8.w),
-                                        Text(car.deliveryTime ?? ''),
+                                        Text(car.createdAt.toString() ?? ''),
                                       ],
                                     ),
 

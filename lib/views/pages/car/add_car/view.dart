@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:company_apg_2026/core/components/app_button.dart';
 import 'package:company_apg_2026/core/logic/admin.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
@@ -120,9 +119,8 @@ class AddCarView extends StatelessWidget {
                             },
 
                             title: Text(
-                              cubit.selectedCompany == null
-                                  ? 'اختار الشركة'
-                                  : cubit.selectedCompany!['company_name'],
+                              cubit.selectedCompany ?? 'اختار الشركة',
+
                               style: TextStyle(
                                 fontSize: 16,
                                 color: cubit.selectedCompany == null
@@ -166,9 +164,10 @@ class AddCarView extends StatelessWidget {
                       controller: cubitFirst.numberPackagesController,
                       validator: InputValidator.phoneValidator,
                     ),
-                    SizedBox(height: 5.h),
+                    SizedBox(height: 10.h),
+
                     Text(
-                      'تاريخ التسجيل  ',
+                      'حجم العبوات  ',
                       style: TextStyle(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w600,
@@ -178,11 +177,63 @@ class AddCarView extends StatelessWidget {
                     ),
                     SizedBox(height: 5.h),
                     AppInput(
-                      isData: true,
-                      label: 'تاريخ التسجيل ',
-                      controller: cubitFirst.dateRegistrationController,
+                      label: 'ادخل حجم العبوات',
+                      controller: cubitFirst.qualityMlController,
                       validator: InputValidator.phoneValidator,
-                      isKeyboardType: true,
+                    ),   SizedBox(height: 10.h),
+
+                    Text(
+                      ' العنوان  ',
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Cairo',
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+                    SizedBox(height: 5.h),
+                    AppInput(
+                   label: 'ادخل عنوان الشركة',
+                      controller: cubitFirst.addressController,
+                      validator: InputValidator.phoneValidator,
+                    ),
+                    SizedBox(height: 5.h),
+                    Text(
+                      'تاريخ التسجيل',
+                      style: TextStyle(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Cairo',
+                        color: Theme.of(context).primaryColor,
+                      ),
+                    ),
+
+                    SizedBox(height: 5.h),
+
+                    GestureDetector(
+                      onTap: () async {
+                        final DateTime? date = await showDatePicker(
+                          context: context,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime(2025),
+                          lastDate: DateTime(2035),
+                        );
+
+                        if (date != null) {
+
+                          cubitFirst.pickDate(date);
+
+                        }
+                      },
+                      child: AbsorbPointer(
+                        child: AppInput(
+                          label: 'تاريخ التسجيل',
+                          controller: cubitFirst.dateRegistrationController,
+                          isData: true,
+                          validator: InputValidator.phoneValidator,
+                          isKeyboardType: false,
+                        ),
+                      ),
                     ),
                     SizedBox(height: 5.h),
                     Text(

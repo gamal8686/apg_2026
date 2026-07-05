@@ -1,12 +1,13 @@
 import 'package:company_apg_2026/core/logic/dio_helper.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/state.dart';
+import 'package:company_apg_2026/views/pages/car/car/view.dart';
 import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:get_it/get_it.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/logic/helper_methods.dart';
+import 'package:intl/intl.dart';
 
 class AddCarCubit extends Cubit<AddCarState> {
   AddCarCubit() : super(AddCarInitialState()) {
@@ -18,11 +19,21 @@ class AddCarCubit extends Cubit<AddCarState> {
   final dateRegistrationController = TextEditingController();
   final packageDescriptionController = TextEditingController();
   final numberController = TextEditingController();
+  final qualityMlController = TextEditingController();
+  final addressController = TextEditingController();
   final GlobalKey<ExpansionTileCardState> tileKey = GlobalKey();
   final fromKey = GlobalKey<FormState>();
   List<Map<String, dynamic>> company = [];
 
-  Map<String, dynamic>? selectedCompany;
+  String? selectedCompany;
+  DateTime? selectedDate;
+
+  void pickDate(DateTime date) {
+    selectedDate = date;
+    dateRegistrationController.text = DateFormat('dd/MM/yyyy').format(date);
+
+    emit(AddCarSuccessState());
+  }
 
   @override
   Future<void> close() {
@@ -34,14 +45,18 @@ class AddCarCubit extends Cubit<AddCarState> {
 
     return super.close();
   }
+
   void selectCompany(Map<String, dynamic> company) {
-    selectedCompany = company;
+    selectedCompany = company['company_name'];
     emit(AddCarSuccessState());
   }
+
   Future<void> getCompany() async {
     try {
       emit(AddCarLoadingState());
-      final resp = await Supabase.instance.client.from('companies').select();
+      final resp = await Supabase.instance.client
+          .from('companies')
+          .select('company_name');
       company = List<Map<String, dynamic>>.from(resp);
 
       emit(AddCarSuccessState());
@@ -54,18 +69,19 @@ class AddCarCubit extends Cubit<AddCarState> {
     if (fromKey.currentState!.validate()) {
       emit(AddCarLoadingState());
       try {
-        // قف هنا علشان اضيف حجات انسيرت ناقصة طالبها سوبا بيزانا وا
         await Supabase.instance.client.from('car').insert({
-
           "pallet_count": numberPackagesController.text,
-          "delivery_date": dateRegistrationController.text,
-          "notes": packageDescriptionController.text,
+          "created_at": selectedDate?.toIso8601String(),
           "order_number": numberController.text,
           "company_name": selectedCompany,
+          'quantity_ml': qualityMlController.text,
+          'address': addressController.text,
+          'notes':packageDescriptionController.text,
         });
 
         emit(AddCarSuccessState());
-        showMessage('تم اضافة السيارة بنجاح',);
+        showMessage('تم اضافة السيارة بنجاح');
+        goTo(CarView());
       } catch (e) {
         emit(AddCarFailedState(e.toString()));
         print(e);

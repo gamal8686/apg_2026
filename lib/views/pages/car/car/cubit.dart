@@ -20,6 +20,7 @@ class CarCubit extends Cubit<CarState> {
       car = data.map((e) => CarModel.fromJson(e)).toList();
       emit(CarSuccessState(car));
     } catch (e) {
+      print(e);
       emit(CarErrorState(e.toString()));
     }
   }
