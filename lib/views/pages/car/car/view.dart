@@ -103,302 +103,319 @@ class _CarViewState extends State<CarView> with SingleTickerProviderStateMixin {
                     ),
                   ),
                   SizedBox(height: 10.h),
-                  BlocBuilder<CarCubit,CarState>(
+                  BlocBuilder<CarCubit, CarState>(
                     builder: (context, state) {
-                      final cubitAnimation=context.read<CarCubit>();
+                      final cubitAnimation = context.read<CarCubit>();
                       return SlideTransition(
-                      position: _animation,
-                      child: FadeTransition(
-                        opacity: _controller,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xffFDF0E9),
-                                  border: Border.all(
-                                    color: const Color(0xffEFEFEF),
+                        position: _animation,
+                        child: FadeTransition(
+                          opacity: _controller,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xffFDF0E9),
+                                    border: Border.all(
+                                      color: const Color(0xffEFEFEF),
+                                    ),
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                height: 120.h,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    AppImage(
-                                      path: 'car_car.png',
-                                      height: 20.h,
-                                    ),
-                                    SizedBox(height: 5.h),
-                                    Text(
-                                      '${cubitAnimation.car.length}',
-                                      style: TextStyle(
-                                        color: Theme.of(context).primaryColor,
-                                        fontFamily: 'Cairo',
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w700,
+                                  height: 120.h,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      AppImage(
+                                        path: 'car_car.png',
+                                        height: 20.h,
                                       ),
-                                    ),
-                                    SizedBox(height: 5.h),
-                                    Text(
-                                      'عربيات اليوم',
-                                      style: TextStyle(
-                                        color: Theme.of(context).primaryColor,
-                                        fontFamily: 'Cairo',
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w700,
+                                      SizedBox(height: 5.h),
+                                      Text(
+                                        '${cubitAnimation.car.length}',
+                                        style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
+                                          fontFamily: 'Cairo',
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                      SizedBox(height: 5.h),
+                                      Text(
+                                        'عربيات اليوم',
+                                        style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
+                                          fontFamily: 'Cairo',
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            SizedBox(width: 5.w),
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xffFFF3E0),
-                                  border: Border.all(
-                                    color: const Color(0xffEFEFEF),
+                              SizedBox(width: 5.w),
+                              Expanded(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xffFFF3E0),
+                                    border: Border.all(
+                                      color: const Color(0xffEFEFEF),
+                                    ),
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                height: 120.h,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    AppImage(
-                                      path: 'inbox.png',
-                                      height: 20.h,
-                                    ),
-                                    SizedBox(height: 5.h),
-                                    Text(
-                                      '${cubitAnimation.car.length}',
-                                      style: TextStyle(
-                                        color: Theme.of(context).primaryColor,
-                                        fontFamily: 'Cairo',
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w700,
+                                  height: 120.h,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      AppImage(path: 'inbox.png', height: 20.h),
+                                      SizedBox(height: 5.h),
+                                      Text(
+                                        '${cubitAnimation.car.length}',
+                                        style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
+                                          fontFamily: 'Cairo',
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
-                                    ),
-                                    SizedBox(height: 5.h),
-                                    Text(
-                                      'عربيات اليوم',
-                                      style: TextStyle(
-                                        color: Theme.of(context).primaryColor,
-                                        fontFamily: 'Cairo',
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w700,
+                                      SizedBox(height: 5.h),
+                                      Text(
+                                        'عربيات اليوم',
+                                        style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
+                                          fontFamily: 'Cairo',
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    );
+                      );
                     },
                   ),
 
                   SizedBox(height: 10.h),
-              Expanded(
-                child: BlocBuilder<CarCubit, CarState>(
-                  builder: (context, state) {
-                    final cubit = context.read<CarCubit>();
+                  Expanded(
+                    child: BlocBuilder<CarCubit, CarState>(
+                      builder: (context, state) {
+                        final cubit = context.read<CarCubit>();
 
-                    if (state is CarLoadingState) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
+                        if (state is CarLoadingState) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
 
-                    if (state is CarSuccessState) {
-                      return ListView.builder(
-                        itemCount: cubit.car.length,
-                        itemBuilder: (context, index) {
-                          final car = cubit.car[index];
+                        if (state is CarSuccessState) {
+                          return ListView.builder(
+                            itemCount: cubit.car.length,
+                            itemBuilder: (context, index) {
+                              final car = cubit.car[index];
 
-                          return Column(
-                            children: [
-
-
-                              Container(
-                                margin: EdgeInsets.only(bottom: 10.h),
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xffFDF0E9),
-                                  border: Border.all(
-                                    color: const Color(0xffEFEFEF),
-                                  ),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      car.companyName ?? '',
-                                      style: TextStyle(
-                                        color: const Color(0xff292D32),
-                                        fontFamily: 'Cairo',
-                                        fontSize: 25.sp,
-                                        fontWeight: FontWeight.w700,
+                              return Column(
+                                children: [
+                                  Container(
+                                    margin: EdgeInsets.only(bottom: 10.h),
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xffFDF0E9),
+                                      border: Border.all(
+                                        color: const Color(0xffEFEFEF),
                                       ),
+                                      borderRadius: BorderRadius.circular(14),
                                     ),
-                                    SizedBox(height: 5.h),
-                                    Row(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           car.companyName ?? '',
-
                                           style: TextStyle(
                                             color: const Color(0xff292D32),
                                             fontFamily: 'Cairo',
-                                            fontSize: 15.sp,
-                                            fontWeight: FontWeight.w500,
+                                            fontSize: 25.sp,
+                                            fontWeight: FontWeight.w700,
                                           ),
                                         ),
-                                        const Spacer(),
-                                        Container(
-                                          padding: const EdgeInsets.all(2),
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: Colors.black,
-                                              width: 2,
-                                            ),
-                                          ),
-                                          child: CircleAvatar(
-                                            maxRadius: 15,
-                                            child: Text(
-                                              '${car.orderNumber }',
+                                        SizedBox(height: 5.h),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              car.companyName ?? '',
+
                                               style: TextStyle(
                                                 color: const Color(0xff292D32),
-                                                fontSize: 20.sp,
-                                                fontWeight: FontWeight.w700,
+                                                fontFamily: 'Cairo',
+                                                fontSize: 15.sp,
+                                                fontWeight: FontWeight.w500,
                                               ),
+                                            ),
+                                            const Spacer(),
+                                            Container(
+                                              height: 35.h,
+                                              width: 150,
+                                              padding: const EdgeInsets.all(2),
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.rectangle,
+                                                borderRadius: BorderRadius.circular(15),
+                                                border: Border.all(
+                                                  color: Colors.black,
+                                                  width: 2,
+
+                                                ),
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  '${car.orderNumber}',
+                                                  style: TextStyle(
+                                                    color: const Color(
+                                                      0xff292D32,
+                                                    ),
+                                                    fontSize: 20.sp,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        SizedBox(height: 10.h),
+
+                                        Row(
+                                          children: [
+                                            AppImage(
+                                              path: 'inbox_car.png',
+                                              height: 30.h,
+                                            ),
+                                            SizedBox(width: 8.w),
+                                            Text(
+                                              "${car.palletCount}" ?? '',
+                                              style: TextStyle(
+                                                color: const Color(0xff292D32),
+                                                fontFamily: 'Cairo',
+                                                fontSize: 15.sp,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            SizedBox(width: 5.w),
+                                            const Text('بالتة'),
+                                            SizedBox(width: 80.w),
+                                            AppImage(
+                                              path: 'millimeter.png',
+                                              height: 30.h,
+                                            ),
+                                            SizedBox(width: 8.w),
+                                            Text('${car.quantityMl}'),
+                                            const Text('مل'),
+                                          ],
+                                        ),
+
+                                        SizedBox(height: 10.h),
+
+                                        Row(
+                                          children: [
+                                            AppImage(
+                                              path: 'Location.png',
+                                              height: 30.h,
+                                              width: 30,
+                                            ),
+                                            SizedBox(width: 8.w),
+                                            Text(car.address ?? ''),
+                                          ],
+                                        ),
+
+                                        SizedBox(height: 10.h),
+
+                                        Row(
+                                          children: [
+                                            AppImage(
+                                              path: 'time.png',
+                                              height: 30.h,
+                                              width: 30,
+                                            ),
+                                            SizedBox(width: 8.w),
+                                            Text(
+                                              car.createdAt.toString() ?? '',
+                                            ),
+                                          ],
+                                        ),
+
+                                        SizedBox(height: 10.h),
+
+                                        Text(
+                                          'تعليمات خاصه :',
+                                          style: TextStyle(
+                                            color: Theme.of(
+                                              context,
+                                            ).primaryColor,
+                                            fontFamily: 'Cairo',
+                                            fontSize: 18.sp,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+
+                                        SizedBox(height: 10.h),
+
+                                        Container(
+                                          height: 85.h,
+                                          width: double.infinity,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              8.r,
+                                            ),
+                                            color: const Color(0xffeed6b0),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: Text(
+                                              car.notes ?? '',
+                                              maxLines: 5,
                                             ),
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                    SizedBox(height: 10.h),
 
-                                    Row(
-                                      children: [
-                                        AppImage(path: 'inbox_car.png', height: 30.h),
-                                        SizedBox(width: 8.w),
-                                        Text(
-                                         "${car.palletCount}"??'',
-                                          style: TextStyle(
-                                            color: const Color(0xff292D32),
-                                            fontFamily: 'Cairo',
-                                            fontSize: 15.sp,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        SizedBox(width: 5.w),
-                                        const Text('بالتة'),
-                                        SizedBox(width: 80.w),
-                                        AppImage(path: 'millimeter.png', height: 30.h),
-                                        SizedBox(width: 8.w),
-                                        Text('${car.quantityMl}'),
-                                        const Text('مل'),
-                                      ],
-                                    ),
+                                        SizedBox(height: 10.h),
 
-                                    SizedBox(height: 10.h),
-
-                                    Row(
-                                      children: [
-                                        AppImage(
-                                          path: 'Location.png',
-                                          height: 30.h,
-                                          width: 30,
-                                        ),
-                                        SizedBox(width: 8.w),
-                                        Text(car.address ?? ''),
-                                      ],
-                                    ),
-
-                                    SizedBox(height: 10.h),
-
-                                    Row(
-                                      children: [
-                                        AppImage(
-                                          path: 'time.png',
-                                          height: 30.h,
-                                          width: 30,
-                                        ),
-                                        SizedBox(width: 8.w),
-                                        Text(car.createdAt.toString() ?? ''),
-                                      ],
-                                    ),
-
-                                    SizedBox(height: 10.h),
-
-                                    Text(
-                                      'تعليمات خاصه :',
-                                      style: TextStyle(
-                                        color: Theme.of(context).primaryColor,
-                                        fontFamily: 'Cairo',
-                                        fontSize: 18.sp,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-
-                                    SizedBox(height: 10.h),
-
-                                    Container(
-                                      height: 85.h,
-                                      width: double.infinity,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(8.r),
-                                        color: const Color(0xffeed6b0),
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: Text(
-                                          car.notes ?? '',
-                                          maxLines: 5,
-                                        ),
-                                      ),
-                                    ),
-
-                                    SizedBox(height: 10.h),
-
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: AppButton(
-                                            text: 'تفاصيل',
-                                            onPressed: () {
-                                              goTo(ProductDetailsCarView());
-                                            },
-                                          ),
-                                        ),
-                                        SizedBox(width: 5.w),
-                                        Expanded(
-                                          child: AppButton(
-                                            color: Colors.red,
-                                            text: 'حذف',
-                                            onPressed: () {},
-                                          ),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: AppButton(
+                                                text: 'تفاصيل',
+                                                onPressed: () {
+                                                  goTo(ProductDetailsCarView());
+                                                },
+                                              ),
+                                            ),
+                                            SizedBox(width: 5.w),
+                                            Expanded(
+                                              child: AppButton(
+                                                color: Colors.red,
+                                                text: 'حذف',
+                                                onPressed: () {
+                                                  cubit.deleteCar(car.id);
+                                                },
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                                  ),
+                                ],
+                              );
+                            },
                           );
-                        },
-                      );
-                    }
+                        }
 
-                    return const SizedBox();
-                  },
-                ),
-              )
+                        return const SizedBox();
+                      },
+                    ),
+                  ),
                 ],
               ),
             ),

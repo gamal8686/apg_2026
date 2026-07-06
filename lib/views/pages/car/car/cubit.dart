@@ -20,7 +20,22 @@ class CarCubit extends Cubit<CarState> {
       car = data.map((e) => CarModel.fromJson(e)).toList();
       emit(CarSuccessState(car));
     } catch (e) {
-      print(e);
+
+      emit(CarErrorState(e.toString()));
+    }
+  }
+
+  Future<void> deleteCar(int carId) async {
+    try {
+      emit(CarLoadingState());
+      final resp = await Supabase.instance.client
+          .from('car')
+          .delete()
+          .eq('id', carId);
+
+      await getCars();
+      emit(CarSuccessState(car));
+    } catch (e) {
       emit(CarErrorState(e.toString()));
     }
   }

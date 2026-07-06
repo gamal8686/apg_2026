@@ -76,7 +76,7 @@ class AddCarCubit extends Cubit<AddCarState> {
           "company_name": selectedCompany,
           'quantity_ml': qualityMlController.text,
           'address': addressController.text,
-          'notes':packageDescriptionController.text,
+          'notes': packageDescriptionController.text,
         });
 
         emit(AddCarSuccessState());
@@ -84,9 +84,10 @@ class AddCarCubit extends Cubit<AddCarState> {
         goTo(CarView());
       } catch (e) {
         emit(AddCarFailedState(e.toString()));
-        print(e);
+
         showMessage('يوجد خطا', isError: true);
       }
     }
   }
 }
+
