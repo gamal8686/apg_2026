@@ -75,7 +75,7 @@ class AddCarView extends StatelessWidget {
                       isKeyboardType: true,
                       controller: cubitFirst.numberController,
                       label: 'ادخل الرقم الشحنه',
-                      validator: InputValidator.passwordValidator,
+                      validator: InputValidator.tenWords,
                     ),
                     SizedBox(height: 5.h),
                     Text(
@@ -133,12 +133,11 @@ class AddCarView extends StatelessWidget {
 
                             children: cubit.company.map((dept) {
                               return ListTile(
-                                title: Text(dept['company_name']),
+                                title: Text(dept.companyName),
                                 leading: const Icon(Icons.business),
                                 onTap: () {
                                   cubit.selectCompany(dept);
                                   cubit.tileKey.currentState?.collapse();
-
                                 },
                               );
                             }).toList(),
@@ -162,7 +161,7 @@ class AddCarView extends StatelessWidget {
                     AppInput(
                       label: 'ادخل عدد العبوات',
                       controller: cubitFirst.numberPackagesController,
-                      validator: InputValidator.phoneValidator,
+                      validator: InputValidator.fiveWords,
                     ),
                     SizedBox(height: 10.h),
 
@@ -179,8 +178,9 @@ class AddCarView extends StatelessWidget {
                     AppInput(
                       label: 'ادخل حجم العبوات',
                       controller: cubitFirst.qualityMlController,
-                      validator: InputValidator.phoneValidator,
-                    ),   SizedBox(height: 10.h),
+                      validator: InputValidator.tenWords,
+                    ),
+                    SizedBox(height: 10.h),
 
                     Text(
                       ' العنوان  ',
@@ -193,9 +193,9 @@ class AddCarView extends StatelessWidget {
                     ),
                     SizedBox(height: 5.h),
                     AppInput(
-                   label: 'ادخل عنوان الشركة',
+                      label: 'ادخل عنوان الشركة',
                       controller: cubitFirst.addressController,
-                      validator: InputValidator.phoneValidator,
+                      validator: InputValidator.thirtyWords,
                     ),
                     SizedBox(height: 5.h),
                     Text(
@@ -220,9 +220,7 @@ class AddCarView extends StatelessWidget {
                         );
 
                         if (date != null) {
-
                           cubitFirst.pickDate(date);
-
                         }
                       },
                       child: AbsorbPointer(
@@ -250,7 +248,6 @@ class AddCarView extends StatelessWidget {
                       maxLines: 5,
                       label: 'ادخل العنوان',
                       controller: cubitFirst.packageDescriptionController,
-                      validator: InputValidator.phoneValidator,
                     ),
                     SizedBox(height: 5.h),
 

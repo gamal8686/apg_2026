@@ -1,13 +1,13 @@
-import 'package:company_apg_2026/core/logic/dio_helper.dart';
+import 'package:company_apg_2026/views/pages/car/add_car/model.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/state.dart';
 import 'package:company_apg_2026/views/pages/car/car/view.dart';
 import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/logic/helper_methods.dart';
-import 'package:intl/intl.dart';
 
 class AddCarCubit extends Cubit<AddCarState> {
   AddCarCubit() : super(AddCarInitialState()) {
@@ -23,7 +23,7 @@ class AddCarCubit extends Cubit<AddCarState> {
   final addressController = TextEditingController();
   final GlobalKey<ExpansionTileCardState> tileKey = GlobalKey();
   final fromKey = GlobalKey<FormState>();
-  List<Map<String, dynamic>> company = [];
+  List<ModelCompany> company = [];
 
   String? selectedCompany;
   DateTime? selectedDate;
@@ -46,8 +46,8 @@ class AddCarCubit extends Cubit<AddCarState> {
     return super.close();
   }
 
-  void selectCompany(Map<String, dynamic> company) {
-    selectedCompany = company['company_name'];
+  void selectCompany(ModelCompany  company) {
+    selectedCompany = company.companyName;
     emit(AddCarSuccessState());
   }
 
@@ -57,8 +57,7 @@ class AddCarCubit extends Cubit<AddCarState> {
       final resp = await Supabase.instance.client
           .from('companies')
           .select('company_name');
-      company = List<Map<String, dynamic>>.from(resp);
-
+     company =resp.map((e)=>ModelCompany.fromJson(e)).toList();
       emit(AddCarSuccessState());
     } catch (e) {
       emit(AddCarFailedState(e.toString()));
@@ -81,13 +80,13 @@ class AddCarCubit extends Cubit<AddCarState> {
 
         emit(AddCarSuccessState());
         showMessage('تم اضافة السيارة بنجاح');
+
         goTo(CarView());
       } catch (e) {
         emit(AddCarFailedState(e.toString()));
-
+print(e.runtimeType);
         showMessage('يوجد خطا', isError: true);
       }
     }
   }
 }
-
