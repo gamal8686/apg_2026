@@ -1,6 +1,7 @@
 import 'package:company_apg_2026/core/logic/shared_preferences.dart';
-import 'package:company_apg_2026/splash.dart';
-import 'package:company_apg_2026/views/auth/Create_Login/cubit.dart';
+import 'package:company_apg_2026/views/pages/doctor/salary_doctor/view.dart';
+import 'package:company_apg_2026/views/pages/doctor/view.dart';
+import 'package:company_apg_2026/views/pages/employers/employer/view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -55,7 +56,7 @@ class MyApp extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 child: child!,
               ),
-              home: SplashView(),
+              home: DoctorView(),
             ),
           ),
         );

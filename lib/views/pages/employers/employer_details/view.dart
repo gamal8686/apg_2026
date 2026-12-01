@@ -89,15 +89,12 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
             appBar: AppBar(
               centerTitle: true,
               backgroundColor: Colors.transparent,
-              leading: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: AppBack(
-                  pass: 'arrow-left.svg',
-                  onTap: () {
-                    goTo(HomePage(initialIndex: 3));
-                  },
-                ),
+              leading: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                color: Colors.black87,
               ),
+
               title: Text(
                 'العاملين',
                 style: TextStyle(

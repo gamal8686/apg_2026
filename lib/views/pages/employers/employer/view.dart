@@ -15,7 +15,11 @@ import 'cubit.dart';
 
 
 class EmployerView extends StatefulWidget {
-  const EmployerView({super.key});
+  const EmployerView({
+    super.key,
+    this.fromDoctor = false,
+  });
+  final bool fromDoctor;
 
   @override
   State<EmployerView> createState() => _EmployerViewState();
@@ -31,7 +35,16 @@ class _EmployerViewState extends State<EmployerView> {
           return Scaffold(
 
             appBar: AppBar(
-              automaticallyImplyLeading: false,
+              automaticallyImplyLeading: !widget.fromDoctor,
+
+              leading: widget.fromDoctor
+                  ? IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                color: Colors.black87,
+              )
+                  : null,
+
               centerTitle: true,
               backgroundColor: Colors.transparent,
 
@@ -44,7 +57,7 @@ class _EmployerViewState extends State<EmployerView> {
                   fontFamily: 'Cairo',
                 ),
               ),
-              actions: [AppLightDark()],
+
             ),
 
             body: BlocBuilder<EmployerCubit, EmployerState>(
@@ -168,7 +181,9 @@ class _EmployerViewState extends State<EmployerView> {
                                 onTap: () {
                                   final currentUserId = CashHelper.userId;
 
-                                  if (Admin.isAdmin || employee.userId == currentUserId) {
+                                  if (widget.fromDoctor ||
+                                      Admin.isAdmin ||
+                                      employee.userId == currentUserId) {
                                     goTo(
                                       EmployerDetailsView(
                                         pass: employee.image,

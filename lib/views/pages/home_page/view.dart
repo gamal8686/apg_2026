@@ -36,9 +36,9 @@ class HomePage extends StatelessWidget {
               currentIndex: cubit.currentIndex,
 
 
-                onTap: (index) {
-                  cubit.changeIndex(index);
-                },
+              onTap: (index) {
+                cubit.changeIndex(index);
+              },
 
 
               type: BottomNavigationBarType.fixed,
@@ -47,21 +47,21 @@ class HomePage extends StatelessWidget {
               unselectedItemColor: Colors.white.withValues(alpha: 0.6),
 
               selectedLabelStyle: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontFamily: 'Cairo',
-                color: Colors.white24
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Cairo',
+                  color: Colors.white24
               ),
 
               unselectedLabelStyle: TextStyle(
-                fontWeight: FontWeight.w400,
-                fontFamily: 'Cairo',
+                  fontWeight: FontWeight.w400,
+                  fontFamily: 'Cairo',
                   color: Colors.black54
               ),
               iconSize: 20,
 
               items: [
                 //todo
-              //  if(Admin.isAdmin)
+                //  if(Admin.isAdmin)
                 BottomNavigationBarItem(
                   icon: AppImage(path: 'category.png', height: 20.h),
                   label: 'الرئيسيه',
