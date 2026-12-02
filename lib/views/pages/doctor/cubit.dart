@@ -1,31 +1,65 @@
+
 import 'package:company_apg_2026/views/pages/doctor/salary_doctor/view.dart';
 import 'package:company_apg_2026/views/pages/doctor/state.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/logic/helper_methods.dart';
 import '../employers/employer/view.dart';
-import 'state.dart';
 
 class DoctorCubit extends Cubit<DoctorState> {
   DoctorCubit() : super(DoctorInitialState());
 
+  // ================= PRESIDENT DATA =================
+
+  Map<String, dynamic> doctorData = {};
+
+  String doctorName = '';
+  String doctorImage = '';
+  String doctorJobTitle = '';
+
+  double doctorSalary = 0;
+
+  // ================= EMPLOYEES DATA =================
 
   List<Map<String, dynamic>> allEmployees = [];
+
+  String totalEmployeesSalary = '0';
+
+  // ================= GET PRESIDENT DATA =================
+
+  Future<void> getPresidentData() async {
+    final response = await Supabase.instance.client
+        .from('doctor')
+        .select()
+        .eq('id', 1)
+        .single();
+
+    doctorData = response;
+
+    doctorName = response['name']?.toString() ?? '';
+    doctorImage = response['image_url']?.toString() ?? '';
+    doctorJobTitle = response['job_title']?.toString() ?? '';
+
+    doctorSalary =
+        (response['salary'] as num?)?.toDouble() ?? 0;
+  }
+
+  // ================= GET DASHBOARD DATA =================
+
   Future<void> getDoctorData() async {
     try {
       emit(DoctorLoadingState());
 
       final client = Supabase.instance.client;
 
+      // Get employees count
       final employees = await client
           .from('employees')
           .select('id');
 
+      // Get employees salaries
       final salaries = await client
           .from('salary_details')
           .select('total_salary');
@@ -39,22 +73,28 @@ class DoctorCubit extends Cubit<DoctorState> {
             0;
       }
 
-      departments[0]['subtitle_2'] = employees.length.toString();
+      // Employees count
+      departments[0]['subtitle_2'] =
+          employees.length.toString();
 
+      // Total employees salaries
       final roundedSalary = total.round();
 
-      doctorSalary = roundedSalary.toString();
-      departments[1]['subtitle_2'] = '\$$roundedSalary';
+      totalEmployeesSalary = roundedSalary.toString();
+
+      departments[1]['subtitle_2'] =
+      '\$$roundedSalary';
+
+      // Get president data
+      await getPresidentData();
+
       emit(DoctorSuccessState());
     } catch (e) {
       emit(DoctorErrorState(e.toString()));
     }
   }
 
-
-  String doctorSalary = '0';
-
-
+  // ================= DEPARTMENTS =================
 
   final List<Map<String, dynamic>> departments = [
     {
@@ -95,6 +135,8 @@ class DoctorCubit extends Cubit<DoctorState> {
     },
   ];
 
+  // ================= SALARY DETAILS =================
+
   final List<Map<String, String>> salaryDetails = [
     {'title': 'الراتب الأساسي', 'value': '0 جنيه'},
     {'title': 'بدل انتقال', 'value': '0 جنيه'},
@@ -103,6 +145,9 @@ class DoctorCubit extends Cubit<DoctorState> {
     {'title': 'الضرائب', 'value': '0 جنيه'},
     {'title': 'الغياب', 'value': '0 جنيه'},
   ];
+
+  // ================= OPEN DEPARTMENT =================
+
   void openDepartment(String title) {
     switch (title) {
       case 'الموظفين':
@@ -110,15 +155,15 @@ class DoctorCubit extends Cubit<DoctorState> {
         break;
 
       case 'المرتبات':
-       goTo(const SalaryDoctorView());
+        goTo(const SalaryDoctorView());
         break;
 
       case 'السيارات':
-       // goTo(const CarView());
+      // goTo(const CarView());
         break;
 
       case 'الطلبات':
-      //goTo(const OrdersView());
+      // goTo(const OrdersView());
         break;
 
       case 'التقارير':

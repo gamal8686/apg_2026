@@ -8,6 +8,8 @@ import 'package:company_apg_2026/views/pages/doctor/cubit.dart';
 import 'package:company_apg_2026/views/pages/doctor/state.dart';
 
 import '../../../../core/components/app_image.dart';
+import '../../../../core/logic/helper_methods.dart';
+import '../../employers/employer_details/view.dart';
 import 'cubit.dart';
 import 'state.dart';
 
@@ -58,7 +60,7 @@ class SalaryDoctorView extends StatelessWidget {
               child: Column(
                 children: [
                   AppSearch(
-                    labelText: 'ابحث باسم الموظف أو الرقم الوظيفي',
+                    labelText: 'ابحث بالرقم الوظيفي',
                     onChanged: cubit.searchEmployee,
                   ),
                   SizedBox(height: 15.h),
@@ -84,8 +86,16 @@ class SalaryDoctorView extends StatelessWidget {
 
                         final salary =
                         (employee['total_salary'] as num).toStringAsFixed(0);
+                       return InkWell(
+                            borderRadius: BorderRadius.circular(16.r),
+                        onTap: () {
+                              goTo(EmployerDetailsView(
+                              employeeId: employee['id'],
+                        ),);
 
-                        return Container(
+                        },
+                        child:
+                        Container(
                           margin: EdgeInsets.only(bottom: 12.h),
                           padding: EdgeInsets.all(15.w),
                           decoration: BoxDecoration(
@@ -171,7 +181,7 @@ class SalaryDoctorView extends StatelessWidget {
                               ),
                             ],
                           ),
-                        );
+                        ));
                       },
                     ),
                   ),

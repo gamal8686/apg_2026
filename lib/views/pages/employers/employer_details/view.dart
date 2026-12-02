@@ -111,14 +111,16 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
               children: [
                 AppContainerPar(),
                 SizedBox(height: 20.h),
-                Center(
-                  child: ClipOval(
+                Center(child:
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12.r),
                     child: AppImage(
-                      path: employeeData?['image']?? 'edite_image.png',
+                      path: employeeData?['image'] ?? '',
                       height: 100.h,
                       width: 100.w,
                     ),
                   ),
+
                 ),
                 SizedBox(height: 10.h),
                 Row(
