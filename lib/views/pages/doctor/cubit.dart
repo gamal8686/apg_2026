@@ -29,22 +29,28 @@ class DoctorCubit extends Cubit<DoctorState> {
 
   // ================= GET PRESIDENT DATA =================
 
+
   Future<void> getPresidentData() async {
     final response = await Supabase.instance.client
         .from('doctor')
-        .select()
+        .select('name, image_url, job_title, salary')
         .eq('id', 1)
         .single();
 
     doctorData = response;
 
     doctorName = response['name']?.toString() ?? '';
+
     doctorImage = response['image_url']?.toString() ?? '';
+
     doctorJobTitle = response['job_title']?.toString() ?? '';
 
-    doctorSalary =
-        (response['salary'] as num?)?.toDouble() ?? 0;
+    doctorSalary = double.tryParse(
+      response['salary']?.toString() ?? '0',
+    ) ??
+        0;
   }
+
 
   // ================= GET DASHBOARD DATA =================
 

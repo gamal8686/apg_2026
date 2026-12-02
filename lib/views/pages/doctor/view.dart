@@ -37,101 +37,132 @@ class _DoctorViewState extends State<DoctorView> {
             body: SingleChildScrollView(
               child: Column(
                 children: [
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.only(
-                      top: 40.h,
-                      bottom: 20.h,
-                      right: 20.w,
-                      left: 20.w,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [primary, const Color(0xff806044)],
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                      ),
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(35.r),
-                        bottomRight: Radius.circular(35.r),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
 
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: IconButton(
-                            onPressed: () {
-                              SystemNavigator.pop();
-                            },
-                            icon: Icon(
-                              Icons.business_rounded,
-                              size: 30.sp,
+                  BlocBuilder<DoctorCubit, DoctorState>(
+                    builder: (context, state) {
+                      final cubit = context.read<DoctorCubit>();
+                      print('IMAGE URL = ${cubit.doctorImage}');
+                      if (state is DoctorLoadingState) {
+                        return const Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        );
+                      }
+
+                      return Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.only(
+                          top: 40.h,
+                          bottom: 20.h,
+                          right: 20.w,
+                          left: 20.w,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [primary, const Color(0xff806044)],
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                          ),
+                          borderRadius: BorderRadius.only(
+                            bottomLeft: Radius.circular(35.r),
+                            bottomRight: Radius.circular(35.r),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: IconButton(
+                                onPressed: () => SystemNavigator.pop(),
+                                icon: Icon(
+                                  Icons.business_rounded,
+                                  size: 30.sp,
+                                  color: gold,
+                                ),
+                              ),
                             ),
-                            color: gold,
-                          ),
-                        ),
 
+                            SizedBox(height: 25.h),
 
-                        SizedBox(height: 25.h),
-
-                        Container(
-                          padding: EdgeInsets.all(4.r),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: gold, width: 3.w),
-                          ),
-                          child: ClipOval(
-                            child: AppImage(path: 'doctor.jpg', height: 100.h),
-                          ),
-                        ),
-
-                        SizedBox(height: 12.h),
-
-                        Text(
-                          'دكتور / حسين عبد الحى',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 21.sp,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Cairo',
-                          ),
-                        ),
-
-                        SizedBox(height: 5.h),
-
-                        Text(
-                          'رئيس مجلس الإدارة',
-                          style: TextStyle(
-                            color: const Color(0xffE7D4B8),
-                            fontSize: 14.sp,
-                            fontFamily: 'Cairo',
-                          ),
-                        ),
-
-                        SizedBox(height: 15.h),
-
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 18.w,
-                            vertical: 8.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(20.r),
-                          ),
-                          child: const Text(
-                            'الشركة العربية للزجاج الدوائي',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontFamily: 'Cairo',
+                            // Doctor Image From Supabase
+                            Container(
+                              padding: EdgeInsets.all(4.r),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: gold, width: 3.w),
+                              ),
+                              child: ClipOval(
+                                child: cubit.doctorImage.isNotEmpty
+                                    ? Image.network(
+                                  cubit.doctorImage,
+                                  height: 100.h,
+                                  width: 100.w,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Icon(
+                                      Icons.person,
+                                      size: 100.sp,
+                                      color: Colors.white,
+                                    );
+                                  },
+                                )
+                                    : Icon(
+                                  Icons.person,
+                                  size: 100.sp,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
-                          ),
+
+                            SizedBox(height: 12.h),
+
+                            // Doctor Name From Supabase
+                            Text(
+                              'دكتور / ${cubit.doctorName}',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 21.sp,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Cairo',
+                              ),
+                            ),
+
+                            SizedBox(height: 5.h),
+
+                            // Job Title From Supabase
+                            Text(
+                              cubit.doctorJobTitle,
+                              style: TextStyle(
+                                color: const Color(0xffE7D4B8),
+                                fontSize: 14.sp,
+                                fontFamily: 'Cairo',
+                              ),
+                            ),
+
+                            SizedBox(height: 15.h),
+
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 18.w,
+                                vertical: 8.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(20.r),
+                              ),
+                              child: const Text(
+                                'الشركة العربية للزجاج الدوائي',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'Cairo',
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
+
 
                   SizedBox(height: 25.h),
 
