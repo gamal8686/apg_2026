@@ -1,25 +1,24 @@
-import 'dart:io';
+
 import 'package:company_apg_2026/core/components/app_button.dart';
-import 'package:company_apg_2026/core/logic/admin.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/cubit.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/state.dart';
 import 'package:company_apg_2026/views/pages/home_page/view.dart';
 import 'package:expansion_tile_card/expansion_tile_card.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../../../core/components/app_back.dart';
-import '../../../../../core/components/app_container_par.dart';
-import '../../../../../core/components/app_image.dart';
 import '../../../../../core/components/app_input.dart';
 import '../../../../../core/components/app_validator.dart';
 
 class AddCarView extends StatelessWidget {
   const AddCarView({super.key});
+
+  static const Color primary = Color(0xff5A3A22);
+  static const Color gold = Color(0xffC49A55);
+  static const Color background = Color(0xffF5F3F0);
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +26,16 @@ class AddCarView extends StatelessWidget {
       create: (context) => AddCarCubit(),
       child: Builder(
         builder: (context) {
-          final cubitFirst = BlocProvider.of<AddCarCubit>(context);
+          final cubit = context.read<AddCarCubit>();
+
           return Scaffold(
+            backgroundColor: background,
             appBar: AppBar(
+              backgroundColor: background,
+              elevation: 0,
+              centerTitle: true,
               leading: Padding(
-                padding: const EdgeInsets.all(15.0),
+                padding: const EdgeInsets.all(15),
                 child: AppBack(
                   pass: 'arrow-left.svg',
                   onTap: () {
@@ -39,102 +43,143 @@ class AddCarView extends StatelessWidget {
                   },
                 ),
               ),
-              centerTitle: true,
-              backgroundColor: Colors.transparent,
               title: Text(
-                'اضافه شحنه جديده',
+                'إضافة شحنة جديدة',
                 style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xff1E1E1E),
                   fontFamily: 'Cairo',
+                  fontSize: 19.sp,
+                  fontWeight: FontWeight.bold,
+                  color: primary,
                 ),
               ),
             ),
-            body: SingleChildScrollView(
-              padding: EdgeInsetsGeometry.all(15.w),
-              child: Form(
-                key: cubitFirst.fromKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppContainerPar(),
-                    SizedBox(height: 10.h),
+            body: BlocBuilder<AddCarCubit, AddCarState>(
+              builder: (context, state) {
+                return SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 12.h,
+                  ),
+                  child: Form(
+                    key: cubit.fromKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Header
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(20.w),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [
+                                Color(0xff5A3A22),
+                                Color(0xff806044),
+                              ],
+                              begin: Alignment.topRight,
+                              end: Alignment.bottomLeft,
+                            ),
+                            borderRadius: BorderRadius.circular(20.r),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'بيانات الشحنة',
+                                      style: TextStyle(
+                                        fontFamily: 'Cairo',
+                                        fontSize: 20.sp,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    SizedBox(height: 6.h),
+                                    Text(
+                                      'أدخل بيانات الشحنة والأصناف الموجودة بها',
+                                      style: TextStyle(
+                                        fontFamily: 'Cairo',
+                                        fontSize: 12.sp,
+                                        color: Colors.white70,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.local_shipping_rounded,
+                                color: Colors.white,
+                                size: 40.sp,
+                              ),
+                            ],
+                          ),
+                        ),
 
-                    Text(
-                      'رقم الشحنه ',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: 'Cairo',
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    AppInput(
-                      isKeyboardType: true,
-                      controller: cubitFirst.numberController,
-                      label: 'ادخل الرقم الشحنه',
-                      validator: InputValidator.tenWords,
-                    ),
-                    SizedBox(height: 5.h),
-                    Text(
-                      'اسم الشركه   ',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: 'Cairo',
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    BlocBuilder<AddCarCubit, AddCarState>(
-                      builder: (context, state) {
-                        final cubit = BlocProvider.of<AddCarCubit>(context);
+                        SizedBox(height: 22.h),
 
-                        return Container(
+                        _sectionTitle(
+                          'المعلومات الأساسية',
+                          Icons.inventory_2_outlined,
+                        ),
+
+                        SizedBox(height: 14.h),
+
+                        _label('رقم الشحنة'),
+
+                        AppInput(
+                          isKeyboardType: true,
+                          controller: cubit.numberController,
+                          label: 'أدخل رقم الشحنة',
+                          validator: InputValidator.tenWords,
+                        ),
+
+                        SizedBox(height: 16.h),
+
+                        _label('اسم الشركة'),
+
+                        Container(
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade400),
+                            borderRadius: BorderRadius.circular(13.r),
+                            border: Border.all(
+                              color: Colors.grey.shade300,
+                            ),
                           ),
                           child: ExpansionTileCard(
                             key: cubit.tileKey,
-
                             elevation: 0,
                             baseColor: Colors.transparent,
                             expandedColor: Colors.white,
                             shadowColor: Colors.transparent,
-
-                            onExpansionChanged: (isExpanded) {
-                              if (isExpanded) {
-                                Future.delayed(Duration(milliseconds: 300), () {
-                                  Scrollable.ensureVisible(
-                                    cubit.tileKey.currentContext!,
-                                    duration: Duration(milliseconds: 500),
-                                    curve: Curves.easeInOut,
-                                  );
-                                });
-                              }
-                            },
-
                             title: Text(
-                              cubit.selectedCompany ?? 'اختار الشركة',
-
+                              cubit.selectedCompany ?? 'اختر الشركة',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontFamily: 'Cairo',
+                                fontSize: 14.sp,
                                 color: cubit.selectedCompany == null
                                     ? Colors.grey
-                                    : Colors.black,
+                                    : primary,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-
-                            trailing: Icon(Icons.arrow_drop_down),
-
+                            trailing: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: primary,
+                            ),
                             children: cubit.company.map((dept) {
                               return ListTile(
-                                title: Text(dept.companyName),
-                                leading: const Icon(Icons.business),
+                                leading: const Icon(
+                                  Icons.business_outlined,
+                                  color: gold,
+                                ),
+                                title: Text(
+                                  dept.companyName,
+                                  style: const TextStyle(
+                                    fontFamily: 'Cairo',
+                                  ),
+                                ),
                                 onTap: () {
                                   cubit.selectCompany(dept);
                                   cubit.tileKey.currentState?.collapse();
@@ -142,128 +187,608 @@ class AddCarView extends StatelessWidget {
                               );
                             }).toList(),
                           ),
-                        );
-                      },
-                    ),
-
-                    SizedBox(height: 10.h),
-
-                    Text(
-                      'عدد العبوات  ',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: 'Cairo',
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    AppInput(
-                      label: 'ادخل عدد العبوات',
-                      controller: cubitFirst.numberPackagesController,
-                      validator: InputValidator.fiveWords,
-                    ),
-                    SizedBox(height: 10.h),
-
-                    Text(
-                      'حجم العبوات  ',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: 'Cairo',
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    AppInput(
-                      label: 'ادخل حجم العبوات',
-                      controller: cubitFirst.qualityMlController,
-                      validator: InputValidator.tenWords,
-                    ),
-                    SizedBox(height: 10.h),
-
-                    Text(
-                      ' العنوان  ',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: 'Cairo',
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    AppInput(
-                      label: 'ادخل عنوان الشركة',
-                      controller: cubitFirst.addressController,
-                      validator: InputValidator.thirtyWords,
-                    ),
-                    SizedBox(height: 5.h),
-                    Text(
-                      'تاريخ التسجيل',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: 'Cairo',
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-
-                    SizedBox(height: 5.h),
-
-                    GestureDetector(
-                      onTap: () async {
-                        final DateTime? date = await showDatePicker(
-                          context: context,
-                          initialDate: DateTime.now(),
-                          firstDate: DateTime(2025),
-                          lastDate: DateTime(2035),
-                        );
-
-                        if (date != null) {
-                          cubitFirst.pickDate(date);
-                        }
-                      },
-                      child: AbsorbPointer(
-                        child: AppInput(
-                          label: 'تاريخ التسجيل',
-                          controller: cubitFirst.dateRegistrationController,
-                          isData: true,
-                          validator: InputValidator.phoneValidator,
-                          isKeyboardType: false,
                         ),
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    Text(
-                      'وصف الشحنه والملاحظات ',
-                      style: TextStyle(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: 'Cairo',
-                        color: Theme.of(context).primaryColor,
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    AppInput(
-                      maxLines: 5,
-                      label: 'ادخل العنوان',
-                      controller: cubitFirst.packageDescriptionController,
-                    ),
-                    SizedBox(height: 5.h),
 
-                    AppButton(
-                      width: 390.w,
-                      text: 'حفظ الشحنه',
-                      onPressed: () {
-                        cubitFirst.sendData();
-                      },
+                        SizedBox(height: 22.h),
+
+                        // Items section
+                        _sectionTitle(
+                          'أصناف الحمولة',
+                          Icons.category_outlined,
+                        ),
+
+                        SizedBox(height: 8.h),
+
+                        Text(
+                          'أضف جميع الأصناف الموجودة داخل الشحنة',
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 12.sp,
+                            color: Colors.grey.shade600,
+                          ),
+                        ),
+
+                        SizedBox(height: 14.h),
+
+                        ...List.generate(cubit.items.length, (index) {
+                          final item = cubit.items[index];
+
+                          return Container(
+                            margin: EdgeInsets.only(bottom: 14.h),
+                            padding: EdgeInsets.all(14.w),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16.r),
+                              border: Border.all(
+                                color: Colors.grey.shade200,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.03),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.all(9.w),
+                                      decoration: BoxDecoration(
+                                        color: gold.withValues(alpha: 0.15),
+                                        borderRadius:
+                                        BorderRadius.circular(10.r),
+                                      ),
+                                      child: const Icon(
+                                        Icons.inventory_2_outlined,
+                                        color: primary,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10.w),
+                                    Expanded(
+                                      child: Text(
+                                        'الصنف رقم ${index + 1}',
+                                        style: TextStyle(
+                                          fontFamily: 'Cairo',
+                                          fontSize: 15.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: primary,
+                                        ),
+                                      ),
+                                    ),
+                                    if (cubit.items.length > 1)
+                                      IconButton(
+                                        onPressed: () {
+                                          cubit.removeItem(index);
+                                        },
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                          color: Colors.red,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+
+                                SizedBox(height: 14.h),
+
+                                // اسم الصنف
+                                _label('اسم الصنف'),
+
+
+                                InkWell(
+                                  onTap: () async {
+                                    final selectedProduct =
+                                    await showModalBottomSheet<String>(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(20.r),
+                                        ),
+                                      ),
+                                      builder: (sheetContext) {
+                                        return SafeArea(
+                                          child: Padding(
+                                            padding: EdgeInsets.all(16.w),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  'اختر الصنف',
+                                                  style: TextStyle(
+                                                    fontFamily: 'Cairo',
+                                                    fontSize: 18.sp,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: primary,
+                                                  ),
+                                                ),
+                                                SizedBox(height: 12.h),
+
+                                                if (cubit.isProductsLoading)
+                                                  const Padding(
+                                                    padding: EdgeInsets.all(25),
+                                                    child: CircularProgressIndicator(),
+                                                  )
+                                                else if (cubit.products.isEmpty)
+                                                  Padding(
+                                                    padding: EdgeInsets.all(20.h),
+                                                    child: const Text(
+                                                      'لا توجد أصناف مسجلة في المخزن',
+                                                      style: TextStyle(
+                                                        fontFamily: 'Cairo',
+                                                      ),
+                                                    ),
+                                                  )
+                                                else
+                                                  Flexible(
+                                                    child: ListView.separated(
+                                                      shrinkWrap: true,
+                                                      itemCount: cubit.products.length,
+                                                      separatorBuilder: (_, __) =>
+                                                          Divider(
+                                                            color: Colors.grey.shade200,
+                                                          ),
+                                                      itemBuilder: (context, index) {
+                                                        final product =
+                                                        cubit.products[index];
+
+                                                        return ListTile(
+                                                          leading: const Icon(
+                                                            Icons.inventory_2_outlined,
+                                                            color: gold,
+                                                          ),
+                                                          title: Text(
+                                                            product,
+                                                            style: const TextStyle(
+                                                              fontFamily: 'Cairo',
+                                                              color: primary,
+                                                            ),
+                                                          ),
+                                                          onTap: () {
+                                                            Navigator.pop(
+                                                              sheetContext,
+                                                              product,
+                                                            );
+                                                          },
+                                                        );
+                                                      },
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+
+                                    if (selectedProduct != null) {
+                                      cubit.selectProduct(item, selectedProduct);
+                                    }
+                                  },
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 13.w,
+                                      vertical: 14.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xffFAFAFA),
+                                      borderRadius: BorderRadius.circular(11.r),
+                                      border: Border.all(
+                                        color: Colors.grey.shade300,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            item.nameController.text.isEmpty
+                                                ? 'اختر الصنف من أصناف المخزن'
+                                                : item.nameController.text,
+                                            style: TextStyle(
+                                              fontFamily: 'Cairo',
+                                              fontSize: 14.sp,
+                                              color: item.nameController.text.isEmpty
+                                                  ? Colors.grey.shade400
+                                                  : primary,
+                                            ),
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          color: primary,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+
+
+                                SizedBox(height: 13.h),
+
+                                // عدد العبوات
+                                _label('عدد العبوات'),
+
+                                _itemInput(
+                                  controller: item.quantityController,
+                                  hint: 'أدخل عدد العبوات',
+                                  keyboardType: TextInputType.number,
+                                  onChanged: (_) {
+                                    cubit.refreshItems();
+                                  },
+                                ),
+
+                                SizedBox(height: 13.h),
+
+                                // حجم العبوة
+                                _label('حجم العبوة بالمللي'),
+
+                                _itemInput(
+                                  controller: item.qualityController,
+                                  hint: 'مثال: 100',
+                                  keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                                  onChanged: (_) {
+                                    cubit.refreshItems();
+                                  },
+                                ),
+
+                                SizedBox(height: 13.h),
+
+                                // عدد الزجاجات بالعبوة
+                                _label('عدد الزجاجات بالعبوة'),
+
+                                _itemInput(
+                                  controller: item.bottlesController,
+                                  hint: 'مثال: 24 زجاجة',
+                                  keyboardType: TextInputType.number,
+                                  onChanged: (_) {
+                                    cubit.refreshItems();
+                                  },
+                                ),
+
+                                SizedBox(height: 12.h),
+
+                                // إجمالي زجاجات الصنف
+                                Container(
+                                  width: double.infinity,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12.w,
+                                    vertical: 11.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xffF5F3F0),
+                                    borderRadius:
+                                    BorderRadius.circular(10.r),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.calculate_outlined,
+                                        color: primary,
+                                      ),
+                                      SizedBox(width: 8.w),
+                                      const Expanded(
+                                        child: Text(
+                                          'إجمالي زجاجات الصنف',
+                                          style: TextStyle(
+                                            fontFamily: 'Cairo',
+                                            fontWeight: FontWeight.w600,
+                                            color: primary,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        '${(int.tryParse(item.quantityController.text) ?? 0) * (int.tryParse(item.bottlesController.text) ?? 0)}',
+                                        style: TextStyle(
+                                          fontSize: 17.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: primary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+
+                        // Add item button
+                        InkWell(
+                          onTap: cubit.addItem,
+                          borderRadius: BorderRadius.circular(13.r),
+                          child: Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(vertical: 15.h),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(13.r),
+                              border: Border.all(
+                                color: gold,
+                                width: 1.2,
+                              ),
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.add_circle_outline,
+                                  color: primary,
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  'إضافة صنف جديد',
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontWeight: FontWeight.bold,
+                                    color: primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(height: 16.h),
+
+                        // Total packages
+                        _totalCard(
+                          title: 'إجمالي عدد العبوات',
+                          value: cubit.totalQuantity,
+                          icon: Icons.inventory_2_outlined,
+                        ),
+
+                        SizedBox(height: 10.h),
+
+                        // Total bottles
+                        _totalCard(
+                          title: 'إجمالي عدد الزجاجات',
+                          value: cubit.totalBottles,
+                          icon: Icons.water_drop_outlined,
+                          isPrimary: true,
+                        ),
+
+                        SizedBox(height: 24.h),
+
+                        // Address
+                        _sectionTitle(
+                          'بيانات التوصيل',
+                          Icons.location_on_outlined,
+                        ),
+
+                        SizedBox(height: 14.h),
+
+                        _label('العنوان'),
+
+                        AppInput(
+                          label: 'أدخل عنوان الشركة',
+                          controller: cubit.addressController,
+                          validator: InputValidator.thirtyWords,
+                        ),
+
+                        SizedBox(height: 22.h),
+
+                        // Date
+                        _sectionTitle(
+                          'تاريخ التسجيل',
+                          Icons.calendar_month_outlined,
+                        ),
+
+                        SizedBox(height: 14.h),
+
+                        GestureDetector(
+                          onTap: () async {
+                            final DateTime? date = await showDatePicker(
+                              context: context,
+                              initialDate: DateTime.now(),
+                              firstDate: DateTime(2025),
+                              lastDate: DateTime(2035),
+                            );
+
+                            if (date != null) {
+                              cubit.pickDate(date);
+                            }
+                          },
+                          child: AbsorbPointer(
+                            child: AppInput(
+                              label: 'اختر تاريخ التسجيل',
+                              controller: cubit.dateRegistrationController,
+                              isData: true,
+                              validator: InputValidator.phoneValidator,
+                              isKeyboardType: false,
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(height: 22.h),
+
+                        // Notes
+                        _sectionTitle(
+                          'الوصف والملاحظات',
+                          Icons.description_outlined,
+                        ),
+
+                        SizedBox(height: 14.h),
+
+                        AppInput(
+                          maxLines: 5,
+                          label: 'اكتب وصف الشحنة والملاحظات',
+                          controller: cubit.packageDescriptionController,
+                          validator: null,
+                        ),
+
+                        SizedBox(height: 28.h),
+
+                        // Save
+                        AppButton(
+                          width: 390.w,
+                          text: 'حفظ الشحنة',
+                          onPressed: () {
+                            cubit.sendData();
+                          },
+                        ),
+
+                        SizedBox(height: 25.h),
+                      ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
           );
         },
+      ),
+    );
+  }
+
+  // Total card
+  static Widget _totalCard({
+    required String title,
+    required int value,
+    required IconData icon,
+    bool isPrimary = false,
+  }) {
+    final color = isPrimary
+        ? const Color(0xff39734A)
+        : primary;
+
+    final cardColor = isPrimary
+        ? const Color(0xffE9F1E9)
+        : const Color(0xffF5F3F0);
+
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(14.r),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+          ),
+          Text(
+            '$value',
+            style: TextStyle(
+              fontSize: 20.sp,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Section title
+  static Widget _sectionTitle(String title, IconData icon) {
+    return Row(
+      children: [
+        Container(
+          padding: EdgeInsets.all(9.w),
+          decoration: BoxDecoration(
+            color: gold.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(11.r),
+          ),
+          child: Icon(
+            icon,
+            color: primary,
+            size: 21.sp,
+          ),
+        ),
+        SizedBox(width: 10.w),
+        Text(
+          title,
+          style: TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 16.sp,
+            fontWeight: FontWeight.bold,
+            color: primary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Field label
+  static Widget _label(String title) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 7.h),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 14.sp,
+          fontWeight: FontWeight.w600,
+          color: Colors.black87,
+        ),
+      ),
+    );
+  }
+
+  // Item input
+  static Widget _itemInput({
+    required TextEditingController controller,
+    required String hint,
+    TextInputType keyboardType = TextInputType.text,
+    required ValueChanged<String> onChanged,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      onChanged: onChanged,
+      style: const TextStyle(
+        fontFamily: 'Cairo',
+        fontSize: 14,
+      ),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: TextStyle(
+          fontFamily: 'Cairo',
+          fontSize: 12.sp,
+          color: Colors.grey.shade400,
+        ),
+        filled: true,
+        fillColor: const Color(0xffFAFAFA),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 13.w,
+          vertical: 13.h,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(11.r),
+          borderSide: BorderSide(
+            color: Colors.grey.shade300,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(11.r),
+          borderSide: BorderSide(
+            color: Colors.grey.shade300,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(11.r),
+          borderSide: const BorderSide(
+            color: gold,
+            width: 1.4,
+          ),
+        ),
       ),
     );
   }

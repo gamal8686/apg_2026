@@ -34,8 +34,7 @@ void initGetIt() {
   box.registerFactory(() => OtpCubit());
   box.registerFactory(() => CarCubit());
   box.registerFactory(() => AddCarCubit());
-  box.registerFactory(() => DetailsCarCubit()..getData());
-  box.registerFactory(() => AddEmployerCubit());
+  box.registerFactory(() => DetailsCarCubit());  box.registerFactory(() => AddEmployerCubit());
 
   box.registerFactory(() => EmployerCubit());
   box.registerFactory(() => EmployerDetailsCubit());
