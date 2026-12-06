@@ -2,7 +2,6 @@
 import 'package:company_apg_2026/core/components/app_back.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
 import 'package:company_apg_2026/views/pages/car/car/state.dart';
-import 'package:company_apg_2026/views/pages/car/details_car/model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

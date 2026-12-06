@@ -9,7 +9,6 @@ import '../../views/auth/new_password/cubit.dart';
 import '../../views/auth/otp_view/cubit.dart';
 import '../../views/pages/car/add_car/cubit.dart';
 import '../../views/pages/car/car/cubit.dart';
-import '../../views/pages/car/details_car/cubit.dart';
 
 import '../../views/pages/employers/add/cubit.dart';
 import '../../views/pages/employers/employer/cubit.dart';
@@ -34,7 +33,7 @@ void initGetIt() {
   box.registerFactory(() => OtpCubit());
   box.registerFactory(() => CarCubit());
   box.registerFactory(() => AddCarCubit());
-  box.registerFactory(() => DetailsCarCubit());  box.registerFactory(() => AddEmployerCubit());
+   box.registerFactory(() => AddEmployerCubit());
 
   box.registerFactory(() => EmployerCubit());
   box.registerFactory(() => EmployerDetailsCubit());

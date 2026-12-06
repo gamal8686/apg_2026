@@ -1,8 +1,5 @@
 
-import 'dart:async';
-
 import 'package:company_apg_2026/views/pages/car/car/state.dart';
-import 'package:company_apg_2026/views/pages/car/details_car/model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
