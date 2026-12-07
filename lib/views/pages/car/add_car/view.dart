@@ -1,17 +1,17 @@
 
 import 'package:company_apg_2026/core/components/app_button.dart';
+import 'package:company_apg_2026/core/components/app_back.dart';
+import 'package:company_apg_2026/core/components/app_input.dart';
+import 'package:company_apg_2026/core/components/app_validator.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/cubit.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/state.dart';
 import 'package:company_apg_2026/views/pages/home_page/view.dart';
-import 'package:expansion_tile_card/expansion_tile_card.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../../../core/components/app_back.dart';
-import '../../../../../core/components/app_input.dart';
-import '../../../../../core/components/app_validator.dart';
+import 'package:intl/intl.dart';
 
 class AddCarView extends StatelessWidget {
   const AddCarView({super.key});
@@ -23,6 +23,7 @@ class AddCarView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
+      lazy: false,
       create: (context) => AddCarCubit(),
       child: Builder(
         builder: (context) {
@@ -61,7 +62,7 @@ class AddCarView extends StatelessWidget {
                     vertical: 12.h,
                   ),
                   child: Form(
-                    key: cubit.fromKey,
+                    key: cubit.formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -130,7 +131,7 @@ class AddCarView extends StatelessWidget {
 
                         AppInput(
                           isKeyboardType: true,
-                          controller: cubit.numberController,
+                          controller: cubit.orderNumberController,
                           label: 'أدخل رقم الشحنة',
                           validator: InputValidator.tenWords,
                         ),
@@ -139,53 +140,135 @@ class AddCarView extends StatelessWidget {
 
                         _label('اسم الشركة'),
 
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(13.r),
-                            border: Border.all(
-                              color: Colors.grey.shade300,
+                        // اختيار الشركة بنفس طريقة اختيار الصنف
+                        InkWell(
+                          borderRadius: BorderRadius.circular(13.r),
+                          onTap: () async {
+                            final selectedCompany =
+                            await showModalBottomSheet<String>(
+                              context: context,
+                              isScrollControlled: true,
+                              backgroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(20.r),
+                                ),
+                              ),
+                              builder: (sheetContext) {
+                                return SafeArea(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(16.w),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          'اختر الشركة',
+                                          style: TextStyle(
+                                            fontFamily: 'Cairo',
+                                            fontSize: 18.sp,
+                                            fontWeight: FontWeight.bold,
+                                            color: primary,
+                                          ),
+                                        ),
+                                        SizedBox(height: 12.h),
+
+                                        if (cubit.companies.isEmpty)
+                                          Padding(
+                                            padding: EdgeInsets.all(20.h),
+                                            child: const Text(
+                                              'لا توجد شركات مسجلة',
+                                              style: TextStyle(
+                                                fontFamily: 'Cairo',
+                                              ),
+                                            ),
+                                          )
+                                        else
+                                          Flexible(
+                                            child: ListView.separated(
+                                              shrinkWrap: true,
+                                              itemCount:
+                                              cubit.companies.length,
+                                              separatorBuilder: (_, __) =>
+                                                  Divider(
+                                                    color: Colors.grey.shade200,
+                                                  ),
+                                              itemBuilder: (context, index) {
+                                                final company =
+                                                cubit.companies[index];
+
+                                                return ListTile(
+                                                  leading: const Icon(
+                                                    Icons.business_outlined,
+                                                    color: gold,
+                                                  ),
+                                                  title: Text(
+                                                    company.companyName,
+                                                    style: const TextStyle(
+                                                      fontFamily: 'Cairo',
+                                                      color: primary,
+                                                    ),
+                                                  ),
+                                                  onTap: () {
+                                                    Navigator.pop(
+                                                      sheetContext,
+                                                      company.companyName,
+                                                    );
+                                                  },
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+
+                            if (selectedCompany != null) {
+                              final company = cubit.companies.firstWhere(
+                                    (e) =>
+                                e.companyName == selectedCompany,
+                              );
+
+                              cubit.selectCompany(company);
+                            }
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 13.w,
+                              vertical: 15.h,
                             ),
-                          ),
-                          child: ExpansionTileCard(
-                            key: cubit.tileKey,
-                            elevation: 0,
-                            baseColor: Colors.transparent,
-                            expandedColor: Colors.white,
-                            shadowColor: Colors.transparent,
-                            title: Text(
-                              cubit.selectedCompany ?? 'اختر الشركة',
-                              style: TextStyle(
-                                fontFamily: 'Cairo',
-                                fontSize: 14.sp,
-                                color: cubit.selectedCompany == null
-                                    ? Colors.grey
-                                    : primary,
-                                fontWeight: FontWeight.w600,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(13.r),
+                              border: Border.all(
+                                color: Colors.grey.shade300,
                               ),
                             ),
-                            trailing: const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: primary,
-                            ),
-                            children: cubit.company.map((dept) {
-                              return ListTile(
-                                leading: const Icon(
-                                  Icons.business_outlined,
-                                  color: gold,
-                                ),
-                                title: Text(
-                                  dept.companyName,
-                                  style: const TextStyle(
-                                    fontFamily: 'Cairo',
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    cubit.selectedCompany?.companyName ??
+                                        'اختر الشركة',
+                                    style: TextStyle(
+                                      fontFamily: 'Cairo',
+                                      fontSize: 14.sp,
+                                      color: cubit.selectedCompany == null
+                                          ? Colors.grey
+                                          : primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
-                                onTap: () {
-                                  cubit.selectCompany(dept);
-                                  cubit.tileKey.currentState?.collapse();
-                                },
-                              );
-                            }).toList(),
+                                const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: primary,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
 
@@ -214,6 +297,7 @@ class AddCarView extends StatelessWidget {
                           final item = cubit.items[index];
 
                           return Container(
+                            key: ValueKey(item),
                             margin: EdgeInsets.only(bottom: 14.h),
                             padding: EdgeInsets.all(14.w),
                             decoration: BoxDecoration(
@@ -274,9 +358,7 @@ class AddCarView extends StatelessWidget {
 
                                 SizedBox(height: 14.h),
 
-                                // اسم الصنف
                                 _label('اسم الصنف'),
-
 
                                 InkWell(
                                   onTap: () async {
@@ -308,14 +390,10 @@ class AddCarView extends StatelessWidget {
                                                 ),
                                                 SizedBox(height: 12.h),
 
-                                                if (cubit.isProductsLoading)
-                                                  const Padding(
-                                                    padding: EdgeInsets.all(25),
-                                                    child: CircularProgressIndicator(),
-                                                  )
-                                                else if (cubit.products.isEmpty)
+                                                if (cubit.products.isEmpty)
                                                   Padding(
-                                                    padding: EdgeInsets.all(20.h),
+                                                    padding:
+                                                    EdgeInsets.all(20.h),
                                                     child: const Text(
                                                       'لا توجد أصناف مسجلة في المخزن',
                                                       style: TextStyle(
@@ -327,24 +405,31 @@ class AddCarView extends StatelessWidget {
                                                   Flexible(
                                                     child: ListView.separated(
                                                       shrinkWrap: true,
-                                                      itemCount: cubit.products.length,
-                                                      separatorBuilder: (_, __) =>
-                                                          Divider(
-                                                            color: Colors.grey.shade200,
-                                                          ),
-                                                      itemBuilder: (context, index) {
-                                                        final product =
-                                                        cubit.products[index];
+                                                      itemCount:
+                                                      cubit.products.length,
+                                                      separatorBuilder:
+                                                          (_, __) => Divider(
+                                                        color:
+                                                        Colors.grey.shade200,
+                                                      ),
+                                                      itemBuilder:
+                                                          (context, productIndex) {
+                                                        final product = cubit
+                                                            .products[
+                                                        productIndex];
 
                                                         return ListTile(
                                                           leading: const Icon(
-                                                            Icons.inventory_2_outlined,
+                                                            Icons
+                                                                .inventory_2_outlined,
                                                             color: gold,
                                                           ),
                                                           title: Text(
                                                             product,
-                                                            style: const TextStyle(
-                                                              fontFamily: 'Cairo',
+                                                            style:
+                                                            const TextStyle(
+                                                              fontFamily:
+                                                              'Cairo',
                                                               color: primary,
                                                             ),
                                                           ),
@@ -366,7 +451,9 @@ class AddCarView extends StatelessWidget {
                                     );
 
                                     if (selectedProduct != null) {
-                                      cubit.selectProduct(item, selectedProduct);
+                                      item.nameController.text =
+                                          selectedProduct;
+                                      cubit.refreshItems();
                                     }
                                   },
                                   child: Container(
@@ -377,7 +464,8 @@ class AddCarView extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xffFAFAFA),
-                                      borderRadius: BorderRadius.circular(11.r),
+                                      borderRadius:
+                                      BorderRadius.circular(11.r),
                                       border: Border.all(
                                         color: Colors.grey.shade300,
                                       ),
@@ -392,7 +480,8 @@ class AddCarView extends StatelessWidget {
                                             style: TextStyle(
                                               fontFamily: 'Cairo',
                                               fontSize: 14.sp,
-                                              color: item.nameController.text.isEmpty
+                                              color: item.nameController
+                                                  .text.isEmpty
                                                   ? Colors.grey.shade400
                                                   : primary,
                                             ),
@@ -407,10 +496,8 @@ class AddCarView extends StatelessWidget {
                                   ),
                                 ),
 
-
                                 SizedBox(height: 13.h),
 
-                                // عدد العبوات
                                 _label('عدد العبوات'),
 
                                 _itemInput(
@@ -424,7 +511,6 @@ class AddCarView extends StatelessWidget {
 
                                 SizedBox(height: 13.h),
 
-                                // حجم العبوة
                                 _label('حجم العبوة بالمللي'),
 
                                 _itemInput(
@@ -441,12 +527,11 @@ class AddCarView extends StatelessWidget {
 
                                 SizedBox(height: 13.h),
 
-                                // عدد الزجاجات بالعبوة
                                 _label('عدد الزجاجات بالعبوة'),
 
                                 _itemInput(
                                   controller: item.bottlesController,
-                                  hint: 'مثال: 24 زجاجة',
+                                  hint: 'مثال: 252 زجاجة',
                                   keyboardType: TextInputType.number,
                                   onChanged: (_) {
                                     cubit.refreshItems();
@@ -455,7 +540,7 @@ class AddCarView extends StatelessWidget {
 
                                 SizedBox(height: 12.h),
 
-                                // إجمالي زجاجات الصنف
+                                // Total bottles for item
                                 Container(
                                   width: double.infinity,
                                   padding: EdgeInsets.symmetric(
@@ -538,7 +623,6 @@ class AddCarView extends StatelessWidget {
 
                         SizedBox(height: 16.h),
 
-                        // Total packages
                         _totalCard(
                           title: 'إجمالي عدد العبوات',
                           value: cubit.totalQuantity,
@@ -547,7 +631,6 @@ class AddCarView extends StatelessWidget {
 
                         SizedBox(height: 10.h),
 
-                        // Total bottles
                         _totalCard(
                           title: 'إجمالي عدد الزجاجات',
                           value: cubit.totalBottles,
@@ -583,26 +666,44 @@ class AddCarView extends StatelessWidget {
 
                         SizedBox(height: 14.h),
 
-                        GestureDetector(
+                        InkWell(
                           onTap: () async {
-                            final DateTime? date = await showDatePicker(
-                              context: context,
-                              initialDate: DateTime.now(),
-                              firstDate: DateTime(2025),
-                              lastDate: DateTime(2035),
-                            );
-
-                            if (date != null) {
-                              cubit.pickDate(date);
-                            }
+                            await cubit.pickDate(context);
                           },
-                          child: AbsorbPointer(
-                            child: AppInput(
-                              label: 'اختر تاريخ التسجيل',
-                              controller: cubit.dateRegistrationController,
-                              isData: true,
-                              validator: InputValidator.phoneValidator,
-                              isKeyboardType: false,
+                          child: Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 16.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12.r),
+                              border: Border.all(
+                                color: Colors.grey.shade300,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.calendar_month,
+                                  color: primary,
+                                ),
+                                SizedBox(width: 10.w),
+                                Text(
+                                  cubit.selectedDate == null
+                                      ? 'اختر تاريخ التسجيل'
+                                      : DateFormat('yyyy/MM/dd').format(
+                                    cubit.selectedDate!,
+                                  ),
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    color: cubit.selectedDate == null
+                                        ? Colors.grey
+                                        : primary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -620,7 +721,7 @@ class AddCarView extends StatelessWidget {
                         AppInput(
                           maxLines: 5,
                           label: 'اكتب وصف الشحنة والملاحظات',
-                          controller: cubit.packageDescriptionController,
+                          controller: cubit.notesController,
                           validator: null,
                         ),
 
@@ -655,9 +756,7 @@ class AddCarView extends StatelessWidget {
     required IconData icon,
     bool isPrimary = false,
   }) {
-    final color = isPrimary
-        ? const Color(0xff39734A)
-        : primary;
+    final color = isPrimary ? const Color(0xff39734A) : primary;
 
     final cardColor = isPrimary
         ? const Color(0xffE9F1E9)

@@ -46,11 +46,14 @@ class CarCubit extends Cubit<CarState> {
   }
 
   // جلب بيانات العربيات والأصناف وعدد التحميلات اليومية
+
   Future<void> getCars() async {
     try {
       emit(CarLoadingState());
 
-      // جلب العربيات
+      // STEP 1: جلب العربيات
+      print('========== STEP 1: GET CARS ==========');
+
       final data = await supabase
           .from('car')
           .select()
@@ -58,7 +61,11 @@ class CarCubit extends Cubit<CarState> {
 
       car = data.map((e) => CarModel.fromJson(e)).toList();
 
-      // جلب أصناف العربيات
+      print('STEP 1 SUCCESS: ${car.length} cars');
+
+      // STEP 2: جلب أصناف العربيات
+      print('========== STEP 2: GET CAR ITEMS ==========');
+
       final itemsData = await supabase
           .from('car_items')
           .select()
@@ -75,15 +82,23 @@ class CarCubit extends Cubit<CarState> {
         carItemsById[item.carId]!.add(item);
       }
 
-      // حساب بداية ونهاية يوم التشغيل
+      print('STEP 2 SUCCESS: ${items.length} items');
+
+      // STEP 3: حساب يوم التشغيل
+      print('========== STEP 3: LOADING DAY ==========');
+
       final start = loadingDayStart;
       final end = start.add(const Duration(days: 1));
 
-      // تحويل التوقيت المحلي إلى UTC
       final startUtc = start.toUtc().toIso8601String();
       final endUtc = end.toUtc().toIso8601String();
 
-      // جلب عدد السيارات التي تم تحميلها خلال يوم التشغيل الحالي
+      print('START UTC: $startUtc');
+      print('END UTC: $endUtc');
+
+      // STEP 4: جلب عدد السيارات المحملة
+      print('========== STEP 4: GET NEW STORAGE ==========');
+
       final loadedData = await supabase
           .from('new_storage')
           .select('id')
@@ -92,11 +107,20 @@ class CarCubit extends Cubit<CarState> {
 
       loadedTodayCount = loadedData.length;
 
+      print('STEP 4 SUCCESS: $loadedTodayCount loaded cars');
+
+      print('========== GET CARS SUCCESS ==========');
+
       emit(CarSuccessState(car));
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('========== GET CARS ERROR ==========');
+      print('ERROR: $e');
+      print('STACK TRACE: $stackTrace');
+
       emit(CarErrorState(e.toString()));
     }
   }
+
 
   // جلب أصناف عربية معينة
   List<DetailsCarModel> getItemsForCar(int carId) {

@@ -739,14 +739,15 @@ class _WaitingCarsContentState extends State<WaitingCarsContent> {
                             carId: carId,
                             title: 'حذف السيارة نهائيًا',
                             message:
-                            'هل أنت متأكد؟ سيتم حذف السيارة وجميع أصنافها من سجلات الانتظار نهائيًا.',
+                            'هل أنت متأكد؟ سيتم حذف السيارة نهائيًا وإرجاع رصيد الزجاجات إلى المخزون؟',
                             functionName: 'delete_waiting_car',
-                            successMessage: 'تم حذف السيارة وأصنافها نهائيًا',
+                            successMessage:
+                            'تم حذف السيارة وإرجاع رصيد الزجاجات إلى المخزون',
                             actionColor: Colors.red,
                           );
                         },
                       ),
-                    ),
+                    )
                   ],
                 ),
               ],

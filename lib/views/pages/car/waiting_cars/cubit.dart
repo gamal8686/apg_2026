@@ -10,6 +10,12 @@ class WaitingCarsCubit extends Cubit<WaitingCarsState> {
   }
 
   final supabase = Supabase.instance.client;
+  Future<bool> deleteWaitingCar(int carId) async {
+    return performAction(
+      carId: carId,
+      functionName: 'delete_waiting_car',
+    );
+  }
 
   Future<void> getWaitingCars() async {
     try {

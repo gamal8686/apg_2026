@@ -1,20 +1,20 @@
 
+import 'package:company_apg_2026/core/logic/helper_methods.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/model.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/state.dart';
-import 'package:company_apg_2026/views/pages/car/car/view.dart';
-import 'package:expansion_tile_card/expansion_tile_card.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/logic/helper_methods.dart';
+import '../car/view.dart';
 
 class CarItemControllers {
-  final nameController = TextEditingController();
-  final quantityController = TextEditingController();
-  final qualityController = TextEditingController();
-  final bottlesController = TextEditingController();
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController quantityController = TextEditingController();
+  final TextEditingController qualityController = TextEditingController();
+  final TextEditingController bottlesController = TextEditingController();
 
   void dispose() {
     nameController.dispose();
@@ -30,31 +30,27 @@ class AddCarCubit extends Cubit<AddCarState> {
     getProducts();
   }
 
-  final nameController = TextEditingController();
-  final numberPackagesController = TextEditingController();
-  final dateRegistrationController = TextEditingController();
-  final packageDescriptionController = TextEditingController();
-  final numberController = TextEditingController();
-  final qualityMlController = TextEditingController();
+  final supabase = Supabase.instance.client;
+
+  final formKey = GlobalKey<FormState>();
+
+  final orderNumberController = TextEditingController();
   final addressController = TextEditingController();
+  final notesController = TextEditingController();
+  final quantityMlController = TextEditingController();
 
-  final GlobalKey<ExpansionTileCardState> tileKey = GlobalKey();
-  final fromKey = GlobalKey<FormState>();
+  List<ModelCompany> companies = [];
+  ModelCompany? selectedCompany;
 
-  List<ModelCompany> company = [];
-
-  // أسماء الأصناف الموجودة في المخزن
   List<String> products = [];
-  bool isProductsLoading = true;
 
-  String? selectedCompany;
   DateTime? selectedDate;
 
   List<CarItemControllers> items = [
     CarItemControllers(),
   ];
 
-  // إضافة صنف
+  // إضافة صنف جديد
   void addItem() {
     items.add(CarItemControllers());
     emit(AddCarSuccessState());
@@ -62,121 +58,126 @@ class AddCarCubit extends Cubit<AddCarState> {
 
   // حذف صنف
   void removeItem(int index) {
-    if (items.length > 1) {
-      items[index].dispose();
-      items.removeAt(index);
-      emit(AddCarSuccessState());
-    }
+    if (items.length <= 1) return;
+
+    items[index].dispose();
+    items.removeAt(index);
+
+    emit(AddCarSuccessState());
   }
 
-  // تحديث الواجهة
+  // تحديث الصفحة
   void refreshItems() {
     emit(AddCarSuccessState());
   }
 
-  // اختيار اسم الصنف
-  void selectProduct(CarItemControllers item, String productName) {
-    item.nameController.text = productName;
-    emit(AddCarSuccessState());
-  }
-
-  // جلب أسماء الأصناف من جدول glass_products
-  Future<void> getProducts() async {
-    try {
-      isProductsLoading = true;
-      emit(AddCarSuccessState());
-
-      final response = await Supabase.instance.client
-          .from('glass_products')
-          .select('name')
-          .order('name', ascending: true);
-
-      products = response
-          .map<String>((e) => e['name'].toString())
-          .where((name) => name.trim().isNotEmpty)
-          .toSet()
-          .toList();
-
-      isProductsLoading = false;
-      emit(AddCarSuccessState());
-    } catch (e) {
-      isProductsLoading = false;
-      debugPrint('Get products error: $e');
-      emit(AddCarSuccessState());
-    }
-  }
-
-  // حساب إجمالي العبوات
+  // إجمالي عدد البالتات
   int get totalQuantity {
-    return items.fold(0, (total, item) {
-      return total +
-          (int.tryParse(item.quantityController.text) ?? 0);
-    });
+    int total = 0;
+
+    for (final item in items) {
+      total += int.tryParse(item.quantityController.text) ?? 0;
+    }
+
+    return total;
   }
 
-  // حساب إجمالي الزجاجات
+  // إجمالي عدد الزجاجات
   int get totalBottles {
-    return items.fold(0, (total, item) {
+    int total = 0;
+
+    for (final item in items) {
       final quantity =
           int.tryParse(item.quantityController.text) ?? 0;
 
       final bottles =
           int.tryParse(item.bottlesController.text) ?? 0;
 
-      return total + (quantity * bottles);
-    });
+      total += quantity * bottles;
+    }
+
+    return total;
   }
 
   // اختيار التاريخ
-  void pickDate(DateTime date) {
-    selectedDate = date;
-    dateRegistrationController.text =
-        DateFormat('dd/MM/yyyy').format(date);
+  Future<void> pickDate(BuildContext context) async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: selectedDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
 
-    emit(AddCarSuccessState());
+    if (date != null) {
+      selectedDate = date;
+      emit(AddCarSuccessState());
+    }
   }
 
   // اختيار الشركة
-  void selectCompany(ModelCompany companyItem) {
-    selectedCompany = companyItem.companyName;
+  void selectCompany(ModelCompany company) {
+    selectedCompany = company;
     emit(AddCarSuccessState());
   }
 
   // جلب الشركات
   Future<void> getCompany() async {
     try {
-      emit(AddCarLoadingState());
-
-      final resp = await Supabase.instance.client
+      final response = await supabase
           .from('companies')
-          .select('company_name');
+          .select();
 
-      company = resp
-          .map((e) => ModelCompany.fromJson(e))
+      companies = response
+          .map<ModelCompany>(
+            (e) => ModelCompany.fromJson(e),
+      )
           .toList();
 
       emit(AddCarSuccessState());
     } catch (e) {
-      debugPrint('Get company error: $e');
-      emit(AddCarFailedState(e.toString()));
+      showMessage(
+        'حدث خطأ أثناء تحميل الشركات: $e',
+        isError: true,
+      );
     }
   }
 
-  // حفظ الشحنة والأصناف
-  Future<void> sendData() async {
-    if (!(fromKey.currentState?.validate() ?? false)) {
-      return;
+  // جلب الأصناف
+  Future<void> getProducts() async {
+    try {
+      final response = await supabase
+          .from('glass_products')
+          .select('name')
+          .order('name');
+
+      products = response
+          .map<String>((e) => e['name'].toString())
+          .toList();
+
+      emit(AddCarSuccessState());
+    } catch (e) {
+      showMessage(
+        'حدث خطأ أثناء تحميل الأصناف: $e',
+        isError: true,
+      );
     }
+  }
+
+
+  Future<void> sendData() async {
+    if (!formKey.currentState!.validate()) return;
 
     if (selectedCompany == null) {
-      showMessage('من فضلك اختر الشركة', isError: true);
+      showMessage(
+        'من فضلك اختر الشركة',
+        isError: true,
+      );
       return;
     }
 
-    final orderNumber = int.tryParse(numberController.text.trim());
-    if (orderNumber == null) {
+    if (orderNumberController.text.trim().isEmpty) {
       showMessage(
-        'رقم الشحنة يجب أن يكون رقمًا صحيحًا',
+        'من فضلك أدخل رقم الشحنة',
         isError: true,
       );
       return;
@@ -184,124 +185,205 @@ class AddCarCubit extends Cubit<AddCarState> {
 
     if (selectedDate == null) {
       showMessage(
-        'من فضلك اختر تاريخ التسجيل',
+        'من فضلك اختر التاريخ',
         isError: true,
       );
       return;
     }
 
-    final List<Map<String, dynamic>> carItems = [];
-
-    for (int i = 0; i < items.length; i++) {
-      final item = items[i];
-
-      final name = item.nameController.text.trim();
-
-      final quantity =
-      int.tryParse(item.quantityController.text.trim());
-
-      final quality =
-      double.tryParse(item.qualityController.text.trim());
-
-      final bottles =
-      int.tryParse(item.bottlesController.text.trim());
-
-      if (name.isEmpty) {
-        showMessage(
-          'من فضلك اختر الصنف رقم ${i + 1}',
-          isError: true,
-        );
-        return;
-      }
-
-      if (quantity == null || quantity <= 0) {
-        showMessage(
-          'كمية الصنف رقم ${i + 1} غير صحيحة',
-          isError: true,
-        );
-        return;
-      }
-
-      if (quality == null || quality <= 0) {
-        showMessage(
-          'حجم الصنف رقم ${i + 1} غير صحيح',
-          isError: true,
-        );
-        return;
-      }
-
-      if (bottles == null || bottles <= 0) {
-        showMessage(
-          'عدد الزجاجات بالعبوة للصنف رقم ${i + 1} غير صحيح',
-          isError: true,
-        );
-        return;
-      }
-
-      carItems.add({
-        'product_name': name,
-        'quantity': quantity,
-        'quality_ml': quality,
-        'bottles_per_package': bottles,
-      });
-    }
-
     try {
+      final List<Map<String, dynamic>> carItems = [];
+
+      for (final item in items) {
+        final name = item.nameController.text.trim();
+
+        final quantity =
+            int.tryParse(item.quantityController.text) ?? 0;
+
+        final quality =
+            double.tryParse(item.qualityController.text) ?? 0;
+
+        final bottlesPerPackage =
+            int.tryParse(item.bottlesController.text) ?? 0;
+
+        if (name.isEmpty ||
+            quantity <= 0 ||
+            quality <= 0 ||
+            bottlesPerPackage <= 0) {
+          showMessage(
+            'تأكد من إدخال بيانات جميع الأصناف بشكل صحيح',
+            isError: true,
+          );
+          return;
+        }
+
+        carItems.add({
+          'product_name': name,
+          'quantity': quantity,
+          'quality_ml': quality,
+          'bottles_per_package': bottlesPerPackage,
+        });
+      }
+
+      // طباعة البيانات قبل إرسالها إلى SQL
+      print('========== CAR ITEMS ==========');
+      print(carItems);
+
+      print('========== SELECTED COMPANY ==========');
+      print(selectedCompany!.companyName);
+
       emit(AddCarLoadingState());
 
-      debugPrint('========== CAR SAVE REQUEST ==========');
-      debugPrint('Order Number: $orderNumber');
-      debugPrint('Company: $selectedCompany');
-      debugPrint('Address: ${addressController.text.trim()}');
-      debugPrint('Date: ${selectedDate!.toIso8601String()}');
-      debugPrint('Items: $carItems');
-      debugPrint('=======================================');
-
-      final result = await Supabase.instance.client.rpc(
+      // إنشاء السيارة وإضافة التفاصيل وخصم المخزون من SQL
+      final response = await supabase.rpc(
         'create_car_with_items',
         params: {
-          'p_order_number': orderNumber,
-          'p_company_name': selectedCompany,
+          'p_order_number':
+          int.parse(orderNumberController.text.trim()),
+
+          'p_company_name': selectedCompany!.companyName,
+
           'p_address': addressController.text.trim(),
-          'p_notes': packageDescriptionController.text.trim(),
-          'p_created_at': selectedDate!.toIso8601String(),
+
+          'p_notes': notesController.text.trim(),
+
+          'p_created_at':
+          DateFormat('yyyy-MM-dd').format(selectedDate!),
+
           'p_items': carItems,
         },
       );
 
-      debugPrint('Car saved successfully. Result: $result');
+      // طباعة نتيجة الحفظ
+      print('========== CREATE CAR RESPONSE ==========');
+      print(response);
 
       emit(AddCarSuccessState());
 
-      showMessage('تم حفظ الشحنة وأصنافها بنجاح');
+      showMessage('تم حفظ الشحنة وخصم المخزون بنجاح');
 
       goTo(CarView());
     } catch (e, stackTrace) {
-      debugPrint('========== CAR SAVE ERROR ==========');
-      debugPrint('Error: $e');
-      debugPrint('StackTrace: $stackTrace');
-      debugPrint('=====================================');
+      // طباعة الخطأ بالتفصيل
+      print('========== CREATE CAR ERROR ==========');
+      print(e);
+      print(stackTrace);
 
       emit(AddCarFailedState(e.toString()));
 
       showMessage(
-        'خطأ الحفظ: $e',
+        'حدث خطأ أثناء حفظ الشحنة: $e',
         isError: true,
       );
     }
   }
 
+  // Future<void> sendData() async {
+  //   if (!formKey.currentState!.validate()) return;
+  //
+  //   if (selectedCompany == null) {
+  //     showMessage(
+  //       'من فضلك اختر الشركة',
+  //       isError: true,
+  //     );
+  //     return;
+  //   }
+  //
+  //   if (orderNumberController.text.trim().isEmpty) {
+  //     showMessage(
+  //       'من فضلك أدخل رقم الشحنة',
+  //       isError: true,
+  //     );
+  //     return;
+  //   }
+  //
+  //   if (selectedDate == null) {
+  //     showMessage(
+  //       'من فضلك اختر التاريخ',
+  //       isError: true,
+  //     );
+  //     return;
+  //   }
+  //
+  //   try {
+  //     final List<Map<String, dynamic>> carItems = [];
+  //
+  //     for (final item in items) {
+  //       final name = item.nameController.text.trim();
+  //
+  //       final quantity =
+  //           int.tryParse(item.quantityController.text) ?? 0;
+  //
+  //       final quality =
+  //           double.tryParse(item.qualityController.text) ?? 0;
+  //
+  //       final bottlesPerPackage =
+  //           int.tryParse(item.bottlesController.text) ?? 0;
+  //
+  //       if (name.isEmpty ||
+  //           quantity <= 0 ||
+  //           quality <= 0 ||
+  //           bottlesPerPackage <= 0) {
+  //         showMessage(
+  //           'تأكد من إدخال بيانات جميع الأصناف بشكل صحيح',
+  //           isError: true,
+  //         );
+  //         return;
+  //       }
+  //
+  //       carItems.add({
+  //         'product_name': name,
+  //         'quantity': quantity,
+  //         'quality_ml': quality,
+  //         'bottles_per_package': bottlesPerPackage,
+  //       });
+  //     }
+  //
+  //     emit(AddCarLoadingState());
+  //
+  //     // إنشاء السيارة وإضافة التفاصيل وخصم المخزون من SQL
+  //     await supabase.rpc(
+  //       'create_car_with_items',
+  //       params: {
+  //         'p_order_number':
+  //         int.parse(orderNumberController.text.trim()),
+  //
+  //         'p_company_name': selectedCompany!.companyName,
+  //
+  //         'p_address': addressController.text.trim(),
+  //
+  //         'p_notes': notesController.text.trim(),
+  //
+  //         'p_created_at':
+  //         DateFormat('yyyy-MM-dd').format(selectedDate!),
+  //
+  //         'p_items': carItems,
+  //       },
+  //     );
+  //
+  //     emit(AddCarSuccessState());
+  //
+  //     showMessage('تم حفظ الشحنة وخصم المخزون بنجاح');
+  //
+  //     goTo(CarView());
+  //   } catch (e) {
+  //     emit(AddCarFailedState(e.toString()));
+  //
+  //     showMessage(
+  //       'حدث خطأ أثناء حفظ الشحنة: $e',
+  //       isError: true,
+  //     );
+  //   }
+  // }
+
   @override
   Future<void> close() {
-    nameController.dispose();
-    numberPackagesController.dispose();
-    dateRegistrationController.dispose();
-    packageDescriptionController.dispose();
-    numberController.dispose();
-    qualityMlController.dispose();
+    orderNumberController.dispose();
     addressController.dispose();
+    notesController.dispose();
+    quantityMlController.dispose();
 
-    for (var item in items) {
+    for (final item in items) {
       item.dispose();
     }
 
