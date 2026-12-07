@@ -14,10 +14,12 @@ class CarCubit extends Cubit<CarState> {
 
   List<CarModel> car = [];
 
-  // تخزين أصناف كل عربية حسب رقمها
   Map<int, List<DetailsCarModel>> carItemsById = {};
 
-  // العربيات التي تم تحميلها
+  // عدد السيارات التي تم تحميلها خلال يوم التشغيل الحالي
+  int loadedTodayCount = 0;
+
+  // العربيات التي تم تحميلها من القائمة الحالية
   List<CarModel> get loadedCars =>
       car.where((element) => element.status == 'loaded').toList();
 
@@ -25,11 +27,30 @@ class CarCubit extends Cubit<CarState> {
   List<CarModel> get waitingCars =>
       car.where((element) => element.status == 'waiting').toList();
 
-  // جلب بيانات العربيات والأصناف
+  // تحديد يوم التشغيل من الساعة 8 صباحاً إلى 8 صباحاً في اليوم التالي
+  DateTime get loadingDayStart {
+    final now = DateTime.now();
+
+    DateTime start = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      8,
+    );
+
+    if (now.isBefore(start)) {
+      start = start.subtract(const Duration(days: 1));
+    }
+
+    return start;
+  }
+
+  // جلب بيانات العربيات والأصناف وعدد التحميلات اليومية
   Future<void> getCars() async {
     try {
       emit(CarLoadingState());
 
+      // جلب العربيات
       final data = await supabase
           .from('car')
           .select()
@@ -37,6 +58,7 @@ class CarCubit extends Cubit<CarState> {
 
       car = data.map((e) => CarModel.fromJson(e)).toList();
 
+      // جلب أصناف العربيات
       final itemsData = await supabase
           .from('car_items')
           .select()
@@ -53,6 +75,23 @@ class CarCubit extends Cubit<CarState> {
         carItemsById[item.carId]!.add(item);
       }
 
+      // حساب بداية ونهاية يوم التشغيل
+      final start = loadingDayStart;
+      final end = start.add(const Duration(days: 1));
+
+      // تحويل التوقيت المحلي إلى UTC
+      final startUtc = start.toUtc().toIso8601String();
+      final endUtc = end.toUtc().toIso8601String();
+
+      // جلب عدد السيارات التي تم تحميلها خلال يوم التشغيل الحالي
+      final loadedData = await supabase
+          .from('new_storage')
+          .select('id')
+          .gte('created_at', startUtc)
+          .lt('created_at', endUtc);
+
+      loadedTodayCount = loadedData.length;
+
       emit(CarSuccessState(car));
     } catch (e) {
       emit(CarErrorState(e.toString()));
@@ -64,17 +103,38 @@ class CarCubit extends Cubit<CarState> {
     return carItemsById[carId] ?? [];
   }
 
-  // تغيير حالة العربية
-  Future<void> updateCarStatus({
-    required int carId,
-    required String status,
-  }) async {
+  // نقل العربية وأصنافها إلى التخزين الجديد
+  Future<void> moveCarToStorage(int carId) async {
     try {
-      await supabase
-          .from('car')
-          .update({'status': status})
-          .eq('id', carId);
+      emit(CarLoadingState());
 
+      await supabase.rpc(
+        'move_car_to_new_storage',
+        params: {
+          'p_car_id': carId,
+        },
+      );
+
+      // إعادة تحميل البيانات وتحديث عداد اليوم
+      await getCars();
+    } catch (e) {
+      emit(CarErrorState(e.toString()));
+    }
+  }
+
+  // نقل العربية وأصنافها إلى جدول السيارات المنتظرة
+  Future<void> moveCarToWaiting(int carId) async {
+    try {
+      emit(CarLoadingState());
+
+      await supabase.rpc(
+        'move_car_to_waiting',
+        params: {
+          'p_car_id': carId,
+        },
+      );
+
+      // إعادة تحميل السيارات بعد النقل
       await getCars();
     } catch (e) {
       emit(CarErrorState(e.toString()));

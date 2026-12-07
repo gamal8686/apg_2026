@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
-
+import '../loading_history/view.dart';
+import '../waiting_cars/view.dart';
 import '../../../../core/components/app_container_par.dart';
 import '../add_car/view.dart';
-
 import 'cubit.dart';
 import 'model.dart';
 
@@ -22,7 +22,6 @@ class CarView extends StatelessWidget {
   static const Color green = Color(0xff39734A);
   static const Color orange = Color(0xffC47A25);
 
-  // تحويل الحجم إلى رقم بدون علامة عشرية
   static String _formatSize(num size) {
     return size.toStringAsFixed(0);
   }
@@ -56,6 +55,59 @@ class CarView extends StatelessWidget {
             ),
           ),
         ),
+
+        // شريط التنقل السفلي خارج BlocBuilder
+        bottomNavigationBar: Container(
+          padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 12,
+                offset: const Offset(0, -3),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _navigationButton(
+                    title: 'السيارات المحمّلة',
+                    icon: Icons.local_shipping_rounded,
+                    color: green,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const LoadingHistoryView(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: _navigationButton(
+                    title: 'سيارات الانتظار',
+                    icon: Icons.pending_actions_rounded,
+                    color: orange,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const WaitingCarsView(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
         body: BlocBuilder<CarCubit, CarState>(
           builder: (context, state) {
             final cubit = context.read<CarCubit>();
@@ -102,7 +154,7 @@ class CarView extends StatelessWidget {
                           SizedBox(height: 18.h),
                           _statistics(
                             carCount: cubit.car.length,
-                            loadedCount: cubit.loadedCars.length,
+                            loadedCount: cubit.loadedTodayCount,
                             waitingCount: cubit.waitingCars.length,
                             palletCount: cubit.car.fold<int>(
                               0,
@@ -116,52 +168,6 @@ class CarView extends StatelessWidget {
                     ),
                   ),
 
-                  // الشحنات التي تم تحميلها
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: _sectionTitle(
-                        title: 'الشحنات التي تم تحميلها',
-                        count: cubit.loadedCars.length,
-                        color: green,
-                        icon: Icons.check_circle_outline,
-                        onTap: () {
-                         // goTo(const CompletedCarsView());
-                        },
-                      ),
-                    ),
-                  ),
-
-                  if (cubit.loadedCars.isEmpty)
-                    SliverToBoxAdapter(
-                      child: _emptySection(
-                        'لا توجد شحنات تم تحميلها',
-                        Icons.inventory_outlined,
-                        green,
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 20.h),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                            final car = cubit.loadedCars[index];
-
-                            return _carCard(
-                              car: car,
-                              items: cubit.getItemsForCar(car.id),
-                              cubit: cubit,
-                              isLoaded: true,
-                              context: context,
-                            );
-                          },
-                          childCount: cubit.loadedCars.length,
-                        ),
-                      ),
-                    ),
-
-                  // الشحنات المنتظرة
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -211,7 +217,47 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // Header
+  static Widget _navigationButton({
+    required String title,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: color.withValues(alpha: 0.09),
+      borderRadius: BorderRadius.circular(13.r),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13.r),
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: 12.h),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(13.r),
+            border: Border.all(
+              color: color.withValues(alpha: 0.25),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: color, size: 23.sp),
+              SizedBox(height: 4.h),
+              Text(
+                title,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   static Widget _header() {
     return Container(
       width: double.infinity,
@@ -278,7 +324,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // Statistics
   static Widget _statistics({
     required int carCount,
     required int loadedCount,
@@ -387,7 +432,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // Section title
   static Widget _sectionTitle({
     required String title,
     required int count,
@@ -454,7 +498,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // Car card
   static Widget _carCard({
     required CarModel car,
     required List<DetailsCarModel> items,
@@ -487,7 +530,6 @@ class CarView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // بيانات الشركة ورقم الأوردر
                 Row(
                   children: [
                     Container(
@@ -552,7 +594,6 @@ class CarView extends StatelessWidget {
                 Divider(color: Colors.grey.shade200),
                 SizedBox(height: 12.h),
 
-                // ملخص كل صنف بشكل مستقل
                 if (items.isNotEmpty) ...[
                   Text(
                     'ملخص الأصناف',
@@ -637,7 +678,6 @@ class CarView extends StatelessWidget {
 
                 SizedBox(height: 14.h),
 
-                // العنوان
                 _detailRow(
                   icon: Icons.location_on_outlined,
                   title: 'العنوان',
@@ -646,7 +686,6 @@ class CarView extends StatelessWidget {
 
                 SizedBox(height: 9.h),
 
-                // تاريخ التسجيل
                 _detailRow(
                   icon: Icons.calendar_month_outlined,
                   title: 'تاريخ التسجيل',
@@ -655,7 +694,6 @@ class CarView extends StatelessWidget {
                   ).format(car.createdAt.toLocal()),
                 ),
 
-                // تفاصيل كل صنف بشكل مستقل
                 if (items.isNotEmpty) ...[
                   SizedBox(height: 16.h),
                   ...List.generate(
@@ -673,7 +711,6 @@ class CarView extends StatelessWidget {
 
                 SizedBox(height: 8.h),
 
-                // التعليمات والملاحظات
                 Container(
                   width: double.infinity,
                   padding: EdgeInsets.all(12.w),
@@ -736,45 +773,36 @@ class CarView extends StatelessWidget {
                     title: 'تم التحميل',
                     icon: Icons.check_circle_outline,
                     color: green,
-                    selected: isLoaded,
+                    selected: false,
                     onTap: () {
-                      if (!isLoaded) {
-                        _confirmStatusChange(
-                          context: context,
-                          title: 'تأكيد تحميل الشحنة',
-                          message: 'هل تؤكد أن هذه الشحنة تم تحميلها؟',
-                          onConfirm: () {
-                            cubit.updateCarStatus(
-                              carId: car.id,
-                              status: 'loaded',
-                            );
-                          },
-                        );
-                      }
+                      _confirmStatusChange(
+                        context: context,
+                        title: 'تأكيد تحميل الشحنة',
+                        message: 'هل تؤكد نقل هذه الشحنة إلى التخزين الجديد؟',
+                        onConfirm: () {
+                          cubit.moveCarToStorage(car.id);
+                        },
+                      );
                     },
                   ),
                 ),
-                SizedBox(width: 9.w),
+                SizedBox(width: 10.w),
                 Expanded(
                   child: _statusButton(
-                    title: 'لم يتم التحميل',
+                    title: 'تحويل للانتظار',
                     icon: Icons.pending_actions_outlined,
                     color: orange,
-                    selected: !isLoaded,
+                    selected: false,
                     onTap: () {
-                      if (isLoaded) {
-                        _confirmStatusChange(
-                          context: context,
-                          title: 'إرجاع الشحنة للانتظار',
-                          message: 'هل تريد إرجاع الشحنة إلى قسم الانتظار؟',
-                          onConfirm: () {
-                            cubit.updateCarStatus(
-                              carId: car.id,
-                              status: 'waiting',
-                            );
-                          },
-                        );
-                      }
+                      _confirmStatusChange(
+                        context: context,
+                        title: 'تأكيد تحويل الشحنة للانتظار',
+                        message:
+                        'هل تؤكد نقل هذه الشحنة إلى قائمة السيارات المنتظرة؟',
+                        onConfirm: () {
+                          cubit.moveCarToWaiting(car.id);
+                        },
+                      );
                     },
                   ),
                 ),
@@ -786,7 +814,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // كارت الصنف
   static Widget _itemCard({
     required DetailsCarModel item,
     required int index,
@@ -841,7 +868,6 @@ class CarView extends StatelessWidget {
 
           SizedBox(height: 13.h),
 
-          // عدد البالتات والحجم لنفس الصنف
           Row(
             children: [
               Expanded(
@@ -891,7 +917,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // ملخص البالتات والأحجام
   static Widget _infoItem({
     required IconData icon,
     required String title,
@@ -931,7 +956,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // بيانات الصنف
   static Widget _itemInfo({
     required String title,
     required String value,
@@ -976,7 +1000,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // زر حالة الشحنة
   static Widget _statusButton({
     required String title,
     required IconData icon,
@@ -1026,7 +1049,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // تفاصيل عامة
   static Widget _detailRow({
     required IconData icon,
     required String title,
@@ -1060,7 +1082,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // حالة عدم وجود سيارات
   static Widget _emptySection(
       String message,
       IconData icon,
@@ -1098,7 +1119,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // تأكيد الحذف
   static void _confirmDelete({
     required BuildContext context,
     required VoidCallback onConfirm,
@@ -1156,7 +1176,6 @@ class CarView extends StatelessWidget {
     );
   }
 
-  // تأكيد تغيير الحالة
   static void _confirmStatusChange({
     required BuildContext context,
     required String title,
