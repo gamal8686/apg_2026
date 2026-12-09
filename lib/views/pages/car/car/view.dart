@@ -14,7 +14,12 @@ import 'cubit.dart';
 import 'model.dart';
 
 class CarView extends StatelessWidget {
-  const CarView({super.key});
+  final bool fromDoctor;
+
+  const CarView({
+    super.key,
+    this.fromDoctor = false,
+  });
 
   static const Color primary = Color(0xff5A3A22);
   static const Color gold = Color(0xffC49A55);
@@ -36,7 +41,15 @@ class CarView extends StatelessWidget {
           elevation: 0,
           backgroundColor: background,
           centerTitle: true,
-          leading: Padding(
+          leading: fromDoctor
+              ? IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: primary,
+            ),
+          )
+              : Padding(
             padding: const EdgeInsets.all(8),
             child: AppBack(
               pass: 'plus.svg',

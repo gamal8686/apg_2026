@@ -9,7 +9,12 @@ import 'cubit.dart';
 import 'state.dart';
 
 class WaitingCarsView extends StatelessWidget {
-  const WaitingCarsView({super.key});
+  final bool fromDoctor;
+
+  const WaitingCarsView({
+    super.key,
+    this.fromDoctor = false,
+  });
 
   static const Color primary = Color(0xff5A3A22);
   static const Color gold = Color(0xffC49A55);
@@ -21,13 +26,18 @@ class WaitingCarsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => WaitingCarsCubit(),
-      child: const WaitingCarsContent(),
+      child: WaitingCarsContent(fromDoctor: fromDoctor),
     );
   }
 }
 
 class WaitingCarsContent extends StatefulWidget {
-  const WaitingCarsContent({super.key});
+  final bool fromDoctor;
+
+  const WaitingCarsContent({
+    super.key,
+    required this.fromDoctor,
+  });
 
   @override
   State<WaitingCarsContent> createState() => _WaitingCarsContentState();
@@ -170,10 +180,18 @@ class _WaitingCarsContentState extends State<WaitingCarsContent> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        leading: IconButton(
+        leading: widget.fromDoctor
+            ? IconButton(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(
-            Icons.arrow_back,
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+          ),
+        )
+            : IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
             color: Colors.white,
           ),
         ),

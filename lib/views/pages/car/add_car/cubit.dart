@@ -55,7 +55,52 @@ class AddCarCubit extends Cubit<AddCarState> {
     items.add(CarItemControllers());
     emit(AddCarSuccessState());
   }
+  String getFriendlyError(dynamic error) {
+    if (error is PostgrestException) {
+      final message = error.message;
 
+      // استخراج اسم الصنف
+      final productMatch = RegExp(
+          r'رصيد الصنف (.+?) غير كافٍ'
+      ).firstMatch(message);
+
+      // استخراج الكمية المتاحة
+      final availableMatch = RegExp(
+          r'المتاح:\s*(\d+)'
+      ).firstMatch(message);
+
+      // استخراج الكمية المطلوبة
+      final requiredMatch = RegExp(
+          r'المطلوب:\s*(\d+)'
+      ).firstMatch(message);
+
+      // استخراج العجز
+      final shortageMatch = RegExp(
+          r'العجز:\s*(\d+)'
+      ).firstMatch(message);
+
+      if (availableMatch != null &&
+          requiredMatch != null &&
+          shortageMatch != null) {
+
+        final product = productMatch?.group(1) ?? '';
+
+        final available = int.parse(availableMatch.group(1)!);
+        final required = int.parse(requiredMatch.group(1)!);
+        final shortage = int.parse(shortageMatch.group(1)!);
+
+        return '''
+رصيد الصنف $product غير كافٍ
+
+المطلوب: $required زجاجة
+المتاح: $available زجاجة
+العجز: $shortage زجاجة
+''';
+      }
+    }
+
+    return 'حدث خطأ أثناء حفظ الشحنة، حاول مرة أخرى';
+  }
   // حذف صنف
   void removeItem(int index) {
     if (items.length <= 1) return;
@@ -135,6 +180,7 @@ class AddCarCubit extends Cubit<AddCarState> {
 
       emit(AddCarSuccessState());
     } catch (e) {
+      print(e);
       showMessage(
         'حدث خطأ أثناء تحميل الشركات: $e',
         isError: true,
@@ -164,6 +210,7 @@ class AddCarCubit extends Cubit<AddCarState> {
   }
 
 
+
   Future<void> sendData() async {
     if (!formKey.currentState!.validate()) return;
 
@@ -183,13 +230,7 @@ class AddCarCubit extends Cubit<AddCarState> {
       return;
     }
 
-    if (selectedDate == null) {
-      showMessage(
-        'من فضلك اختر التاريخ',
-        isError: true,
-      );
-      return;
-    }
+
 
     try {
       final List<Map<String, dynamic>> carItems = [];
@@ -225,13 +266,6 @@ class AddCarCubit extends Cubit<AddCarState> {
         });
       }
 
-      // طباعة البيانات قبل إرسالها إلى SQL
-      print('========== CAR ITEMS ==========');
-      print(carItems);
-
-      print('========== SELECTED COMPANY ==========');
-      print(selectedCompany!.companyName);
-
       emit(AddCarLoadingState());
 
       // إنشاء السيارة وإضافة التفاصيل وخصم المخزون من SQL
@@ -247,16 +281,11 @@ class AddCarCubit extends Cubit<AddCarState> {
 
           'p_notes': notesController.text.trim(),
 
-          'p_created_at':
-          DateFormat('yyyy-MM-dd').format(selectedDate!),
+          'p_created_at': DateTime.now().toUtc().toIso8601String(),
 
           'p_items': carItems,
         },
       );
-
-      // طباعة نتيجة الحفظ
-      print('========== CREATE CAR RESPONSE ==========');
-      print(response);
 
       emit(AddCarSuccessState());
 
@@ -272,109 +301,13 @@ class AddCarCubit extends Cubit<AddCarState> {
       emit(AddCarFailedState(e.toString()));
 
       showMessage(
-        'حدث خطأ أثناء حفظ الشحنة: $e',
+        getFriendlyError(e),
         isError: true,
       );
     }
   }
 
-  // Future<void> sendData() async {
-  //   if (!formKey.currentState!.validate()) return;
-  //
-  //   if (selectedCompany == null) {
-  //     showMessage(
-  //       'من فضلك اختر الشركة',
-  //       isError: true,
-  //     );
-  //     return;
-  //   }
-  //
-  //   if (orderNumberController.text.trim().isEmpty) {
-  //     showMessage(
-  //       'من فضلك أدخل رقم الشحنة',
-  //       isError: true,
-  //     );
-  //     return;
-  //   }
-  //
-  //   if (selectedDate == null) {
-  //     showMessage(
-  //       'من فضلك اختر التاريخ',
-  //       isError: true,
-  //     );
-  //     return;
-  //   }
-  //
-  //   try {
-  //     final List<Map<String, dynamic>> carItems = [];
-  //
-  //     for (final item in items) {
-  //       final name = item.nameController.text.trim();
-  //
-  //       final quantity =
-  //           int.tryParse(item.quantityController.text) ?? 0;
-  //
-  //       final quality =
-  //           double.tryParse(item.qualityController.text) ?? 0;
-  //
-  //       final bottlesPerPackage =
-  //           int.tryParse(item.bottlesController.text) ?? 0;
-  //
-  //       if (name.isEmpty ||
-  //           quantity <= 0 ||
-  //           quality <= 0 ||
-  //           bottlesPerPackage <= 0) {
-  //         showMessage(
-  //           'تأكد من إدخال بيانات جميع الأصناف بشكل صحيح',
-  //           isError: true,
-  //         );
-  //         return;
-  //       }
-  //
-  //       carItems.add({
-  //         'product_name': name,
-  //         'quantity': quantity,
-  //         'quality_ml': quality,
-  //         'bottles_per_package': bottlesPerPackage,
-  //       });
-  //     }
-  //
-  //     emit(AddCarLoadingState());
-  //
-  //     // إنشاء السيارة وإضافة التفاصيل وخصم المخزون من SQL
-  //     await supabase.rpc(
-  //       'create_car_with_items',
-  //       params: {
-  //         'p_order_number':
-  //         int.parse(orderNumberController.text.trim()),
-  //
-  //         'p_company_name': selectedCompany!.companyName,
-  //
-  //         'p_address': addressController.text.trim(),
-  //
-  //         'p_notes': notesController.text.trim(),
-  //
-  //         'p_created_at':
-  //         DateFormat('yyyy-MM-dd').format(selectedDate!),
-  //
-  //         'p_items': carItems,
-  //       },
-  //     );
-  //
-  //     emit(AddCarSuccessState());
-  //
-  //     showMessage('تم حفظ الشحنة وخصم المخزون بنجاح');
-  //
-  //     goTo(CarView());
-  //   } catch (e) {
-  //     emit(AddCarFailedState(e.toString()));
-  //
-  //     showMessage(
-  //       'حدث خطأ أثناء حفظ الشحنة: $e',
-  //       isError: true,
-  //     );
-  //   }
-  // }
+
 
   @override
   Future<void> close() {

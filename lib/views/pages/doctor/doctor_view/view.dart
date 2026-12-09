@@ -1,15 +1,15 @@
 import 'package:company_apg_2026/core/components/app_doctor.dart';
 import 'package:company_apg_2026/core/components/app_image.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
-import 'package:company_apg_2026/views/pages/doctor/state.dart';
+import 'package:company_apg_2026/views/pages/doctor/doctor_view/state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/services.dart';
-import '../car/car/view.dart';
-import '../employers/employer/view.dart';
+import '../../car/car/view.dart';
+import '../../employers/employer/view.dart';
 import 'cubit.dart';
 
 class DoctorView extends StatefulWidget {
@@ -201,7 +201,9 @@ class _DoctorViewState extends State<DoctorView> {
                       final cubit = context.read<DoctorCubit>();
 
                       if (state is DoctorLoadingState) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
                       }
 
                       if (state is DoctorErrorState) {
@@ -215,33 +217,31 @@ class _DoctorViewState extends State<DoctorView> {
 
                       return Padding(
                         padding: EdgeInsets.symmetric(horizontal: 15.w),
-                        child: GridView.builder(
+                        child: ListView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: cubit.departments.length,
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 12.w,
-                                mainAxisSpacing: 12.h,
-                                childAspectRatio: 1.2,
-                              ),
                           itemBuilder: (context, index) {
                             final item = cubit.departments[index];
 
-                            return AppDoctor(
-                              icon: item['icon'],
-                              text: item['title'],
-                              subtitle: item['subtitle'],
-                              subtitle2: item['subtitle_2']?.toString() ?? '',
-                              primary: primary,
-                              onTap: () => cubit.openDepartment(item['title']),
+                            return Padding(
+                              padding: EdgeInsets.only(bottom: 12.h),
+                              child: AppDoctor(
+                                icon: item['icon'],
+                                text: item['title'],
+                                subtitle: item['subtitle'],
+                                subtitle2: item['subtitle_2']?.toString() ?? '',
+                                primary: primary,
+                                onTap: () => cubit.openDepartment(item['title']),
+                              ),
                             );
                           },
                         ),
                       );
                     },
                   ),
+
+
 
                   SizedBox(height: 25.h),
 

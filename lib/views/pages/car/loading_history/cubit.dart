@@ -21,7 +21,7 @@ class LoadingHistoryCubit extends Cubit<LoadingHistoryState> {
     await initializeDateFormatting('ar', null);
   }
 
-  // جلب التحميلات الفعلية من جدول التخزين الجديد
+  // جلب التحميلات حسب تاريخ التحميل الفعلي
   Future<void> getCars() async {
     try {
       emit(state.copyWith(
@@ -32,12 +32,14 @@ class LoadingHistoryCubit extends Cubit<LoadingHistoryState> {
         itemsByCarId: {},
       ));
 
+      // بداية الشهر بالتوقيت المحلي
       final startDate = DateTime(
         state.selectedYear,
         state.selectedMonth,
         1,
       );
 
+      // بداية الشهر التالي
       final endDate = DateTime(
         state.selectedYear,
         state.selectedMonth + 1,
@@ -48,9 +50,9 @@ class LoadingHistoryCubit extends Cubit<LoadingHistoryState> {
           .from('new_storage')
           .select()
           .eq('status', 'loaded')
-          .gte('created_at', startDate.toIso8601String())
-          .lt('created_at', endDate.toIso8601String())
-          .order('created_at', ascending: false);
+          .gte('loaded_at', startDate.toUtc().toIso8601String())
+          .lt('loaded_at', endDate.toUtc().toIso8601String())
+          .order('loaded_at', ascending: false);
 
       emit(state.copyWith(
         cars: List<Map<String, dynamic>>.from(data),
@@ -104,16 +106,16 @@ class LoadingHistoryCubit extends Cubit<LoadingHistoryState> {
     ));
 
     try {
-      // تحميلات اليوم المحدد
+      // تحميلات اليوم المحدد حسب loaded_at
       final dayCars = state.cars.where((car) {
-        final createdAt = DateTime.tryParse(
-          car['created_at']?.toString() ?? '',
-        );
+        final loadedAt = DateTime.tryParse(
+          car['loaded_at']?.toString() ?? '',
+        )?.toLocal();
 
-        return createdAt != null &&
-            createdAt.year == date.year &&
-            createdAt.month == date.month &&
-            createdAt.day == date.day;
+        return loadedAt != null &&
+            loadedAt.year == date.year &&
+            loadedAt.month == date.month &&
+            loadedAt.day == date.day;
       }).toList();
 
       if (dayCars.isEmpty) {

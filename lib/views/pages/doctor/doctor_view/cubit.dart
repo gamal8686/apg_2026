@@ -1,12 +1,15 @@
 
 import 'package:company_apg_2026/views/pages/doctor/salary_doctor/view.dart';
-import 'package:company_apg_2026/views/pages/doctor/state.dart';
+import 'package:company_apg_2026/views/pages/doctor/doctor_view/state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/logic/helper_methods.dart';
-import '../employers/employer/view.dart';
+import '../../../../core/logic/helper_methods.dart';
+import '../../car/car/view.dart';
+import '../../car/loading_history/view.dart';
+import '../../car/waiting_cars/view.dart';
+import '../../employers/employer/view.dart';
 
 class DoctorCubit extends Cubit<DoctorState> {
   DoctorCubit() : super(DoctorInitialState());
@@ -29,7 +32,6 @@ class DoctorCubit extends Cubit<DoctorState> {
 
   // ================= GET PRESIDENT DATA =================
 
-
   Future<void> getPresidentData() async {
     final response = await Supabase.instance.client
         .from('doctor')
@@ -50,7 +52,6 @@ class DoctorCubit extends Cubit<DoctorState> {
     ) ??
         0;
   }
-
 
   // ================= GET DASHBOARD DATA =================
 
@@ -80,22 +81,84 @@ class DoctorCubit extends Cubit<DoctorState> {
       }
 
       // Employees count
-      departments[0]['subtitle_2'] =
-          employees.length.toString();
+      departments[0]['subtitle_2'] = employees.length.toString();
 
       // Total employees salaries
       final roundedSalary = total.round();
 
       totalEmployeesSalary = roundedSalary.toString();
 
-      departments[1]['subtitle_2'] =
-      '\$$roundedSalary';
+      departments[1]['subtitle_2'] = '\$$roundedSalary';
+
+      // ================= CARS DATA =================
+
+      // تحديد يوم التشغيل من الساعة 8 صباحاً إلى 8 صباحاً
+      final now = DateTime.now();
+
+      DateTime start = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        8,
+      );
+
+      if (now.isBefore(start)) {
+        start = start.subtract(const Duration(days: 1));
+      }
+
+      final end = start.add(const Duration(days: 1));
+
+      final startUtc = start.toUtc().toIso8601String();
+      final endUtc = end.toUtc().toIso8601String();
+
+      print('========== DOCTOR CARS DATA ==========');
+      print('START LOCAL: $start');
+      print('END LOCAL: $end');
+      print('START UTC: $startUtc');
+      print('END UTC: $endUtc');
+
+      // سيارات اليوم
+      final todayCars = await client
+          .from('car')
+          .select('id')
+          .gte('created_at', startUtc)
+          .lt('created_at', endUtc);
+
+      // السيارات المؤجلة
+      final waitingCars = await client
+          .from('waiting_cars')
+          .select('id');
+
+      // السيارات التي تم تحميلها اليوم
+      // القراءة من new_storage حسب وقت التحميل الفعلي loaded_at
+      final loadedCars = await client
+          .from('new_storage')
+          .select('id, loaded_at')
+          .gte('loaded_at', startUtc)
+          .lt('loaded_at', endUtc);
+
+      // وضع الأرقام في الأقسام
+      departments[2]['subtitle_2'] = todayCars.length.toString();
+
+      departments[3]['subtitle_2'] = waitingCars.length.toString();
+
+      departments[4]['subtitle_2'] = loadedCars.length.toString();
+
+      print('DOCTOR TODAY CARS: ${todayCars.length}');
+      print('DOCTOR WAITING CARS: ${waitingCars.length}');
+      print('DOCTOR LOADED CARS: ${loadedCars.length}');
+      print('DOCTOR LOADED RECORDS: $loadedCars');
+      print('========== DOCTOR CARS DATA SUCCESS ==========');
 
       // Get president data
       await getPresidentData();
 
       emit(DoctorSuccessState());
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('========== DOCTOR DATA ERROR ==========');
+      print('ERROR: $e');
+      print('STACK TRACE: $stackTrace');
+
       emit(DoctorErrorState(e.toString()));
     }
   }
@@ -111,33 +174,27 @@ class DoctorCubit extends Cubit<DoctorState> {
     },
     {
       'title': 'المرتبات',
-      'subtitle': 'مرتبات للشهر الحالى',
+      'subtitle': 'مرتبات للشهر الحالي',
       'subtitle_2': '0 جنيه',
       'icon': Icons.payments_rounded,
     },
     {
-      'title': 'السيارات',
-      'subtitle': 'إدارة حركة السيارات',
-      'subtitle_2': '500',
+      'title': 'سيارات اليوم',
+      'subtitle': 'متابعة السيارات المسجلة اليوم',
+      'subtitle_2': '0',
+      'icon': Icons.today_rounded,
+    },
+    {
+      'title': 'السيارات المؤجلة',
+      'subtitle': 'متابعة السيارات المؤجلة',
+      'subtitle_2': '0',
+      'icon': Icons.pending_actions_rounded,
+    },
+    {
+      'title': 'السيارات التي تم تحميلها',
+      'subtitle': 'متابعة الشحنات التي تم تحميلها',
+      'subtitle_2': '0',
       'icon': Icons.local_shipping_rounded,
-    },
-    {
-      'title': 'الطلبات',
-      'subtitle': 'متابعة طلبات الشركة',
-      'subtitle_2': '500',
-      'icon': Icons.shopping_cart_rounded,
-    },
-    {
-      'title': 'التقارير',
-      'subtitle': 'تقارير وإحصائيات الشركة',
-      'subtitle_2': '500',
-      'icon': Icons.analytics_rounded,
-    },
-    {
-      'title': 'الإعدادات',
-      'subtitle': 'إعدادات النظام',
-      'subtitle_2': '700',
-      'icon': Icons.settings_rounded,
     },
   ];
 
@@ -164,16 +221,16 @@ class DoctorCubit extends Cubit<DoctorState> {
         goTo(const SalaryDoctorView());
         break;
 
-      case 'السيارات':
-      // goTo(const CarView());
+      case 'سيارات اليوم':
+        goTo(const CarView(fromDoctor: true));
         break;
 
-      case 'الطلبات':
-      // goTo(const OrdersView());
+      case 'السيارات المؤجلة':
+        goTo(const WaitingCarsView());
         break;
 
-      case 'التقارير':
-      // goTo(const ReportsView());
+      case 'السيارات التي تم تحميلها':
+        goTo(const LoadingHistoryView());
         break;
 
       case 'الإعدادات':

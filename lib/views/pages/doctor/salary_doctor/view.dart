@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:company_apg_2026/core/components/app_search.dart';
-import 'package:company_apg_2026/views/pages/doctor/cubit.dart';
-import 'package:company_apg_2026/views/pages/doctor/state.dart';
+import 'package:company_apg_2026/views/pages/doctor/doctor_view/cubit.dart';
+import 'package:company_apg_2026/views/pages/doctor/doctor_view/state.dart';
 
 import '../../../../core/components/app_image.dart';
 import '../../../../core/logic/helper_methods.dart';

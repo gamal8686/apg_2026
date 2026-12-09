@@ -658,57 +658,13 @@ class AddCarView extends StatelessWidget {
 
                         SizedBox(height: 22.h),
 
-                        // Date
-                        _sectionTitle(
-                          'تاريخ التسجيل',
-                          Icons.calendar_month_outlined,
-                        ),
 
-                        SizedBox(height: 14.h),
 
-                        InkWell(
-                          onTap: () async {
-                            await cubit.pickDate(context);
-                          },
-                          child: Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 14.w,
-                              vertical: 16.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12.r),
-                              border: Border.all(
-                                color: Colors.grey.shade300,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.calendar_month,
-                                  color: primary,
-                                ),
-                                SizedBox(width: 10.w),
-                                Text(
-                                  cubit.selectedDate == null
-                                      ? 'اختر تاريخ التسجيل'
-                                      : DateFormat('yyyy/MM/dd').format(
-                                    cubit.selectedDate!,
-                                  ),
-                                  style: TextStyle(
-                                    fontFamily: 'Cairo',
-                                    color: cubit.selectedDate == null
-                                        ? Colors.grey
-                                        : primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
 
-                        SizedBox(height: 22.h),
+
+
+
+
 
                         // Notes
                         _sectionTitle(

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -15,7 +16,8 @@ class AppDoctor extends StatelessWidget {
     required this.text,
     required this.subtitle,
     required this.primary,
-    required this.onTap, required this.subtitle2,
+    required this.onTap,
+    required this.subtitle2,
   });
 
   @override
@@ -46,42 +48,45 @@ class AppDoctor extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Container(
-                    padding: EdgeInsets.all(9.r),
-                    decoration: BoxDecoration(
-                      color: const Color(0xffF3ECE4),
-                      borderRadius: BorderRadius.circular(12.r),
+                Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(9.r),
+                      decoration: BoxDecoration(
+                        color: const Color(0xffF3ECE4),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: primary,
+                        size: 25.sp,
+                      ),
                     ),
-                    child: Icon(
-                      icon,
-                      color: primary,
-                      size: 25.sp,
+                    const Spacer(),
+                    Flexible(
+                      child: Text(
+                        text,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18.sp,
+                          color: primary,
+                        ),
+                      ),
                     ),
-                  ),
-
-                  const Spacer(),
-
-                  Text(
-                    text,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontWeight: FontWeight.w800,
-                      fontSize: 18.sp,
-                      color: primary,
-                    ),
-                  ),
-                ],),
-
+                  ],
+                ),
 
                 SizedBox(height: 4.h),
 
                 Center(
                   child: Text(
                     subtitle,
-                    maxLines: 1,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: 'Cairo',
@@ -91,25 +96,20 @@ class AppDoctor extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 4.h),
-                Center(
-                  child: RichText(
-                    textDirection: TextDirection.ltr,
-                    text: TextSpan(
-                      children: [
 
-                        TextSpan(
-                          text: subtitle2?.replaceFirst('\$', '') ?? '0',
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 17.sp,
-                            fontWeight: FontWeight.w900,
-                            color: primary,
-                          ),
-                        ),
-                      ],
+                SizedBox(height: 6.h),
+
+                Center(
+                  child: Text(
+                    subtitle2 ?? '0',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xff39734A),
                     ),
-                  )
+                  ),
                 ),
               ],
             ),
