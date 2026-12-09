@@ -27,7 +27,8 @@ class _DoctorViewState extends State<DoctorView> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => DoctorCubit()
-        ..getDoctorData(),
+        ..getDoctorData()
+        ..subscribeToDoctorUpdates(),
 
       child: Builder(
         builder: (context) {

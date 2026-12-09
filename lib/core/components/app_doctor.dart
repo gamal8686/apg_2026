@@ -66,13 +66,13 @@ class AppDoctor extends StatelessWidget {
                     Flexible(
                       child: Text(
                         text,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
                         style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18.sp,
+                          fontFamily: 'Tajawal',
+                          fontWeight: FontWeight.w900,
+                          fontSize: 15.sp,
                           color: primary,
                         ),
                       ),

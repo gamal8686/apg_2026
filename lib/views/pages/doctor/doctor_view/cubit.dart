@@ -4,7 +4,7 @@ import 'package:company_apg_2026/views/pages/doctor/doctor_view/state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
+import 'dart:async';
 import '../../../../core/logic/helper_methods.dart';
 import '../../car/car/view.dart';
 import '../../car/loading_history/view.dart';
@@ -13,7 +13,70 @@ import '../../employers/employer/view.dart';
 
 class DoctorCubit extends Cubit<DoctorState> {
   DoctorCubit() : super(DoctorInitialState());
+  final SupabaseClient client = Supabase.instance.client;
 
+  RealtimeChannel? _doctorChannel;
+  Timer? _refreshTimer;
+  void subscribeToDoctorUpdates() {
+    _doctorChannel = client.channel('doctor-dashboard-updates');
+
+    void refreshDashboard(PostgresChangePayload payload) {
+      _refreshTimer?.cancel();
+
+      _refreshTimer = Timer(
+        const Duration(milliseconds: 300),
+            () {
+          if (!isClosed) {
+            getDoctorData(showLoading: false);
+          }
+        },
+      );
+    }
+
+    _doctorChannel!
+        .onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'car',
+      callback: refreshDashboard,
+    )
+        .onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'waiting_cars',
+      callback: refreshDashboard,
+    )
+        .onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'employees',
+      callback: refreshDashboard,
+    )
+        .onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'salary_details',
+      callback: refreshDashboard,
+    )
+        .onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'doctor',
+      callback: refreshDashboard,
+    )
+        .subscribe();
+  }
+
+  @override
+  Future<void> close() async {
+    _refreshTimer?.cancel();
+
+    if (_doctorChannel != null) {
+      await client.removeChannel(_doctorChannel!);
+    }
+
+    await super.close();
+  }
   // ================= PRESIDENT DATA =================
 
   Map<String, dynamic> doctorData = {};
@@ -55,9 +118,11 @@ class DoctorCubit extends Cubit<DoctorState> {
 
   // ================= GET DASHBOARD DATA =================
 
-  Future<void> getDoctorData() async {
+  Future<void> getDoctorData({bool showLoading = true}) async {
     try {
-      emit(DoctorLoadingState());
+      if (showLoading) {
+        emit(DoctorLoadingState());
+      }
 
       final client = Supabase.instance.client;
 
@@ -129,7 +194,7 @@ class DoctorCubit extends Cubit<DoctorState> {
           .from('waiting_cars')
           .select('id');
 
-      // السيارات التي تم تحميلها اليوم
+
       // القراءة من new_storage حسب وقت التحميل الفعلي loaded_at
       final loadedCars = await client
           .from('new_storage')
@@ -191,7 +256,7 @@ class DoctorCubit extends Cubit<DoctorState> {
       'icon': Icons.pending_actions_rounded,
     },
     {
-      'title': 'السيارات التي تم تحميلها',
+      'title': 'السيارات المحملة',
       'subtitle': 'متابعة الشحنات التي تم تحميلها',
       'subtitle_2': '0',
       'icon': Icons.local_shipping_rounded,
@@ -229,7 +294,7 @@ class DoctorCubit extends Cubit<DoctorState> {
         goTo(const WaitingCarsView());
         break;
 
-      case 'السيارات التي تم تحميلها':
+      case 'السيارات المحملة':
         goTo(const LoadingHistoryView());
         break;
 
