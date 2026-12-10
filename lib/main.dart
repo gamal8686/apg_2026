@@ -1,4 +1,5 @@
 import 'package:company_apg_2026/core/logic/shared_preferences.dart';
+import 'package:company_apg_2026/splash.dart';
 import 'package:company_apg_2026/views/pages/car/add_car/view.dart';
 import 'package:company_apg_2026/views/pages/car/car/view.dart';
 import 'package:company_apg_2026/views/pages/doctor/salary_doctor/view.dart';
@@ -58,7 +59,7 @@ class MyApp extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 child: child!,
               ),
-              home: DoctorView(),
+              home: CarView(),
             ),
           ),
         );

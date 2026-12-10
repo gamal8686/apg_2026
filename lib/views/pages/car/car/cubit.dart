@@ -54,8 +54,6 @@ class CarCubit extends Cubit<CarState> {
       emit(CarLoadingState());
 
       // STEP 1: جلب العربيات
-      print('========== STEP 1: GET CARS ==========');
-
       final data = await supabase
           .from('car')
           .select()
@@ -63,56 +61,43 @@ class CarCubit extends Cubit<CarState> {
 
       car = data.map((e) => CarModel.fromJson(e)).toList();
 
-      print('STEP 1 SUCCESS: ${car.length} cars');
-
       // STEP 2: جلب أصناف العربيات
-      print('========== STEP 2: GET CAR ITEMS ==========');
-
-      final itemsData = await supabase
+      final itemsResponse = await supabase
           .from('car_items')
           .select()
-          .order('id', ascending: true);
+          .order('created_at', ascending: true);
 
-      final items = itemsData
-          .map((e) => DetailsCarModel.fromJson(e))
-          .toList();
+      final loadedItems =
+      List<Map<String, dynamic>>.from(itemsResponse);
 
-      carItemsById = {};
+      final Map<int, List<DetailsCarModel>> groupedItems = {};
 
-      for (final item in items) {
-        carItemsById.putIfAbsent(item.carId, () => []);
-        carItemsById[item.carId]!.add(item);
+      for (final item in loadedItems) {
+        final carId = (item['car_id'] as num).toInt();
+
+        groupedItems.putIfAbsent(carId, () => []);
+
+        groupedItems[carId]!.add(
+          DetailsCarModel.fromJson(item),
+        );
       }
 
-      print('STEP 2 SUCCESS: ${items.length} items');
+      carItemsById = groupedItems;
 
       // STEP 3: حساب يوم التشغيل من الساعة 8 صباحاً
-      print('========== STEP 3: LOADING DAY ==========');
-
       final start = loadingDayStart;
       final end = start.add(const Duration(days: 1));
 
       final startUtc = start.toUtc().toIso8601String();
       final endUtc = end.toUtc().toIso8601String();
 
-      print('START LOCAL: $start');
-      print('END LOCAL: $end');
-      print('START UTC: $startUtc');
-      print('END UTC: $endUtc');
-
       // STEP 4: حساب السيارات المضافة اليوم من created_at
-      print('========== STEP 4: GET ADDED CARS ==========');
-
       addedTodayCount = car.where((element) {
         return !element.createdAt.isBefore(start) &&
             element.createdAt.isBefore(end);
       }).length;
 
-      print('TODAY ADDED COUNT: $addedTodayCount');
-
       // STEP 5: جلب عدد السيارات المحملة من وقت التحميل الفعلي
-      print('========== STEP 5: GET NEW STORAGE ==========');
-
       final loadedData = await supabase
           .from('new_storage')
           .select('id, loaded_at')
@@ -121,14 +106,8 @@ class CarCubit extends Cubit<CarState> {
 
       loadedTodayCount = loadedData.length;
 
-      print('LOADED RECORDS: $loadedData');
-      print('TODAY LOADED COUNT: $loadedTodayCount');
-
-      print('========== GET CARS SUCCESS ==========');
-
       emit(CarSuccessState(car));
     } catch (e, stackTrace) {
-      print('========== GET CARS ERROR ==========');
       print('ERROR: $e');
       print('STACK TRACE: $stackTrace');
 

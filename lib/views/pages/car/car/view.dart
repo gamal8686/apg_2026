@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+
 import '../loading_history/view.dart';
 import '../waiting_cars/view.dart';
 import '../../../../core/components/app_container_par.dart';
@@ -69,7 +70,6 @@ class CarView extends StatelessWidget {
           ),
         ),
 
-        // شريط التنقل السفلي خارج BlocBuilder
         bottomNavigationBar: Container(
           padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
           decoration: BoxDecoration(
@@ -213,7 +213,6 @@ class CarView extends StatelessWidget {
                               car: car,
                               items: cubit.getItemsForCar(car.id),
                               cubit: cubit,
-                              isLoaded: false,
                               context: context,
                             );
                           },
@@ -511,22 +510,21 @@ class CarView extends StatelessWidget {
     );
   }
 
+  // كارت السيارة بنفس تصميم WaitingCarsView
+  // مع استخدام موديلات ودوال CarView الأصلية.
   static Widget _carCard({
     required CarModel car,
     required List<DetailsCarModel> items,
     required CarCubit cubit,
-    required bool isLoaded,
     required BuildContext context,
   }) {
-    final Color statusColor = isLoaded ? green : orange;
-
     return Container(
       margin: EdgeInsets.only(bottom: 16.h),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
-          color: statusColor.withValues(alpha: 0.20),
+          color: orange.withValues(alpha: 0.20),
         ),
         boxShadow: [
           BoxShadow(
@@ -584,20 +582,23 @@ class CarView extends StatelessWidget {
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'حذف الشحنة',
-                      onPressed: () {
-                        _confirmDelete(
-                          context: context,
-                          onConfirm: () {
-                            cubit.deleteCar(car.id);
-                          },
-                        );
-                      },
-                      icon: Icon(
-                        Icons.delete_outline,
-                        color: Colors.red.shade400,
-                        size: 23.sp,
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 5.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: orange.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(9.r),
+                      ),
+                      child: Text(
+                        'انتظار',
+                        style: TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.bold,
+                          color: orange,
+                        ),
                       ),
                     ),
                   ],
@@ -618,53 +619,10 @@ class CarView extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 10.h),
-                  ...List.generate(items.length, (index) {
-                    final item = items[index];
 
-                    return Container(
-                      width: double.infinity,
-                      margin: EdgeInsets.only(bottom: 9.h),
-                      padding: EdgeInsets.all(10.w),
-                      decoration: BoxDecoration(
-                        color: const Color(0xffFCFBF9),
-                        borderRadius: BorderRadius.circular(11.r),
-                        border: Border.all(
-                          color: gold.withValues(alpha: 0.20),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.productName,
-                            style: TextStyle(
-                              fontFamily: 'Cairo',
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.bold,
-                              color: primary,
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _infoItem(
-                                  icon: Icons.inventory_2_outlined,
-                                  title: 'عدد البالتات',
-                                  value: '${item.quantity}',
-                                ),
-                              ),
-                              Expanded(
-                                child: _infoItem(
-                                  icon: Icons.water_drop_outlined,
-                                  title: 'الحجم',
-                                  value: '${_formatSize(item.qualityMl)} مل',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                  ...List.generate(items.length, (index) {
+                    return _itemCard(
+                      item: items[index],
                     );
                   }),
                 ] else ...[
@@ -680,7 +638,7 @@ class CarView extends StatelessWidget {
                       Expanded(
                         child: _infoItem(
                           icon: Icons.water_drop_outlined,
-                          title: 'الأحجام',
+                          title: 'الكمية',
                           value:
                           '${car.quantityMl.replaceAll(RegExp(r'\.0\b'), '')} مل',
                         ),
@@ -707,72 +665,59 @@ class CarView extends StatelessWidget {
                   ).format(car.createdAt.toLocal()),
                 ),
 
-                if (items.isNotEmpty) ...[
-                  SizedBox(height: 16.h),
-                  ...List.generate(
-                    items.length,
-                        (index) {
-                      final item = items[index];
+                SizedBox(height: 9.h),
 
-                      return _itemCard(
-                        item: item,
-                        index: index + 1,
-                      );
-                    },
+                if (car.notes.trim().isNotEmpty) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: const Color(0xffF8F5F0),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.description_outlined,
+                              color: primary,
+                              size: 18.sp,
+                            ),
+                            SizedBox(width: 7.w),
+                            Text(
+                              'تعليمات وملاحظات',
+                              style: TextStyle(
+                                fontFamily: 'Cairo',
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.bold,
+                                color: primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 6.h),
+                        Text(
+                          car.notes,
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 11.sp,
+                            color: Colors.black87,
+                            height: 1.6,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-
-                SizedBox(height: 8.h),
-
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(12.w),
-                  decoration: BoxDecoration(
-                    color: const Color(0xffF8F5F0),
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.description_outlined,
-                            color: primary,
-                            size: 18.sp,
-                          ),
-                          SizedBox(width: 7.w),
-                          Text(
-                            'تعليمات وملاحظات',
-                            style: TextStyle(
-                              fontFamily: 'Cairo',
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.bold,
-                              color: primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 6.h),
-                      Text(
-                        car.notes.isEmpty ? 'لا توجد ملاحظات' : car.notes,
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 11.sp,
-                          color: Colors.black87,
-                          height: 1.6,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
 
-          // أزرار حالة الشحنة
+          // زرين فقط، مع الاحتفاظ بدوال CarCubit الأصلية.
           Container(
-            padding: EdgeInsets.all(12.w),
+            padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
               color: const Color(0xffFAF9F7),
               borderRadius: BorderRadius.vertical(
@@ -791,7 +736,8 @@ class CarView extends StatelessWidget {
                       _confirmStatusChange(
                         context: context,
                         title: 'تأكيد تحميل الشحنة',
-                        message: 'هل تؤكد نقل هذه الشحنة إلى التخزين الجديد؟',
+                        message:
+                        'هل تؤكد نقل هذه الشحنة إلى سجلات التحميل؟',
                         onConfirm: () {
                           cubit.moveCarToStorage(car.id);
                         },
@@ -799,12 +745,12 @@ class CarView extends StatelessWidget {
                     },
                   ),
                 ),
-                SizedBox(width: 10.w),
+                SizedBox(width: 7.w),
                 Expanded(
                   child: _statusButton(
                     title: 'تحويل للانتظار',
                     icon: Icons.pending_actions_outlined,
-                    color: orange,
+                    color: primary,
                     selected: false,
                     onTap: () {
                       _confirmStatusChange(
@@ -827,100 +773,72 @@ class CarView extends StatelessWidget {
     );
   }
 
+  // كارت الصنف بنفس شكل كارت WaitingCarsView.
+  // يعرض الاسم وعدد البالتات والحجم فقط.
   static Widget _itemCard({
     required DetailsCarModel item,
-    required int index,
   }) {
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.only(bottom: 10.h),
-      padding: EdgeInsets.all(13.w),
+      margin: EdgeInsets.only(bottom: 9.h),
+      padding: EdgeInsets.all(10.w),
       decoration: BoxDecoration(
         color: const Color(0xffFCFBF9),
-        borderRadius: BorderRadius.circular(13.r),
+        borderRadius: BorderRadius.circular(11.r),
         border: Border.all(
-          color: gold.withValues(alpha: 0.25),
+          color: gold.withValues(alpha: 0.20),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 28.w,
-                height: 28.w,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: gold.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  '$index',
-                  style: TextStyle(
-                    color: primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.sp,
-                  ),
-                ),
-              ),
-              SizedBox(width: 9.w),
-              Expanded(
-                child: Text(
-                  item.productName,
-                  style: TextStyle(
-                    fontFamily: 'Cairo',
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.bold,
-                    color: primary,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            item.productName,
+            style: TextStyle(
+              fontFamily: 'Cairo',
+              fontSize: 12.sp,
+              fontWeight: FontWeight.bold,
+              color: primary,
+            ),
           ),
 
-          SizedBox(height: 13.h),
-
-          Row(
-            children: [
-              Expanded(
-                child: _itemInfo(
-                  title: 'عدد البالتات',
-                  value: '${item.quantity}',
-                  icon: Icons.inventory_2_outlined,
-                  highlight: true,
-                ),
-              ),
-              SizedBox(width: 10.w),
-              Expanded(
-                child: _itemInfo(
-                  title: 'الحجم',
-                  value: '${_formatSize(item.qualityMl)} مل',
-                  icon: Icons.water_drop_outlined,
-                  highlight: true,
-                ),
-              ),
-            ],
-          ),
-
-          SizedBox(height: 12.h),
-          Divider(color: Colors.grey.shade200),
           SizedBox(height: 8.h),
 
           Row(
             children: [
               Expanded(
-                child: _itemInfo(
-                  title: 'زجاجة / عبوة',
-                  value: '${item.bottlesPerPackage}',
-                  icon: Icons.science_outlined,
+                child: _infoItem(
+                  icon: Icons.inventory_2_outlined,
+                  title: 'عدد البالتات',
+                  value: '${item.quantity}',
                 ),
               ),
               Expanded(
-                child: _itemInfo(
+                child: _infoItem(
+                  icon: Icons.water_drop_outlined,
+                  title: 'الحجم',
+                  value: '${_formatSize(item.qualityMl)} مل',
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: 8.h),
+
+          Row(
+            children: [
+              Expanded(
+                child: _infoItem(
+                  icon: Icons.science_outlined,
+                  title: 'زجاجة / عبوة',
+                  value: '${item.bottlesPerPackage}',
+                ),
+              ),
+              Expanded(
+                child: _infoItem(
+                  icon: Icons.water_drop,
                   title: 'إجمالي الزجاجات',
                   value: '${item.totalBottles}',
-                  icon: Icons.water_drop,
                 ),
               ),
             ],
@@ -938,7 +856,11 @@ class CarView extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: gold, size: 21.sp),
+        Icon(
+          icon,
+          color: gold,
+          size: 20.sp,
+        ),
         SizedBox(width: 7.w),
         Expanded(
           child: Column(
@@ -960,50 +882,6 @@ class CarView extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                   color: primary,
                   height: 1.7,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  static Widget _itemInfo({
-    required String title,
-    required String value,
-    required IconData icon,
-    bool highlight = false,
-  }) {
-    final color = highlight ? green : primary;
-
-    return Row(
-      children: [
-        Icon(
-          icon,
-          color: highlight ? green : gold,
-          size: 17.sp,
-        ),
-        SizedBox(width: 6.w),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 9.sp,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-              Text(
-                value,
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                  color: color,
                 ),
               ),
             ],
@@ -1129,63 +1007,6 @@ class CarView extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  static void _confirmDelete({
-    required BuildContext context,
-    required VoidCallback onConfirm,
-  }) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18.r),
-          ),
-          title: const Text(
-            'تأكيد الحذف',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontWeight: FontWeight.bold,
-              color: primary,
-            ),
-          ),
-          content: const Text(
-            'هل أنت متأكد من حذف هذه الشحنة؟',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: 'Cairo'),
-          ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text(
-                'إلغاء',
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  color: primary,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                onConfirm();
-              },
-              child: const Text(
-                'حذف',
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  color: Colors.red,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 
