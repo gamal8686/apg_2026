@@ -409,6 +409,7 @@ class LoadingHistoryView extends StatelessWidget {
     );
   }
 
+
   Widget _buildCarDetails({
     required Map<String, dynamic> car,
     required List<Map<String, dynamic>> items,
@@ -418,6 +419,22 @@ class LoadingHistoryView extends StatelessWidget {
         .where((name) => name.trim().isNotEmpty)
         .toSet()
         .toList();
+
+    // حساب إجمالي عدد البالتات
+    final totalPallets = items.fold<int>(
+      0,
+          (total, item) =>
+      total + ((item['quantity'] as num?)?.toInt() ?? 0),
+    );
+
+    // تاريخ ووقت التحميل
+    final loadedAt = DateTime.tryParse(
+      car['loaded_at']?.toString() ?? '',
+    )?.toLocal();
+
+    final loadingDate = loadedAt == null
+        ? 'غير محدد'
+        : DateFormat('yyyy/MM/dd - hh:mm a', 'ar').format(loadedAt);
 
     return Container(
       width: double.infinity,
@@ -469,7 +486,30 @@ class LoadingHistoryView extends StatelessWidget {
               ),
             ],
           ),
+          SizedBox(height: 12.h),
+
+          // تاريخ التحميل
+          Row(
+            children: [
+              Icon(
+                Icons.calendar_month,
+                color: gold,
+                size: 18.sp,
+              ),
+              SizedBox(width: 7.w),
+              Text(
+                'تاريخ التحميل: $loadingDate',
+                style: TextStyle(
+                  color: Colors.grey.shade700,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
           SizedBox(height: 9.h),
+
+          // الأصناف المحملة
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -493,10 +533,32 @@ class LoadingHistoryView extends StatelessWidget {
               ),
             ],
           ),
+          SizedBox(height: 9.h),
+
+          // عدد البالتات
+          Row(
+            children: [
+              Icon(
+                Icons.layers_outlined,
+                color: gold,
+                size: 18.sp,
+              ),
+              SizedBox(width: 7.w),
+              Text(
+                'إجمالي البالتات: $totalPallets',
+                style: TextStyle(
+                  color: primary,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
+
 
   Widget _buildError(String error) {
     return Center(
