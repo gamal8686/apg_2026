@@ -1,15 +1,11 @@
+
 import 'package:company_apg_2026/core/components/app_doctor.dart';
-import 'package:company_apg_2026/core/components/app_image.dart';
-import 'package:company_apg_2026/core/logic/helper_methods.dart';
 import 'package:company_apg_2026/views/pages/doctor/doctor_view/state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:expansion_tile_card/expansion_tile_card.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/services.dart';
-import '../../car/car/view.dart';
-import '../../employers/employer/view.dart';
 import 'cubit.dart';
 
 class DoctorView extends StatefulWidget {
@@ -23,6 +19,17 @@ class _DoctorViewState extends State<DoctorView> {
   final Color primary = const Color(0xff5A3A22);
   final Color gold = const Color(0xffC49A55);
 
+  String _formatMoney(double value) {
+    final parts = value.toStringAsFixed(2).split('.');
+
+    final whole = parts[0].replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (match) => ',',
+    );
+
+    return '$whole.${parts[1]}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -33,19 +40,23 @@ class _DoctorViewState extends State<DoctorView> {
       child: Builder(
         builder: (context) {
           final cubit = context.read<DoctorCubit>();
+
           return Scaffold(
             backgroundColor: const Color(0xffF5F3F0),
             body: SingleChildScrollView(
               child: Column(
                 children: [
 
+                  // Doctor Header
                   BlocBuilder<DoctorCubit, DoctorState>(
                     builder: (context, state) {
                       final cubit = context.read<DoctorCubit>();
-                      print('IMAGE URL = ${cubit.doctorImage}');
+
                       if (state is DoctorLoadingState) {
                         return const Center(
-                          child: CircularProgressIndicator(color: Colors.white),
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                          ),
                         );
                       }
 
@@ -59,7 +70,10 @@ class _DoctorViewState extends State<DoctorView> {
                         ),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [primary, const Color(0xff806044)],
+                            colors: [
+                              primary,
+                              const Color(0xff806044),
+                            ],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
@@ -84,12 +98,15 @@ class _DoctorViewState extends State<DoctorView> {
 
                             SizedBox(height: 25.h),
 
-                            // Doctor Image From Supabase
+                            // Doctor Image
                             Container(
                               padding: EdgeInsets.all(4.r),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: gold, width: 3.w),
+                                border: Border.all(
+                                  color: gold,
+                                  width: 3.w,
+                                ),
                               ),
                               child: ClipOval(
                                 child: cubit.doctorImage.isNotEmpty
@@ -98,7 +115,8 @@ class _DoctorViewState extends State<DoctorView> {
                                   height: 100.h,
                                   width: 100.w,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) {
+                                  errorBuilder:
+                                      (context, error, stackTrace) {
                                     return Icon(
                                       Icons.person,
                                       size: 100.sp,
@@ -116,7 +134,7 @@ class _DoctorViewState extends State<DoctorView> {
 
                             SizedBox(height: 12.h),
 
-                            // Doctor Name From Supabase
+                            // Doctor Name
                             Text(
                               'دكتور / ${cubit.doctorName}',
                               style: TextStyle(
@@ -129,7 +147,7 @@ class _DoctorViewState extends State<DoctorView> {
 
                             SizedBox(height: 5.h),
 
-                            // Job Title From Supabase
+                            // Job Title
                             Text(
                               cubit.doctorJobTitle,
                               style: TextStyle(
@@ -164,10 +182,9 @@ class _DoctorViewState extends State<DoctorView> {
                     },
                   ),
 
-
                   SizedBox(height: 25.h),
 
-                  // Departments title
+                  // Departments Title
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 18.w),
                     child: Row(
@@ -180,7 +197,9 @@ class _DoctorViewState extends State<DoctorView> {
                             borderRadius: BorderRadius.circular(5.r),
                           ),
                         ),
+
                         SizedBox(width: 9.w),
+
                         Text(
                           'إدارة أقسام الشركة',
                           style: TextStyle(
@@ -194,9 +213,9 @@ class _DoctorViewState extends State<DoctorView> {
                     ),
                   ),
 
-                  SizedBox(height: 5.h),
+                  SizedBox(height: 10.h),
 
-
+                  // Departments + Inventory Value Card
                   BlocBuilder<DoctorCubit, DoctorState>(
                     builder: (context, state) {
                       final cubit = context.read<DoctorCubit>();
@@ -211,42 +230,141 @@ class _DoctorViewState extends State<DoctorView> {
                         return Center(
                           child: Text(
                             'حدث خطأ: ${state.message}',
-                            style: const TextStyle(color: Colors.red),
+                            style: const TextStyle(
+                              color: Colors.red,
+                            ),
                           ),
                         );
                       }
 
                       return Padding(
                         padding: EdgeInsets.symmetric(horizontal: 15.w),
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: cubit.departments.length,
-                          itemBuilder: (context, index) {
-                            final item = cubit.departments[index];
+                        child: Column(
+                          children: [
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics:
+                              const NeverScrollableScrollPhysics(),
+                              itemCount: cubit.departments.length,
+                              itemBuilder: (context, index) {
+                                final item = cubit.departments[index];
 
-                            return Padding(
-                              padding: EdgeInsets.only(bottom: 12.h),
-                              child: AppDoctor(
-                                icon: item['icon'],
-                                text: item['title'],
-                                subtitle: item['subtitle'],
-                                subtitle2: item['subtitle_2']?.toString() ?? '',
-                                primary: primary,
-                                onTap: () => cubit.openDepartment(item['title']),
+                                return Padding(
+                                  padding: EdgeInsets.only(bottom: 10.h),
+                                  child: AppDoctor(
+                                    icon: item['icon'],
+                                    text: item['title'],
+                                    subtitle: item['subtitle'],
+                                    subtitle2:
+                                    item['subtitle_2']?.toString() ?? '',
+                                    primary: primary,
+                                    onTap: () => cubit.openDepartment(
+                                      item['title'],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+
+                            // Inventory Value Card
+                            Container(
+                              width: double.infinity,
+                              margin: EdgeInsets.only(bottom: 10.h),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 13.w,
+                                vertical: 12.h,
                               ),
-                            );
-                          },
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14.r),
+                                border: Border.all(
+                                  color: gold.withOpacity(0.35),
+                                  width: 1,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: primary.withOpacity(0.06),
+                                    blurRadius: 7,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Directionality(
+                                textDirection: TextDirection.rtl,
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 43.w,
+                                      height: 43.w,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xffF5F3F0),
+                                        borderRadius:
+                                        BorderRadius.circular(10.r),
+                                        border: Border.all(
+                                          color: gold.withOpacity(0.4),
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        Icons.account_balance_wallet_outlined,
+                                        color: gold,
+                                        size: 23.sp,
+                                      ),
+                                    ),
+
+                                    SizedBox(width: 11.w),
+
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'القيمة النقدية لمخزون الزجاج',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontFamily: 'Cairo',
+                                              fontSize: 14.sp,
+                                              fontWeight: FontWeight.w800,
+                                              color: primary,
+                                            ),
+                                          ),
+
+                                          SizedBox(height: 4.h),
+
+                                          Text(
+                                            '${_formatMoney(cubit.totalInventoryValue)} جنيه',
+                                            style: TextStyle(
+                                              fontFamily: 'Cairo',
+                                              fontSize: 16.sp,
+                                              fontWeight: FontWeight.w800,
+                                              color: const Color(0xff39734A),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    SizedBox(width: 5.w),
+
+                                    Icon(
+                                      Icons.trending_up_rounded,
+                                      color: gold,
+                                      size: 21.sp,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       );
                     },
                   ),
 
-
-
                   SizedBox(height: 25.h),
 
-                  // Salary details
+                  // Salary Details
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 15.w),
                     child: ExpansionTileCard(
@@ -269,7 +387,10 @@ class _DoctorViewState extends State<DoctorView> {
                       children: [
                         const Divider(),
                         ...cubit.salaryDetails.map(
-                          (item) => _salaryRow(item['title']!, item['value']!),
+                              (item) => _salaryRow(
+                            item['title']!,
+                            item['value']!,
+                          ),
                         ),
                       ],
                     ),
@@ -287,7 +408,10 @@ class _DoctorViewState extends State<DoctorView> {
 
   Widget _salaryRow(String title, String value) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: 16.w,
+        vertical: 10.h,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

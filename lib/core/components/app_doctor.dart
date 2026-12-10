@@ -22,96 +22,117 @@ class AppDoctor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const gold = Color(0xffC49A55);
+
     return SizedBox(
       width: double.infinity,
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(14.r),
         child: InkWell(
-          borderRadius: BorderRadius.circular(18.r),
+          borderRadius: BorderRadius.circular(14.r),
           onTap: onTap,
           child: Container(
-            padding: EdgeInsets.all(13.r),
+            padding: EdgeInsets.symmetric(
+              horizontal: 13.w,
+              vertical: 12.h,
+            ),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18.r),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14.r),
               border: Border.all(
-                color: const Color(0xffE9E1D8),
+                color: gold.withOpacity(0.35),
+                width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
-                  blurRadius: 8,
+                  color: primary.withOpacity(0.06),
+                  blurRadius: 7,
                   offset: const Offset(0, 3),
                 ),
               ],
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(9.r),
-                      decoration: BoxDecoration(
-                        color: const Color(0xffF3ECE4),
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Icon(
-                        icon,
-                        color: primary,
-                        size: 25.sp,
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Row(
+                children: [
+                  Container(
+                    width: 43.w,
+                    height: 43.w,
+                    decoration: BoxDecoration(
+                      color: const Color(0xffF5F3F0),
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(
+                        color: gold.withOpacity(0.4),
                       ),
                     ),
-                    const Spacer(),
-                    Flexible(
-                      child: Text(
-                        text,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: TextStyle(
-                          fontFamily: 'Tajawal',
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15.sp,
-                          color: primary,
+                    child: Icon(
+                      icon,
+                      color: gold,
+                      size: 23.sp,
+                    ),
+                  ),
+
+                  SizedBox(width: 11.w),
+
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          text,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w800,
+                            color: primary,
+                          ),
                         ),
-                      ),
-                    ),
-                  ],
-                ),
 
-                SizedBox(height: 4.h),
+                        SizedBox(height: 3.h),
 
-                Center(
-                  child: Text(
-                    subtitle,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12.sp,
-                      color: primary,
-                    ),
-                  ),
-                ),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w600,
+                            color: primary.withOpacity(0.75),
+                          ),
+                        ),
 
-                SizedBox(height: 6.h),
-
-                Center(
-                  child: Text(
-                    subtitle2 ?? '0',
-                    textDirection: TextDirection.ltr,
-                    style: TextStyle(
-                      fontFamily: 'Cairo',
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.w900,
-                      color: const Color(0xff39734A),
+                        if (subtitle2 != null &&
+                            subtitle2!.isNotEmpty) ...[
+                          SizedBox(height: 3.h),
+                          Text(
+                            subtitle2!,
+                            textDirection: TextDirection.ltr,
+                            style: TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xff39734A),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                ),
-              ],
+
+                  SizedBox(width: 5.w),
+
+                  Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: gold,
+                    size: 17.sp,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

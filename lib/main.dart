@@ -60,7 +60,7 @@ class MyApp extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 child: child!,
               ),
-              home: CarView(),
+              home: DoctorView(),
             ),
           ),
         );

@@ -12,21 +12,33 @@ import '../../car/waiting_cars/view.dart';
 import '../../employers/employer/view.dart';
 
 class DoctorCubit extends Cubit<DoctorState> {
-  DoctorCubit() : super(DoctorInitialState());
+  DoctorCubit() : super(DoctorInitialState()) {
+    subscribeToDoctorUpdates();
+    getDoctorData();
+  }
+
   final SupabaseClient client = Supabase.instance.client;
 
   RealtimeChannel? _doctorChannel;
   Timer? _refreshTimer;
+
+  // ================= REALTIME =================
+
   void subscribeToDoctorUpdates() {
     _doctorChannel = client.channel('doctor-dashboard-updates');
 
     void refreshDashboard(PostgresChangePayload payload) {
+      print('========== DOCTOR REALTIME EVENT ==========');
+      print('TABLE: ${payload.table}');
+      print('EVENT: ${payload.eventType}');
+
       _refreshTimer?.cancel();
 
       _refreshTimer = Timer(
         const Duration(milliseconds: 300),
             () {
           if (!isClosed) {
+            print('DOCTOR DASHBOARD REFRESH STARTED');
             getDoctorData(showLoading: false);
           }
         },
@@ -49,6 +61,12 @@ class DoctorCubit extends Cubit<DoctorState> {
         .onPostgresChanges(
       event: PostgresChangeEvent.all,
       schema: 'public',
+      table: 'new_storage',
+      callback: refreshDashboard,
+    )
+        .onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
       table: 'employees',
       callback: refreshDashboard,
     )
@@ -64,7 +82,17 @@ class DoctorCubit extends Cubit<DoctorState> {
       table: 'doctor',
       callback: refreshDashboard,
     )
-        .subscribe();
+        .onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'glass_products',
+      callback: refreshDashboard,
+    )
+        .subscribe((status, error) {
+      print('========== DOCTOR REALTIME STATUS ==========');
+      print('STATUS: $status');
+      print('ERROR: $error');
+    });
   }
 
   @override
@@ -77,6 +105,7 @@ class DoctorCubit extends Cubit<DoctorState> {
 
     await super.close();
   }
+
   // ================= PRESIDENT DATA =================
 
   Map<String, dynamic> doctorData = {};
@@ -87,6 +116,10 @@ class DoctorCubit extends Cubit<DoctorState> {
 
   double doctorSalary = 0;
 
+  // ================= INVENTORY DATA =================
+
+  double totalInventoryValue = 0;
+
   // ================= EMPLOYEES DATA =================
 
   List<Map<String, dynamic>> allEmployees = [];
@@ -96,7 +129,7 @@ class DoctorCubit extends Cubit<DoctorState> {
   // ================= GET PRESIDENT DATA =================
 
   Future<void> getPresidentData() async {
-    final response = await Supabase.instance.client
+    final response = await client
         .from('doctor')
         .select('name, image_url, job_title, salary')
         .eq('id', 1)
@@ -105,15 +138,32 @@ class DoctorCubit extends Cubit<DoctorState> {
     doctorData = response;
 
     doctorName = response['name']?.toString() ?? '';
-
     doctorImage = response['image_url']?.toString() ?? '';
-
     doctorJobTitle = response['job_title']?.toString() ?? '';
 
     doctorSalary = double.tryParse(
       response['salary']?.toString() ?? '0',
     ) ??
         0;
+  }
+
+  // ================= GET INVENTORY VALUE =================
+
+  Future<void> getInventoryValue() async {
+    final products = await client
+        .from('glass_products')
+        .select('total_bottles_value');
+
+    double total = 0;
+
+    for (final item in products) {
+      total += double.tryParse(
+        item['total_bottles_value']?.toString() ?? '0',
+      ) ??
+          0;
+    }
+
+    totalInventoryValue = total;
   }
 
   // ================= GET DASHBOARD DATA =================
@@ -124,14 +174,12 @@ class DoctorCubit extends Cubit<DoctorState> {
         emit(DoctorLoadingState());
       }
 
-      final client = Supabase.instance.client;
+      // ================= EMPLOYEES DATA =================
 
-      // Get employees count
       final employees = await client
           .from('employees')
           .select('id');
 
-      // Get employees salaries
       final salaries = await client
           .from('salary_details')
           .select('total_salary');
@@ -145,86 +193,85 @@ class DoctorCubit extends Cubit<DoctorState> {
             0;
       }
 
-      // Employees count
       departments[0]['subtitle_2'] = employees.length.toString();
 
-      // Total employees salaries
       final roundedSalary = total.round();
 
       totalEmployeesSalary = roundedSalary.toString();
 
-      departments[1]['subtitle_2'] = '\$$roundedSalary';
+      departments[1]['subtitle_2'] = '$roundedSalary جنيه';
+
+      // ================= INVENTORY VALUE =================
+
+      await getInventoryValue();
 
       // ================= CARS DATA =================
 
-      // تحديد يوم التشغيل من الساعة 8 صباحاً إلى 8 صباحاً
+      // آخر 24 ساعة حسب توقيت الجهاز المحلي
       final now = DateTime.now();
+      final start = now.subtract(const Duration(hours: 24));
 
-      DateTime start = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        8,
-      );
-
-      if (now.isBefore(start)) {
-        start = start.subtract(const Duration(days: 1));
-      }
-
-      final end = start.add(const Duration(days: 1));
-
+      // تحويل التوقيت إلى UTC عند الاستعلام من Supabase
       final startUtc = start.toUtc().toIso8601String();
-      final endUtc = end.toUtc().toIso8601String();
+      final endUtc = now.toUtc().toIso8601String();
 
       print('========== DOCTOR CARS DATA ==========');
       print('START LOCAL: $start');
-      print('END LOCAL: $end');
+      print('END LOCAL: $now');
       print('START UTC: $startUtc');
       print('END UTC: $endUtc');
 
-      // سيارات اليوم
-      final todayCars = await client
+      // السيارات الموجودة حاليًا في جدول car
+      final todayCarRecords = await client
           .from('car')
-          .select('id')
-          .gte('created_at', startUtc)
-          .lt('created_at', endUtc);
+          .select('id');
 
-      // السيارات المؤجلة
+      // كل السيارات الموجودة حاليًا في جدول waiting_cars
       final waitingCars = await client
           .from('waiting_cars')
           .select('id');
 
-
-      // القراءة من new_storage حسب وقت التحميل الفعلي loaded_at
+      // السيارات التي تم تحميلها فعليًا خلال آخر 24 ساعة
+      // باستخدام loaded_at وليس created_at
       final loadedCars = await client
           .from('new_storage')
           .select('id, loaded_at')
           .gte('loaded_at', startUtc)
-          .lt('loaded_at', endUtc);
+          .lte('loaded_at', endUtc);
 
-      // وضع الأرقام في الأقسام
-      departments[2]['subtitle_2'] = todayCars.length.toString();
+      // ================= UPDATE DEPARTMENTS =================
 
-      departments[3]['subtitle_2'] = waitingCars.length.toString();
+      departments[2]['subtitle_2'] =
+          todayCarRecords.length.toString();
 
-      departments[4]['subtitle_2'] = loadedCars.length.toString();
+      departments[3]['subtitle_2'] =
+          waitingCars.length.toString();
 
-      print('DOCTOR TODAY CARS: ${todayCars.length}');
-      print('DOCTOR WAITING CARS: ${waitingCars.length}');
-      print('DOCTOR LOADED CARS: ${loadedCars.length}');
+      departments[4]['subtitle_2'] =
+          loadedCars.length.toString();
+
+      print('DOCTOR CARS CURRENT IN CAR: ${todayCarRecords.length}');
+      print('DOCTOR WAITING CURRENT: ${waitingCars.length}');
+      print('DOCTOR LOADED LAST 24 HOURS: ${loadedCars.length}');
       print('DOCTOR LOADED RECORDS: $loadedCars');
+      print('DOCTOR INVENTORY VALUE: $totalInventoryValue');
       print('========== DOCTOR CARS DATA SUCCESS ==========');
 
-      // Get president data
+      // ================= PRESIDENT DATA =================
+
       await getPresidentData();
 
-      emit(DoctorSuccessState());
+      if (!isClosed) {
+        emit(DoctorSuccessState());
+      }
     } catch (e, stackTrace) {
       print('========== DOCTOR DATA ERROR ==========');
       print('ERROR: $e');
       print('STACK TRACE: $stackTrace');
 
-      emit(DoctorErrorState(e.toString()));
+      if (!isClosed) {
+        emit(DoctorErrorState(e.toString()));
+      }
     }
   }
 
@@ -245,7 +292,7 @@ class DoctorCubit extends Cubit<DoctorState> {
     },
     {
       'title': 'سيارات اليوم',
-      'subtitle': 'متابعة السيارات المسجلة اليوم',
+      'subtitle': 'السيارات الموجودة حاليًا في الكار',
       'subtitle_2': '0',
       'icon': Icons.today_rounded,
     },
@@ -257,7 +304,7 @@ class DoctorCubit extends Cubit<DoctorState> {
     },
     {
       'title': 'السيارات المحملة',
-      'subtitle': 'متابعة الشحنات التي تم تحميلها',
+      'subtitle': 'السيارات التي تم تحميلها خلال آخر 24 ساعة',
       'subtitle_2': '0',
       'icon': Icons.local_shipping_rounded,
     },
