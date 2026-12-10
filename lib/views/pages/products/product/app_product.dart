@@ -1,142 +1,156 @@
 
-import 'package:company_apg_2026/core/components/app_image.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppProduct extends StatelessWidget {
   final String? productName;
   final String? productType;
+
+  // القيم الرقمية تفضل أرقام
   final num? productCount;
   final num? productSize;
   final num? productRows;
 
   const AppProduct({
     super.key,
-    this.productName = '',
-    this.productType = '',
-    this.productCount = 0,
-    this.productSize = 0,
-    this.productRows = 0,
+    this.productName,
+    this.productType,
+    this.productCount,
+    this.productSize,
+    this.productRows,
   });
+
+  static const Color primary = Color(0xff5A3A22);
+  static const Color gold = Color(0xffC49A55);
+  static const Color background = Color(0xffF5F3F0);
+
+  String _formatNumber(num? value) {
+    if (value == null) return '0';
+
+    if (value % 1 == 0) {
+      return value.toInt().toString();
+    }
+
+    return value.toString();
+  }
 
   @override
   Widget build(BuildContext context) {
-    const primary = Color(0xff5A3A22);
-    const gold = Color(0xffC49A55);
-    const background = Color(0xffF5F3F0);
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(12.w),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(
-            color: gold.withOpacity(0.35),
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: primary.withOpacity(0.07),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: 13.w,
+        vertical: 12.h,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(
+          color: gold.withOpacity(0.35),
+          width: 1,
         ),
-        child: Row(
+        boxShadow: [
+          BoxShadow(
+            color: primary.withOpacity(0.06),
+            blurRadius: 7,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              flex: 5,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _infoRow(
-                    icon: Icons.inventory_2_outlined,
-                    title: 'اسم الصنف',
-                    value: productName ?? '',
-                    primary: primary,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: AutoSizeText(
+                    productName?.trim().isNotEmpty == true
+                        ? productName!
+                        : 'بدون اسم',
+                    maxLines: 2,
+                    minFontSize: 13,
+                    maxFontSize: 18,
+                    stepGranularity: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w800,
+                      color: primary,
+                      height: 1.3,
+                    ),
                   ),
-                  SizedBox(height: 10.h),
-                  _infoRow(
-                    icon: Icons.category_outlined,
-                    title: 'نوع الزجاج',
-                    value: productType ?? '',
-                    primary: primary,
+                ),
+                SizedBox(width: 8.w),
+                Container(
+                  constraints: BoxConstraints(maxWidth: 105.w),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 11.w,
+                    vertical: 6.h,
                   ),
-                  SizedBox(height: 10.h),
-                  _infoRow(
-                    icon: Icons.layers_outlined,
-                    title: 'عدد الزجاجات',
-                    value: '$productCount',
-                    primary: primary,
+                  decoration: BoxDecoration(
+                    color: background,
+                    borderRadius: BorderRadius.circular(9.r),
+                    border: Border.all(
+                      color: gold.withOpacity(0.5),
+                    ),
                   ),
-                  SizedBox(height: 10.h),
-                  _infoRow(
-                    icon: Icons.view_list_outlined,
-                    title: 'عدد اللوط',
-                    value: '$productRows',
-                    primary: primary,
+                  child: AutoSizeText(
+                    '${_formatNumber(productSize)} مل',
+                    maxLines: 1,
+                    minFontSize: 11,
+                    maxFontSize: 17,
+                    stepGranularity: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Cairo',
+                      fontSize: 17.sp,
+                      fontWeight: FontWeight.w800,
+                      color: primary,
+                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
 
-            SizedBox(width: 10.w),
+            SizedBox(height: 10.h),
 
-            Expanded(
-              flex: 4,
-              child: Container(
-                constraints: BoxConstraints(minHeight: 145.h),
-                decoration: BoxDecoration(
-                  color: background,
-                  borderRadius: BorderRadius.circular(13.r),
-                  border: Border.all(
-                    color: gold.withOpacity(0.45),
-                  ),
+            Divider(
+              height: 1,
+              thickness: 0.8,
+              color: gold.withOpacity(0.25),
+            ),
+
+            SizedBox(height: 10.h),
+
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              runAlignment: WrapAlignment.center,
+              spacing: 12.w,
+              runSpacing: 9.h,
+              children: [
+                _detail(
+                  icon: Icons.category_outlined,
+                  label: 'النوع',
+                  value: productType ?? '-',
                 ),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 5.w,
-                  vertical: 10.h,
+                _detail(
+                  icon: Icons.water_drop_outlined,
+                  label: 'الزجاجات',
+                  value: _formatNumber(productCount),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'الحجم',
-                      style: TextStyle(
-                        fontFamily: 'Cairo',
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w700,
-                        color: primary,
-                      ),
-                    ),
-                    SizedBox(height: 3.h),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '$productSize',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 36.sp,
-                          fontWeight: FontWeight.w900,
-                          color: primary,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      'مل',
-                      style: TextStyle(
-                        fontFamily: 'Cairo',
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w600,
-                        color: gold,
-                      ),
-                    ),
-                  ],
+                _detail(
+                  icon: Icons.inventory_2_outlined,
+                  label: 'البالتات',
+                  value: _formatNumber(productRows),
                 ),
-              ),
+              ],
             ),
           ],
         ),
@@ -144,46 +158,51 @@ class AppProduct extends StatelessWidget {
     );
   }
 
-  Widget _infoRow({
+  Widget _detail({
     required IconData icon,
-    required String title,
+    required String label,
     required String value,
-    required Color primary,
   }) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(
           icon,
-          color: const Color(0xffC49A55),
-          size: 19.sp,
+          size: 16.sp,
+          color: gold,
         ),
-        SizedBox(width: 7.w),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontFamily: 'Cairo',
-                  fontSize: 10.sp,
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w600,
-                ),
+        SizedBox(width: 4.w),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w700,
+                color: Colors.grey.shade600,
               ),
-              Text(
-                value.isEmpty ? '-' : value,
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 100.w),
+              child: AutoSizeText(
+                value,
                 maxLines: 1,
+                minFontSize: 10,
+                maxFontSize: 14,
+                stepGranularity: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Cairo',
-                  fontSize: 13.sp,
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.w800,
                   color: primary,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ],
     );

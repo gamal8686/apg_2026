@@ -5,21 +5,36 @@ import 'package:company_apg_2026/views/pages/car/add_car/state.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../car/view.dart';
 
 class CarItemControllers {
   final TextEditingController nameController = TextEditingController();
+
+  // عدد البالتات الكاملة
   final TextEditingController quantityController = TextEditingController();
+
+  // حجم العبوة بالمللي
   final TextEditingController qualityController = TextEditingController();
+
+  // عدد الزجاجات بالبالتة من Supabase
+  final TextEditingController bottlesPerPalletController =
+  TextEditingController();
+
+  // عدد الزجاجات المفردة
+  final TextEditingController looseBottlesController =
+  TextEditingController();
+
+  // متروك للتوافق مع أي استخدام آخر في الواجهة
   final TextEditingController bottlesController = TextEditingController();
 
   void dispose() {
     nameController.dispose();
     quantityController.dispose();
     qualityController.dispose();
+    bottlesPerPalletController.dispose();
+    looseBottlesController.dispose();
     bottlesController.dispose();
   }
 }
@@ -44,64 +59,70 @@ class AddCarCubit extends Cubit<AddCarState> {
 
   List<String> products = [];
 
+  // ربط اسم الصنف بعدد الزجاجات بالبالتة
+  Map<String, int> productBottlesPerPallet = {};
+
   DateTime? selectedDate;
 
   List<CarItemControllers> items = [
     CarItemControllers(),
   ];
 
-  // إضافة صنف جديد
   void addItem() {
     items.add(CarItemControllers());
     emit(AddCarSuccessState());
   }
+
   String getFriendlyError(dynamic error) {
     if (error is PostgrestException) {
       final message = error.message;
 
-      // استخراج اسم الصنف
       final productMatch = RegExp(
-          r'رصيد الصنف (.+?) غير كافٍ'
+        r'رصيد الصنف (.+?) غير كافٍ',
       ).firstMatch(message);
 
-      // استخراج الكمية المتاحة
       final availableMatch = RegExp(
-          r'المتاح:\s*(\d+)'
+        r'المتاح:\s*([\d.]+)',
       ).firstMatch(message);
 
-      // استخراج الكمية المطلوبة
       final requiredMatch = RegExp(
-          r'المطلوب:\s*(\d+)'
+        r'المطلوب:\s*([\d.]+)',
       ).firstMatch(message);
 
-      // استخراج العجز
       final shortageMatch = RegExp(
-          r'العجز:\s*(\d+)'
+        r'العجز:\s*([\d.]+)',
       ).firstMatch(message);
 
       if (availableMatch != null &&
           requiredMatch != null &&
           shortageMatch != null) {
-
         final product = productMatch?.group(1) ?? '';
 
-        final available = int.parse(availableMatch.group(1)!);
-        final required = int.parse(requiredMatch.group(1)!);
-        final shortage = int.parse(shortageMatch.group(1)!);
+        final available = num.parse(availableMatch.group(1)!);
+        final required = num.parse(requiredMatch.group(1)!);
+        final shortage = num.parse(shortageMatch.group(1)!);
 
         return '''
 رصيد الصنف $product غير كافٍ
 
-المطلوب: $required زجاجة
-المتاح: $available زجاجة
-العجز: $shortage زجاجة
+المطلوب: ${_formatNumber(required)} زجاجة
+المتاح: ${_formatNumber(available)} زجاجة
+العجز: ${_formatNumber(shortage)} زجاجة
 ''';
       }
     }
 
     return 'حدث خطأ أثناء حفظ الشحنة، حاول مرة أخرى';
   }
-  // حذف صنف
+
+  String _formatNumber(num value) {
+    if (value == value.toInt()) {
+      return value.toInt().toString();
+    }
+
+    return value.toString();
+  }
+
   void removeItem(int index) {
     if (items.length <= 1) return;
 
@@ -111,40 +132,46 @@ class AddCarCubit extends Cubit<AddCarState> {
     emit(AddCarSuccessState());
   }
 
-  // تحديث الصفحة
   void refreshItems() {
     emit(AddCarSuccessState());
   }
 
-  // إجمالي عدد البالتات
-  int get totalQuantity {
-    int total = 0;
+  // إجمالي البالتات الكاملة
+  double get totalQuantity {
+    double total = 0;
 
     for (final item in items) {
-      total += int.tryParse(item.quantityController.text) ?? 0;
+      total +=
+          double.tryParse(item.quantityController.text.trim()) ?? 0;
     }
 
     return total;
   }
 
-  // إجمالي عدد الزجاجات
-  int get totalBottles {
-    int total = 0;
+  // إجمالي الزجاجات = البالتات الكاملة + الزجاجات المفردة
+  double get totalBottles {
+    double total = 0;
 
     for (final item in items) {
-      final quantity =
-          int.tryParse(item.quantityController.text) ?? 0;
+      final pallets =
+          double.tryParse(item.quantityController.text.trim()) ?? 0;
 
-      final bottles =
-          int.tryParse(item.bottlesController.text) ?? 0;
+      final bottlesPerPallet = int.tryParse(
+        item.bottlesPerPalletController.text.trim(),
+      ) ??
+          0;
 
-      total += quantity * bottles;
+      final looseBottles = int.tryParse(
+        item.looseBottlesController.text.trim(),
+      ) ??
+          0;
+
+      total += (pallets * bottlesPerPallet) + looseBottles;
     }
 
     return total;
   }
 
-  // اختيار التاريخ
   Future<void> pickDate(BuildContext context) async {
     final date = await showDatePicker(
       context: context,
@@ -159,13 +186,11 @@ class AddCarCubit extends Cubit<AddCarState> {
     }
   }
 
-  // اختيار الشركة
   void selectCompany(ModelCompany company) {
     selectedCompany = company;
     emit(AddCarSuccessState());
   }
 
-  // جلب الشركات
   Future<void> getCompany() async {
     try {
       final response = await supabase
@@ -181,6 +206,7 @@ class AddCarCubit extends Cubit<AddCarState> {
       emit(AddCarSuccessState());
     } catch (e) {
       print(e);
+
       showMessage(
         'حدث خطأ أثناء تحميل الشركات: $e',
         isError: true,
@@ -188,20 +214,33 @@ class AddCarCubit extends Cubit<AddCarState> {
     }
   }
 
-  // جلب الأصناف
+  // جلب الأصناف وعدد الزجاجات بالبالتة من Supabase
   Future<void> getProducts() async {
     try {
       final response = await supabase
           .from('glass_products')
-          .select('name')
+          .select('name, bottles_per_pallet')
           .order('name');
 
-      products = response
-          .map<String>((e) => e['name'].toString())
-          .toList();
+      products = [];
+      productBottlesPerPallet = {};
+
+      for (final row in response) {
+        final name = row['name']?.toString() ?? '';
+        final bottles = row['bottles_per_pallet'];
+
+        if (name.isEmpty) continue;
+
+        products.add(name);
+
+        productBottlesPerPallet[name] =
+            int.tryParse(bottles?.toString() ?? '') ?? 0;
+      }
 
       emit(AddCarSuccessState());
     } catch (e) {
+      print(e);
+
       showMessage(
         'حدث خطأ أثناء تحميل الأصناف: $e',
         isError: true,
@@ -209,10 +248,27 @@ class AddCarCubit extends Cubit<AddCarState> {
     }
   }
 
+  // اختيار الصنف وتعبئة عدد الزجاجات بالبالتة تلقائيًا
+  void selectProduct(
+      CarItemControllers item,
+      String productName,
+      ) {
+    item.nameController.text = productName;
 
+    final bottles =
+        productBottlesPerPallet[productName] ?? 0;
+
+    item.bottlesPerPalletController.text = bottles.toString();
+
+    emit(AddCarSuccessState());
+  }
 
   Future<void> sendData() async {
-    if (!formKey.currentState!.validate()) return;
+    // التحقق من حقول الفورم
+    if (formKey.currentState == null ||
+        !formKey.currentState!.validate()) {
+      return;
+    }
 
     if (selectedCompany == null) {
       showMessage(
@@ -230,7 +286,16 @@ class AddCarCubit extends Cubit<AddCarState> {
       return;
     }
 
+    final orderNumber =
+    int.tryParse(orderNumberController.text.trim());
 
+    if (orderNumber == null) {
+      showMessage(
+        'رقم الشحنة غير صحيح',
+        isError: true,
+      );
+      return;
+    }
 
     try {
       final List<Map<String, dynamic>> carItems = [];
@@ -238,19 +303,31 @@ class AddCarCubit extends Cubit<AddCarState> {
       for (final item in items) {
         final name = item.nameController.text.trim();
 
-        final quantity =
-            int.tryParse(item.quantityController.text) ?? 0;
+        final pallets =
+            double.tryParse(item.quantityController.text.trim()) ?? 0;
 
         final quality =
-            double.tryParse(item.qualityController.text) ?? 0;
+            double.tryParse(item.qualityController.text.trim()) ?? 0;
 
-        final bottlesPerPackage =
-            int.tryParse(item.bottlesController.text) ?? 0;
+        final bottlesPerPallet = int.tryParse(
+          item.bottlesPerPalletController.text.trim(),
+        ) ??
+            0;
 
+        final looseBottles = int.tryParse(
+          item.looseBottlesController.text.trim(),
+        ) ??
+            0;
+
+        // التحقق من بيانات الصنف
         if (name.isEmpty ||
-            quantity <= 0 ||
+            !pallets.isFinite ||
+            pallets < 0 ||
+            !quality.isFinite ||
             quality <= 0 ||
-            bottlesPerPackage <= 0) {
+            bottlesPerPallet <= 0 ||
+            looseBottles < 0 ||
+            (pallets == 0 && looseBottles == 0)) {
           showMessage(
             'تأكد من إدخال بيانات جميع الأصناف بشكل صحيح',
             isError: true,
@@ -258,31 +335,37 @@ class AddCarCubit extends Cubit<AddCarState> {
           return;
         }
 
+        // منع إدخال زجاجات مفردة تعادل بالتة كاملة أو أكثر
+        if (looseBottles >= bottlesPerPallet) {
+          showMessage(
+            'عدد الزجاجات المفردة يجب أن يكون أقل من عدد الزجاجات بالبالتة',
+            isError: true,
+          );
+          return;
+        }
+
+        // تحويل البالتات والزجاجات المفردة إلى كمية مكافئة بالبالتة
+        final equivalentPallets =
+            pallets + (looseBottles / bottlesPerPallet);
+
         carItems.add({
           'product_name': name,
-          'quantity': quantity,
+          'quantity': equivalentPallets,
           'quality_ml': quality,
-          'bottles_per_package': bottlesPerPackage,
+          'bottles_per_package': bottlesPerPallet,
         });
       }
 
       emit(AddCarLoadingState());
 
-      // إنشاء السيارة وإضافة التفاصيل وخصم المخزون من SQL
-      final response = await supabase.rpc(
+      await supabase.rpc(
         'create_car_with_items',
         params: {
-          'p_order_number':
-          int.parse(orderNumberController.text.trim()),
-
+          'p_order_number': orderNumber,
           'p_company_name': selectedCompany!.companyName,
-
           'p_address': addressController.text.trim(),
-
           'p_notes': notesController.text.trim(),
-
           'p_created_at': DateTime.now().toUtc().toIso8601String(),
-
           'p_items': carItems,
         },
       );
@@ -293,7 +376,6 @@ class AddCarCubit extends Cubit<AddCarState> {
 
       goTo(CarView());
     } catch (e, stackTrace) {
-      // طباعة الخطأ بالتفصيل
       print('========== CREATE CAR ERROR ==========');
       print(e);
       print(stackTrace);
@@ -306,8 +388,6 @@ class AddCarCubit extends Cubit<AddCarState> {
       );
     }
   }
-
-
 
   @override
   Future<void> close() {

@@ -11,7 +11,7 @@ import 'package:company_apg_2026/views/pages/home_page/view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AddCarView extends StatelessWidget {
   const AddCarView({super.key});
@@ -140,7 +140,6 @@ class AddCarView extends StatelessWidget {
 
                         _label('اسم الشركة'),
 
-                        // اختيار الشركة بنفس طريقة اختيار الصنف
                         InkWell(
                           borderRadius: BorderRadius.circular(13.r),
                           onTap: () async {
@@ -171,7 +170,6 @@ class AddCarView extends StatelessWidget {
                                           ),
                                         ),
                                         SizedBox(height: 12.h),
-
                                         if (cubit.companies.isEmpty)
                                           Padding(
                                             padding: EdgeInsets.all(20.h),
@@ -227,8 +225,7 @@ class AddCarView extends StatelessWidget {
 
                             if (selectedCompany != null) {
                               final company = cubit.companies.firstWhere(
-                                    (e) =>
-                                e.companyName == selectedCompany,
+                                    (e) => e.companyName == selectedCompany,
                               );
 
                               cubit.selectCompany(company);
@@ -389,7 +386,6 @@ class AddCarView extends StatelessWidget {
                                                   ),
                                                 ),
                                                 SizedBox(height: 12.h),
-
                                                 if (cubit.products.isEmpty)
                                                   Padding(
                                                     padding:
@@ -409,11 +405,12 @@ class AddCarView extends StatelessWidget {
                                                       cubit.products.length,
                                                       separatorBuilder:
                                                           (_, __) => Divider(
-                                                        color:
-                                                        Colors.grey.shade200,
+                                                        color: Colors
+                                                            .grey.shade200,
                                                       ),
                                                       itemBuilder:
-                                                          (context, productIndex) {
+                                                          (context,
+                                                          productIndex) {
                                                         final product = cubit
                                                             .products[
                                                         productIndex];
@@ -453,7 +450,17 @@ class AddCarView extends StatelessWidget {
                                     if (selectedProduct != null) {
                                       item.nameController.text =
                                           selectedProduct;
+
+                                      item.bottlesController.clear();
+
                                       cubit.refreshItems();
+
+                                      await _loadBottlesPerPallet(
+                                        context,
+                                        item,
+                                        selectedProduct,
+                                        cubit,
+                                      );
                                     }
                                   },
                                   child: Container(
@@ -498,11 +505,11 @@ class AddCarView extends StatelessWidget {
 
                                 SizedBox(height: 13.h),
 
-                                _label('عدد العبوات'),
+                                _label('عدد البالتات الكاملة'),
 
                                 _itemInput(
                                   controller: item.quantityController,
-                                  hint: 'أدخل عدد العبوات',
+                                  hint: 'أدخل عدد البالتات الكاملة',
                                   keyboardType: TextInputType.number,
                                   onChanged: (_) {
                                     cubit.refreshItems();
@@ -527,11 +534,23 @@ class AddCarView extends StatelessWidget {
 
                                 SizedBox(height: 13.h),
 
-                                _label('عدد الزجاجات بالعبوة'),
+                                _label('عدد الزجاجات بالبالتة'),
 
                                 _itemInput(
                                   controller: item.bottlesController,
-                                  hint: 'مثال: 252 زجاجة',
+                                  hint: 'يتم جلب العدد تلقائيًا من المخزن',
+                                  keyboardType: TextInputType.number,
+                                  readOnly: true,
+                                  onChanged: (_) {},
+                                ),
+
+                                SizedBox(height: 13.h),
+
+                                _label('عدد الزجاجات المفردة'),
+
+                                _itemInput(
+                                  controller: item.looseBottlesController,
+                                  hint: 'أدخل عدد الزجاجات الأقل من بالتة',
                                   keyboardType: TextInputType.number,
                                   onChanged: (_) {
                                     cubit.refreshItems();
@@ -570,7 +589,9 @@ class AddCarView extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        '${(int.tryParse(item.quantityController.text) ?? 0) * (int.tryParse(item.bottlesController.text) ?? 0)}',
+                                        _formatNumber(
+                                          _itemTotalBottles(item),
+                                        ),
                                         style: TextStyle(
                                           fontSize: 17.sp,
                                           fontWeight: FontWeight.bold,
@@ -624,8 +645,8 @@ class AddCarView extends StatelessWidget {
                         SizedBox(height: 16.h),
 
                         _totalCard(
-                          title: 'إجمالي عدد العبوات',
-                          value: cubit.totalQuantity,
+                          title: 'إجمالي عدد البالتات',
+                          value: _totalPallets(cubit.items),
                           icon: Icons.inventory_2_outlined,
                         ),
 
@@ -633,7 +654,7 @@ class AddCarView extends StatelessWidget {
 
                         _totalCard(
                           title: 'إجمالي عدد الزجاجات',
-                          value: cubit.totalBottles,
+                          value: _totalBottles(cubit.items),
                           icon: Icons.water_drop_outlined,
                           isPrimary: true,
                         ),
@@ -657,14 +678,6 @@ class AddCarView extends StatelessWidget {
                         ),
 
                         SizedBox(height: 22.h),
-
-
-
-
-
-
-
-
 
                         // Notes
                         _sectionTitle(
@@ -705,10 +718,81 @@ class AddCarView extends StatelessWidget {
     );
   }
 
-  // Total card
+  // Fetch bottles per pallet from Supabase
+  static Future<void> _loadBottlesPerPallet(
+      BuildContext context,
+      CarItemControllers item,
+      String productName,
+      AddCarCubit cubit,
+      ) async {
+    try {
+      final result = await Supabase.instance.client
+          .from('glass_products')
+          .select('bottles_per_pallet')
+          .eq('name', productName)
+          .single();
+
+      final bottles =
+      (result['bottles_per_pallet'] ?? 0).toString();
+
+      item.bottlesController.text = bottles;
+      item.bottlesPerPalletController.text = bottles;
+
+      cubit.refreshItems();
+    } catch (e) {
+      item.bottlesController.clear();
+      item.bottlesPerPalletController.clear();
+
+      cubit.refreshItems();
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'تعذر جلب عدد الزجاجات بالبالتة من المخزن',
+              style: TextStyle(fontFamily: 'Cairo'),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  static int _itemTotalBottles(CarItemControllers item) {
+    final pallets = int.tryParse(item.quantityController.text) ?? 0;
+    final bottlesPerPallet =
+        int.tryParse(item.bottlesController.text) ?? 0;
+    final looseBottles =
+        int.tryParse(item.looseBottlesController.text) ?? 0;
+
+    return (pallets * bottlesPerPallet) + looseBottles;
+  }
+
+  static int _totalPallets(List<CarItemControllers> items) {
+    return items.fold<int>(
+      0,
+          (total, item) =>
+      total + (int.tryParse(item.quantityController.text) ?? 0),
+    );
+  }
+
+  static int _totalBottles(List<CarItemControllers> items) {
+    return items.fold<int>(
+      0,
+          (total, item) => total + _itemTotalBottles(item),
+    );
+  }
+
+  static String _formatNumber(num value) {
+    if (value == value.toInt()) {
+      return value.toInt().toString();
+    }
+    return value.toString();
+  }
+
   static Widget _totalCard({
     required String title,
-    required int value,
+    required num value,
     required IconData icon,
     bool isPrimary = false,
   }) {
@@ -739,7 +823,7 @@ class AddCarView extends StatelessWidget {
             ),
           ),
           Text(
-            '$value',
+            _formatNumber(value),
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
@@ -751,7 +835,6 @@ class AddCarView extends StatelessWidget {
     );
   }
 
-  // Section title
   static Widget _sectionTitle(String title, IconData icon) {
     return Row(
       children: [
@@ -781,7 +864,6 @@ class AddCarView extends StatelessWidget {
     );
   }
 
-  // Field label
   static Widget _label(String title) {
     return Padding(
       padding: EdgeInsets.only(bottom: 7.h),
@@ -797,20 +879,22 @@ class AddCarView extends StatelessWidget {
     );
   }
 
-  // Item input
   static Widget _itemInput({
     required TextEditingController controller,
     required String hint,
     TextInputType keyboardType = TextInputType.text,
     required ValueChanged<String> onChanged,
+    bool readOnly = false,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      readOnly: readOnly,
       onChanged: onChanged,
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: 'Cairo',
         fontSize: 14,
+        color: readOnly ? Colors.grey.shade700 : Colors.black87,
       ),
       decoration: InputDecoration(
         hintText: hint,
@@ -820,7 +904,8 @@ class AddCarView extends StatelessWidget {
           color: Colors.grey.shade400,
         ),
         filled: true,
-        fillColor: const Color(0xffFAFAFA),
+        fillColor:
+        readOnly ? const Color(0xffF0EEE9) : const Color(0xffFAFAFA),
         contentPadding: EdgeInsets.symmetric(
           horizontal: 13.w,
           vertical: 13.h,

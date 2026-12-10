@@ -214,13 +214,13 @@ class _ProductPageState extends State<ProductPage> {
                                   onTap: () {
                                     goTo(ProductLocationView());
                                   },
-                                  child: AppProduct(
-                                    productCount:
-                                    dataProduct.bottlesPerPallet,
-                                    productName: dataProduct.name,
-                                    productSize: dataProduct.weight,
-                                    productType: dataProduct.glassType,
-                                  ),
+                                    child: AppProduct(
+                                      productName: dataProduct.name,
+                                      productType: dataProduct.glassType,
+                                      productCount: dataProduct.bottlesPerPallet,
+                                      productSize: dataProduct.weight,
+                                      productRows: dataProduct.palletBalance,
+                                    ),
                                 ),
                               );
                             },

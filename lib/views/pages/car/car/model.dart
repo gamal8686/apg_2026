@@ -41,12 +41,12 @@ class CarModel {
   }
 }
 
-// موديل أصناف السيارة - مستقل عن صفحة التفاصيل
+// موديل أصناف السيارة
 class DetailsCarModel {
   final int id;
   final int carId;
   final String productName;
-  final int quantity;
+  final num quantity;
   final double qualityMl;
   final int bottlesPerPackage;
   final DateTime? createdAt;
@@ -61,14 +61,16 @@ class DetailsCarModel {
     this.createdAt,
   });
 
-  int get totalBottles => quantity * bottlesPerPackage;
+  // إجمالي الزجاجات الفعلي المحسوب من كمية البالتات
+  int get totalBottles =>
+      (quantity * bottlesPerPackage).round();
 
   factory DetailsCarModel.fromJson(Map<String, dynamic> json) {
     return DetailsCarModel(
       id: (json['id'] as num?)?.toInt() ?? 0,
       carId: (json['car_id'] as num?)?.toInt() ?? 0,
       productName: json['product_name']?.toString() ?? '',
-      quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+      quantity: (json['quantity'] as num?) ?? 0,
       qualityMl: (json['quality_ml'] as num?)?.toDouble() ?? 0,
       bottlesPerPackage:
       (json['bottles_per_package'] as num?)?.toInt() ?? 0,
