@@ -31,22 +31,21 @@ class ProductCubit extends Cubit<ProductState> {
    }
   }
 
+
   void searchProduct(String value) {
-   try{
-     emit(ProductLoadingState());
+    try {
+      if (value.isEmpty) {
+        filteredData = List.from(data);
+      } else {
+        filteredData = data.where((product) {
+          return product.weight.toString() == value;
+        }).toList();
+      }
 
-     if (value.isEmpty) {
-       filteredData = List.from(data);
-     } else {
-       filteredData = data.where((product) {
-         return product.weight.toString() == value;
-       }).toList();
-       emit(ProductSuccessState());
-
-     }
-   } catch (e){
-     emit(ProductErrorState(e.toString()));
-
-   }
+      emit(ProductSuccessState());
+    } catch (e) {
+      emit(ProductErrorState(e.toString()));
+    }
   }
+
 }
