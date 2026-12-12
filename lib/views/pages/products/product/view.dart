@@ -21,6 +21,7 @@ import 'app_product.dart';
 class ProductPage extends StatefulWidget {
   const ProductPage({super.key});
 
+
   @override
   State<ProductPage> createState() => _ProductPageState();
 }
@@ -208,12 +209,30 @@ class _ProductPageState extends State<ProductPage> {
                               cubit.filteredData[index];
 
                               return Padding(
-                                padding:
-                                EdgeInsets.only(bottom: 10.h),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    goTo(ProductLocationView());
-                                  },
+                                padding: EdgeInsets.only(bottom: 10.h),
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(14.r),
+                                    onTap: () {
+                                      if (dataProduct.id == null || dataProduct.id!.isEmpty) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('رقم المنتج غير موجود'),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => ProductLocationView(
+                                            productId: dataProduct.id!,
+                                          ),
+                                        ),
+                                      );
+                                    },
                                     child: AppProduct(
                                       productName: dataProduct.name,
                                       productType: dataProduct.glassType,
@@ -221,6 +240,7 @@ class _ProductPageState extends State<ProductPage> {
                                       productSize: dataProduct.weight,
                                       productRows: dataProduct.palletBalance,
                                     ),
+                                  ),
                                 ),
                               );
                             },
@@ -232,8 +252,19 @@ class _ProductPageState extends State<ProductPage> {
                 ),
               ),
               floatingActionButton: AppAdmin(
-                onTap: () {
-                  goTo(AddProductView());
+                onTap: () async {
+                  final result = await Navigator.push<bool>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AddProductView(),
+                    ),
+                  );
+
+                  if (!mounted) return;
+
+                  if (result == true) {
+                    await context.read<ProductCubit>().getProduct();
+                  }
                 },
               ),
             ),

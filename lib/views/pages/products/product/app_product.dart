@@ -9,7 +9,7 @@ class AppProduct extends StatelessWidget {
 
   // القيم الرقمية تفضل أرقام
   final num? productCount;
-  final num? productSize;
+  final String? productSize;
   final num? productRows;
 
   const AppProduct({
@@ -102,7 +102,7 @@ class AppProduct extends StatelessWidget {
                     ),
                   ),
                   child: AutoSizeText(
-                    '${_formatNumber(productSize)} مل',
+                    '${productSize?.trim().isNotEmpty == true ? productSize!.trim() : '-'}',
                     maxLines: 1,
                     minFontSize: 11,
                     maxFontSize: 17,

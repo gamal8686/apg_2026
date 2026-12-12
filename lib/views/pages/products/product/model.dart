@@ -1,12 +1,15 @@
 
 class GlassProductModel {
-  final int? id;
+  final String? id;
   final String? name;
   final String? glassType;
   final num? rowsPerPallet;
   final num? bottlesPerPallet;
   final num? palletBalance;
-  final num? weight;
+
+  // الوزن أصبح نصًا لقبول 1255 أو 115/70
+  final String? weight;
+
   final DateTime? createdAt;
 
   GlassProductModel({
@@ -20,7 +23,6 @@ class GlassProductModel {
     this.createdAt,
   });
 
-  // تحويل آمن للأرقام سواء كانت int أو double أو String
   static num? _toNum(dynamic value) {
     if (value == null) return null;
     if (value is num) return value;
@@ -35,13 +37,16 @@ class GlassProductModel {
 
   factory GlassProductModel.fromJson(Map<String, dynamic> json) {
     return GlassProductModel(
-      id: _toInt(json['id']),
+      id: json['id']?.toString(),
       name: json['name']?.toString(),
       glassType: json['glass_type']?.toString(),
       rowsPerPallet: _toNum(json['rows_per_pallet']),
       bottlesPerPallet: _toNum(json['bottles_per_pallet']),
       palletBalance: _toNum(json['pallet_balance']),
-      weight: _toNum(json['weight']),
+
+      // يقبل البيانات القديمة والجديدة
+      weight: json['weight']?.toString(),
+
       createdAt: json['created_at'] == null
           ? null
           : DateTime.tryParse(json['created_at'].toString()),

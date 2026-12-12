@@ -41,7 +41,9 @@ class _DoctorViewState extends State<DoctorView> {
         builder: (context) {
           final cubit = context.read<DoctorCubit>();
 
-          return Scaffold(
+          return PopScope(
+              canPop: false,
+              child: Scaffold(
             backgroundColor: const Color(0xffF5F3F0),
             body: SingleChildScrollView(
               child: Column(
@@ -400,7 +402,7 @@ class _DoctorViewState extends State<DoctorView> {
                 ],
               ),
             ),
-          );
+          )  );
         },
       ),
     );

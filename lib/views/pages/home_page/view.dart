@@ -29,7 +29,14 @@ class HomePage extends StatelessWidget {
       child: Builder(
         builder: (context) {
           final cubit = context.watch<HomepageCubit>();
-          return Scaffold(
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, result) {
+              if (didPop) return;
+
+              // منع الخروج من التطبيق بزر الرجوع
+            },
+            child:Scaffold(
             bottomNavigationBar: BottomNavigationBar(
               selectedFontSize: 12.sp,
               unselectedFontSize: 8.sp,
@@ -86,7 +93,7 @@ class HomePage extends StatelessWidget {
               ],
             ),
             body: cubit.list[cubit.currentIndex].page,
-          );
+          ));
         }
       ),
     );

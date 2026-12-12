@@ -28,19 +28,24 @@ class CategoryCubit extends Cubit<CategoryState> {
   int productCount = 0;
   int carCount = 0;
 
+
   Future<void> getCarCount() async {
     try {
-      final data = await Supabase.instance.client
+      final count = await Supabase.instance.client
           .from('car')
-          .select('id');
+          .count(CountOption.exact);
 
-      carCount = (data as List).length;
+      carCount = count;
+
+      debugPrint('CATEGORY CAR COUNT FROM SUPABASE: $carCount');
 
       emit(CategorySuccessState());
     } catch (e) {
+      debugPrint('GET CAR COUNT ERROR: $e');
       emit(CategoryErrorState(e.toString()));
     }
   }
+
 
   Future<void> getProductCount() async {
     try {
