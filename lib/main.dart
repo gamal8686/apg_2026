@@ -4,6 +4,8 @@ import 'package:company_apg_2026/views/pages/car/add_car/view.dart';
 import 'package:company_apg_2026/views/pages/car/car/view.dart';
 import 'package:company_apg_2026/views/pages/doctor/salary_doctor/view.dart';
 import 'package:company_apg_2026/views/pages/doctor/doctor_view/view.dart';
+import 'package:company_apg_2026/views/pages/employers/add/view.dart';
+import 'package:company_apg_2026/views/pages/employers/edite/view.dart';
 import 'package:company_apg_2026/views/pages/employers/employer/view.dart';
 import 'package:company_apg_2026/views/pages/home_page/view.dart';
 import 'package:company_apg_2026/views/pages/order/add_order/view.dart';

@@ -1,9 +1,9 @@
+
 import 'dart:io';
 
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
 import 'package:company_apg_2026/views/pages/employers/add/state.dart';
 import 'package:company_apg_2026/views/pages/home_page/view.dart';
-import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,53 +13,88 @@ import 'model.dart';
 
 class AddEmployerCubit extends Cubit<AddEmployerState> {
   AddEmployerCubit() : super(AddEmployerInitialState()) {
-    Future.delayed(Duration.zero, () {
-      getDepartments();
-      getShifts();
-    });
+    getDepartments();
+    getShifts();
   }
 
   final nameController = TextEditingController();
-
   final phoneController = TextEditingController();
   final addressController = TextEditingController();
   final numberController = TextEditingController();
   final jobTitleController = TextEditingController();
   final nationalIdController = TextEditingController();
 
-  String status = 'active';
-  String role = 'employee';
-  int? departmentId;
-  int? shiftId;
-  final GlobalKey<ExpansionTileCardState> tileKey = GlobalKey();
   final fromKey = GlobalKey<FormState>();
+  final picker = ImagePicker();
+
   List<Department> departments = [];
   List<Shift> shifts = [];
-  String? selectedDepartment;
-  final picker = ImagePicker();
+
   File? imageFile;
-  final user = Supabase.instance.client.auth.currentUser;
+
+  int? departmentId;
+  int? shiftId;
+
+  SupabaseClient get client => Supabase.instance.client;
 
   @override
   Future<void> close() {
     nameController.dispose();
-
     phoneController.dispose();
     addressController.dispose();
     numberController.dispose();
+    jobTitleController.dispose();
+    nationalIdController.dispose();
 
     return super.close();
   }
 
   Future<void> getDepartments() async {
-    final response = await Supabase.instance.client
-        .from('departments')
-        .select();
+    try {
+      final response = await client
+          .from('departments')
+          .select('id, name')
+          .order('id');
 
-    departments = (response as List)
-        .map((e) => Department.fromJson(e))
-        .toList();
+      departments = (response as List)
+          .map((e) => Department.fromJson(e))
+          .toList();
 
+      emit(AddEmployerUpdateState());
+    } catch (e) {
+      emit(AddEmployerErrorState('تعذر تحميل الأقسام: $e'));
+    }
+  }
+
+  Future<void> getShifts() async {
+    try {
+      final response = await client
+          .from('shifts')
+          .select('id, name')
+          .order('id');
+
+      shifts = (response as List)
+          .map((e) => Shift.fromJson(e))
+          .toList();
+
+      emit(AddEmployerUpdateState());
+    } catch (e) {
+      emit(AddEmployerErrorState('تعذر تحميل الورديات: $e'));
+    }
+  }
+
+  void changeDepartment(int? value) {
+    departmentId = value;
+    emit(AddEmployerUpdateState());
+  }
+
+  void changeShift(int? value) {
+    shiftId = value;
+    emit(AddEmployerUpdateState());
+  }
+
+  void pickImage(File file) {
+    imageFile = file;
     emit(AddEmployerUpdateState());
   }
 
@@ -68,89 +103,58 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
 
     final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
 
-    await Supabase.instance.client.storage
+    await client.storage
         .from('employees')
         .upload(fileName, imageFile!);
 
-    final imageUrl = Supabase.instance.client.storage
+    return client.storage
         .from('employees')
         .getPublicUrl(fileName);
-
-    return imageUrl;
-  }
-
-  void changeShift(int? value) {
-    shiftId = value;
-    emit(AddEmployerUpdateState());
-  }
-
-  void changeDepartment(int? value) {
-    departmentId = value;
-    emit(AddEmployerUpdateState());
-  }
-
-  Future<void> getShifts() async {
-
-
-    final response = await Supabase.instance.client.from('shifts').select();
-
-
-
-    shifts = (response as List).map((e) => Shift.fromJson(e)).toList();
-
-    emit(AddEmployerUpdateState());
   }
 
   Future<void> sentData() async {
-    if (fromKey.currentState!.validate()) {
-      if (shiftId == null || departmentId == null) {
-        showMessage("من فضلك اختار القسم والوردية");
+    if (fromKey.currentState?.validate() != true) return;
+
+    if (departmentId == null || shiftId == null) {
+      showMessage('من فضلك اختار القسم والوردية');
+      return;
+    }
+
+    emit(AddEmployerLoadingState());
+
+    try {
+      final user = client.auth.currentUser;
+
+      if (user == null) {
+        emit(AddEmployerErrorState('لا يوجد مستخدم مسجل دخول'));
         return;
       }
-      emit(AddEmployerLoadingState());
 
-      try {
-        String imageUrl = '';
+      String imageUrl = '';
 
-        if (imageFile != null) {
-          imageUrl = await uploadImage();
-        }
-        final user = Supabase.instance.client.auth.currentUser;
-
-        if (user == null) {
-          emit(AddEmployerErrorState('لا يوجد مستخدم مسجل دخول'));
-          return;
-        }
-        final response =
-            await Supabase.instance.client.from('employees').insert({
-              'employee_number': numberController.text,
-              'name': nameController.text,
-              'phone': phoneController.text,
-              'address': addressController.text,
-
-              'department_id': departmentId,
-              'shift_id': shiftId,
-
-              'image': imageUrl,
-              'job_title': jobTitleController.text,
-
-              'national_id': nationalIdController.text,
-              'status': status,
-              'role': role,
-              'user_id': Supabase.instance.client.auth.currentUser!.id,
-            }).select();
-
-        emit(AddEmployerSuccessState("تم إضافة الموظف بنجاح ✅"));
-        goTo(HomePage(initialIndex: 0));
-      } on PostgrestException catch (e) {
-        print(e);
-
-        emit(AddEmployerErrorState(e.toString()));
+      if (imageFile != null) {
+        imageUrl = await uploadImage();
       }
+
+      await client.from('employees').insert({
+        'employee_number': numberController.text.trim(),
+        'name': nameController.text.trim(),
+        'phone': phoneController.text.trim(),
+        'address': addressController.text.trim(),
+        'department_id': departmentId,
+        'shift_id': shiftId,
+        'image': imageUrl,
+        'job_title': jobTitleController.text.trim(),
+        'national_id': nationalIdController.text.trim(),
+        'user_id': user.id,
+      });
+
+      emit(AddEmployerSuccessState('تم إضافة الموظف بنجاح'));
+      goTo(HomePage(initialIndex: 0));
+    } on PostgrestException catch (e) {
+      emit(AddEmployerErrorState(e.message));
+    } catch (e) {
+      emit(AddEmployerErrorState('حدث خطأ أثناء إضافة الموظف: $e'));
     }
-  }
-  void pickImage(File file) {
-    imageFile = file;
-    emit(AddEmployerUpdateState());
   }
 }

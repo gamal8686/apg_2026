@@ -84,7 +84,12 @@ class HomePage extends StatelessWidget {
       HomepageCubit cubit,
       ) {
     return Container(
-      color: primary,
+      decoration: const BoxDecoration(
+        color: primary,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(24),
+        ),
+      ),
       padding: EdgeInsets.only(
         left: 12.w,
         right: 12.w,
@@ -139,150 +144,151 @@ class HomePage extends StatelessWidget {
                 ),
               ],
             ),
-          child: SafeArea(
-          top: false,
-          bottom: true,
-          child: Row(
-          children: List.generate(
-                items.length,
-                    (index) {
-                  final selected = cubit.currentIndex == index;
-                  final item = items[index];
+            child: SafeArea(
+              top: false,
+              bottom: true,
+              child: Row(
+                children: List.generate(
+                  items.length,
+                      (index) {
+                    final selected = cubit.currentIndex == index;
+                    final item = items[index];
 
-                  return Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        if (cubit.currentIndex != index) {
-                          cubit.changeIndex(index);
-                        }
+                    return Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          if (cubit.currentIndex != index) {
+                            cubit.changeIndex(index);
+                          }
 
-                        navCubit.loadCounts();
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutBack,
-                        margin: EdgeInsets.symmetric(
-                          horizontal: 3.w,
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          vertical: 7.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? Colors.white.withValues(alpha: 0.15)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Stack(
-                              clipBehavior: Clip.none,
-                              alignment: Alignment.center,
-                              children: [
-                                AnimatedScale(
-                                  scale: selected ? 1.13 : 1,
-                                  duration: const Duration(
-                                    milliseconds: 250,
+                          navCubit.loadCounts();
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOutBack,
+                          margin: EdgeInsets.symmetric(
+                            horizontal: 3.w,
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 7.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? Colors.white.withValues(alpha: 0.15)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Stack(
+                                clipBehavior: Clip.none,
+                                alignment: Alignment.center,
+                                children: [
+                                  AnimatedScale(
+                                    scale: selected ? 1.13 : 1,
+                                    duration: const Duration(
+                                      milliseconds: 250,
+                                    ),
+                                    child: AppImage(
+                                      path: item.image,
+                                      height: 23.h,
+                                    ),
                                   ),
-                                  child: AppImage(
-                                    path: item.image,
-                                    height: 23.h,
-                                  ),
-                                ),
 
-                                if (item.count > 0)
-                                  Positioned(
-                                    top: -10.h,
-                                    right: -12.w,
-                                    child: AnimatedScale(
-                                      scale: selected ? 1.1 : 1,
-                                      duration: const Duration(
-                                        milliseconds: 250,
-                                      ),
-                                      child: Container(
-                                        constraints: BoxConstraints(
-                                          minWidth: 17.w,
-                                          minHeight: 17.h,
+                                  if (item.count > 0)
+                                    Positioned(
+                                      top: -10.h,
+                                      right: -12.w,
+                                      child: AnimatedScale(
+                                        scale: selected ? 1.1 : 1,
+                                        duration: const Duration(
+                                          milliseconds: 250,
                                         ),
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 4.w,
-                                          vertical: 1.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: gold,
-                                          borderRadius:
-                                          BorderRadius.circular(20.r),
-                                          border: Border.all(
-                                            color: primary,
-                                            width: 1.5,
+                                        child: Container(
+                                          constraints: BoxConstraints(
+                                            minWidth: 17.w,
+                                            minHeight: 17.h,
                                           ),
-                                        ),
-                                        child: Text(
-                                          item.count > 99
-                                              ? '99+'
-                                              : '${item.count}',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 9.sp,
-                                            fontWeight: FontWeight.w900,
-                                            fontFamily: 'Cairo',
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 4.w,
+                                            vertical: 1.h,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: gold,
+                                            borderRadius:
+                                            BorderRadius.circular(20.r),
+                                            border: Border.all(
+                                              color: primary,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            item.count > 99
+                                                ? '99+'
+                                                : '${item.count}',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 9.sp,
+                                              fontWeight: FontWeight.w900,
+                                              fontFamily: 'Cairo',
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                              ],
-                            ),
+                                ],
+                              ),
 
-                            SizedBox(height: 5.h),
+                              SizedBox(height: 5.h),
 
-                            AnimatedDefaultTextStyle(
-                              duration: const Duration(
-                                milliseconds: 250,
+                              AnimatedDefaultTextStyle(
+                                duration: const Duration(
+                                  milliseconds: 250,
+                                ),
+                                style: TextStyle(
+                                  fontFamily: 'Cairo',
+                                  fontSize: selected ? 11.sp : 9.sp,
+                                  fontWeight: selected
+                                      ? FontWeight.w900
+                                      : FontWeight.w600,
+                                  color: selected
+                                      ? Colors.white
+                                      : Colors.white.withValues(alpha: 0.65),
+                                ),
+                                child: Text(
+                                  item.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.visible,
+                                  softWrap: false,
+                                ),
                               ),
-                              style: TextStyle(
-                                fontFamily: 'Cairo',
-                                fontSize: selected ? 11.sp : 9.sp,
-                                fontWeight: selected
-                                    ? FontWeight.w900
-                                    : FontWeight.w600,
-                                color: selected
-                                    ? Colors.white
-                                    : Colors.white.withValues(alpha: 0.65),
-                              ),
-                              child: Text(
-                                item.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.visible,
-                                softWrap: false,
-                              ),
-                            ),
 
-                            SizedBox(height: 5.h),
+                              SizedBox(height: 5.h),
 
-                            AnimatedContainer(
-                              duration: const Duration(
-                                milliseconds: 300,
+                              AnimatedContainer(
+                                duration: const Duration(
+                                  milliseconds: 300,
+                                ),
+                                width: selected ? 20.w : 0,
+                                height: 3.h,
+                                decoration: BoxDecoration(
+                                  color: gold,
+                                  borderRadius: BorderRadius.circular(10.r),
+                                ),
                               ),
-                              width: selected ? 20.w : 0,
-                              height: 3.h,
-                              decoration: BoxDecoration(
-                                color: gold,
-                                borderRadius: BorderRadius.circular(10.r),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-          )  );
+          );
         },
       ),
     );

@@ -1,79 +1,80 @@
+
 import 'dart:io';
 
+import 'package:company_apg_2026/views/pages/employers/edite/model.dart';
 import 'package:company_apg_2026/views/pages/employers/edite/state.dart';
-import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/logic/helper_methods.dart';
-import '../../home_page/view.dart';
-import 'model.dart';
-
 class EditEmployerCubit extends Cubit<EditEmployerState> {
+  EditEmployerCubit(this.employeeId)
+      : super(EditEmployerLoadingState()) {
+    init();
+  }
+
   final int employeeId;
 
-  EditEmployerCubit(this.employeeId) : super(EditEmployerLoadingState()) {
-    Future.delayed(Duration.zero, () async {
-      init();
-    });
-  }
+  final supabase = Supabase.instance.client;
 
-  Future<void> init() async {
-    await getDepartments();
-    await getShifts();
-    await getEmployeeData();
-    emit(EditEmployerUpdateState());
-  }
+  final fromKey = GlobalKey<FormState>();
 
-  final nameController = TextEditingController(text: '  Gamal osama');
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final addressController = TextEditingController();
+  final numberController = TextEditingController();
+  final jobTitleController = TextEditingController();
+  final nationalIdController = TextEditingController();
 
-  final phoneController = TextEditingController(text: '  01065953330');
-  final addressController = TextEditingController(text: '  abrag rawda');
-  final numberController = TextEditingController(text: '  1390');
-  final jobTitleController = TextEditingController(text: 'driver');
-  final salaryController = TextEditingController(text: ' 12000');
-  final nationalIdController = TextEditingController(text: ' 8888888888');
+  final picker = ImagePicker();
 
-  String status = 'active';
-  String role = 'employee';
+  File? imageFile;
+  String? currentImageUrl;
+
   int? departmentId;
   int? shiftId;
-  final GlobalKey<ExpansionTileCardState> tileKey = GlobalKey();
-  final fromKey = GlobalKey<FormState>();
+
   List<Department> departments = [];
   List<Shift> shifts = [];
-  String? selectedDepartment;
-  final picker = ImagePicker();
-  File? imageFile;
-  final user = Supabase.instance.client.auth.currentUser;
 
-  @override
-  Future<void> close() {
-    nameController.dispose();
+  bool dataLoaded = false;
 
-    phoneController.dispose();
-    addressController.dispose();
-    numberController.dispose();
+  Future<void> init() async {
+    try {
+      await getDepartments();
+      await getShifts();
+      await getEmployeeData();
 
-    return super.close();
+      dataLoaded = true;
+      emit(EditEmployerUpdateState());
+    } catch (e) {
+      emit(EditEmployerErrorState(e.toString()));
+    }
   }
 
   Future<void> getDepartments() async {
-    final response = await Supabase.instance.client
+    final response = await supabase
         .from('departments')
         .select();
 
     departments = (response as List)
         .map((e) => Department.fromJson(e))
         .toList();
+  }
 
-    emit(EditEmployerUpdateState());
+  Future<void> getShifts() async {
+    final response = await supabase
+        .from('shifts')
+        .select();
+
+    shifts = (response as List)
+        .map((e) => Shift.fromJson(e))
+        .toList();
   }
 
   Future<void> getEmployeeData() async {
-    final response = await Supabase.instance.client
+    final response = await supabase
         .from('employees')
         .select()
         .eq('id', employeeId)
@@ -82,40 +83,39 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
     nameController.text = response['name'] ?? '';
     phoneController.text = response['phone'] ?? '';
     addressController.text = response['address'] ?? '';
-    numberController.text = response['employee_number'] ?? '';
+    numberController.text =
+        response['employee_number']?.toString() ?? '';
     jobTitleController.text = response['job_title'] ?? '';
-    salaryController.text = response['salary'].toString();
-    nationalIdController.text = response['national_id'] ?? '';
+    nationalIdController.text =
+        response['national_id']?.toString() ?? '';
 
-    status = response['status'] ?? 'active';
-    role = response['role'] ?? 'employee';
-    departmentId = response['department_id'];
-    shiftId = response['shift_id'];
-    departmentId = response['department_id'];
-    shiftId = response['shift_id'];
+    departmentId = response['department_id'] as int?;
+    shiftId = response['shift_id'] as int?;
 
-    emit(EditEmployerUpdateState());
+    currentImageUrl = response['image'];
   }
 
   Future<String> uploadImage() async {
-    if (imageFile == null) return '';
+    if (imageFile == null) {
+      return currentImageUrl ?? '';
+    }
 
-    final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final fileName =
+        '${employeeId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
-    await Supabase.instance.client.storage
+    await supabase.storage
         .from('employees')
         .upload(fileName, imageFile!);
 
-    final imageUrl = Supabase.instance.client.storage
+    final imageUrl = supabase.storage
         .from('employees')
         .getPublicUrl(fileName);
 
     return imageUrl;
-
   }
 
-  void changeShift(int? value) {
-    shiftId = value;
+  void pickImage(File file) {
+    imageFile = file;
     emit(EditEmployerUpdateState());
   }
 
@@ -124,56 +124,77 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
     emit(EditEmployerUpdateState());
   }
 
-  Future<void> getShifts() async {
-    final response = await Supabase.instance.client.from('shifts').select();
-
-    print("SHIFTS RESPONSE: $response");
-
-    shifts = (response as List).map((e) => Shift.fromJson(e)).toList();
-
+  void changeShift(int? value) {
+    shiftId = value;
     emit(EditEmployerUpdateState());
   }
+
 
   Future<void> sentData() async {
-    if (fromKey.currentState!.validate()) {
-      emit(EditEmployerLoadingState());
+    if (fromKey.currentState == null ||
+        !fromKey.currentState!.validate()) {
+      return;
+    }
 
-      try {
-        String? imageUrl;
+    emit(EditEmployerLoadingState());
 
-        if (imageFile != null) {
-          imageUrl = await uploadImage();
-        }
+    try {
+      String? imageUrl;
 
-        await Supabase.instance.client
-            .from('employees')
-            .update({
-              'employee_number': numberController.text,
-              'name': nameController.text,
-              'phone': phoneController.text,
-              'address': addressController.text,
-              'department_id': departmentId,
-              'shift_id': shiftId,
-              'job_title': jobTitleController.text,
-
-              'national_id': nationalIdController.text,
-              'status': status,
-              'role': role,
-              if (imageUrl != null) 'image': imageUrl,
-            })
-            .eq('id', employeeId);
-        await getEmployeeData();
-
-        emit(EditEmployerSuccessState("تم تعديل البيانات بنجاح ✅"));
-
-        goTo(HomePage(initialIndex: 0));
-      } on PostgrestException catch (e) {
-        emit(EditEmployerErrorState(e.message));
+      if (imageFile != null) {
+        imageUrl = await uploadImage();
       }
+
+      final response = await supabase
+          .from('employees')
+          .update({
+        'employee_number': numberController.text.trim(),
+        'name': nameController.text.trim(),
+        'phone': phoneController.text.trim(),
+        'address': addressController.text.trim(),
+        'department_id': departmentId,
+        'shift_id': shiftId,
+        'job_title': jobTitleController.text.trim(),
+        'national_id': nationalIdController.text.trim(),
+        if (imageUrl != null) 'image': imageUrl,
+      })
+          .eq('id', employeeId)
+          .select('id')
+          .maybeSingle();
+
+      if (response == null) {
+        emit(
+          EditEmployerErrorState(
+            'لم يتم تعديل أي بيانات. تأكد من رقم الموظف وصلاحيات التعديل RLS',
+          ),
+        );
+        return;
+      }
+
+      emit(
+        EditEmployerSuccessState(
+          'تم تعديل بيانات الموظف بنجاح',
+        ),
+      );
+    } on PostgrestException catch (e) {
+      emit(EditEmployerErrorState(e.message));
+    } on StorageException catch (e) {
+      emit(EditEmployerErrorState(e.message));
+    } catch (e) {
+      emit(EditEmployerErrorState(e.toString()));
     }
   }
-  void pickImage(File file) {
-    imageFile = file;
-    emit(EditEmployerUpdateState());
+
+
+  @override
+  Future<void> close() {
+    nameController.dispose();
+    phoneController.dispose();
+    addressController.dispose();
+    numberController.dispose();
+    jobTitleController.dispose();
+    nationalIdController.dispose();
+
+    return super.close();
   }
 }
