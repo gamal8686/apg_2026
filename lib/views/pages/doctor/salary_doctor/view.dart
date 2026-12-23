@@ -4,8 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:company_apg_2026/core/components/app_search.dart';
-import 'package:company_apg_2026/views/pages/doctor/doctor_view/cubit.dart';
-import 'package:company_apg_2026/views/pages/doctor/doctor_view/state.dart';
+import 'package:company_apg_2026/views/pages/order/add_order/view.dart';
 
 import '../../../../core/components/app_image.dart';
 import '../../../../core/logic/helper_methods.dart';
@@ -14,7 +13,12 @@ import 'cubit.dart';
 import 'state.dart';
 
 class SalaryDoctorView extends StatelessWidget {
-  const SalaryDoctorView({super.key});
+  const SalaryDoctorView({
+    super.key,
+    this.isSelectingEmployee = false,
+  });
+
+  final bool isSelectingEmployee;
 
   static const Color primary = Color(0xff5A3A22);
   static const Color gold = Color(0xffC49A55);
@@ -35,7 +39,7 @@ class SalaryDoctorView extends StatelessWidget {
             color: Colors.white,
           ),
           title: Text(
-            'مرتبات الموظفين',
+            isSelectingEmployee ? 'اختيار الموظف' : 'مرتبات الموظفين',
             style: TextStyle(
               fontFamily: 'Cairo',
               fontSize: 19.sp,
@@ -86,102 +90,121 @@ class SalaryDoctorView extends StatelessWidget {
 
                         final salary =
                         (employee['total_salary'] as num).toStringAsFixed(0);
-                       return InkWell(
-                            borderRadius: BorderRadius.circular(16.r),
-                        onTap: () {
-                              goTo(EmployerDetailsView(
-                              employeeId: employee['id'],
-                        ),);
 
-                        },
-                        child:
-                        Container(
-                          margin: EdgeInsets.only(bottom: 12.h),
-                          padding: EdgeInsets.all(15.w),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16.r),
-                            border: Border.all(
-                              color: const Color(0xffE7D4B8),
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(16.r),
+                          onTap: () {
+                            if (isSelectingEmployee) {
+                              goTo(
+                                AddOrderView(
+                                  employeeId: employee['id'],
+                                  employeeName: employee['name'],
+                                ),
+                              );
+                            } else {
+                              goTo(
+                                EmployerDetailsView(
+                                  employeeId: employee['id'],
+                                ),
+                              );
+                            }
+                          },
+                          child: Container(
+                            margin: EdgeInsets.only(bottom: 12.h),
+                            padding: EdgeInsets.all(15.w),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16.r),
+                              border: Border.all(
+                                color: const Color(0xffE7D4B8),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: primary.withOpacity(0.08),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: primary.withOpacity(0.08),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12.r),
-                                child: AppImage(
-                                  path: employee['image'] ?? '',
-                                  height: 75.h,
-                                  width: 75.w,
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  child: AppImage(
+                                    path: employee['image'] ?? '',
+                                    height: 75.h,
+                                    width: 75.w,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      employee['name'],
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily: 'Cairo',
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.bold,
-                                        color: primary,
+                                SizedBox(width: 12.w),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        employee['name'],
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontFamily: 'Cairo',
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: primary,
+                                        ),
                                       ),
-                                    ),
-                                    SizedBox(height: 5.h),
-                                    Text(
-                                      'الرقم الوظيفي: ${employee['employee_number']}',
-                                      style: TextStyle(
-                                        fontFamily: 'Cairo',
-                                        fontSize: 13.sp,
-                                        color: const Color(0xff806044),
+                                      SizedBox(height: 5.h),
+                                      Text(
+                                        'الرقم الوظيفي: ${employee['employee_number']}',
+                                        style: TextStyle(
+                                          fontFamily: 'Cairo',
+                                          fontSize: 13.sp,
+                                          color: const Color(0xff806044),
+                                        ),
                                       ),
-                                    ),
-                                    SizedBox(height: 5.h),
-                                    Text(
-                                      'الهاتف: ${employee['phone']}',
-                                      style: TextStyle(
-                                        fontFamily: 'Cairo',
-                                        fontSize: 13.sp,
-                                        color: const Color(0xff806044),
+                                      SizedBox(height: 5.h),
+                                      Text(
+                                        'الهاتف: ${employee['phone']}',
+                                        style: TextStyle(
+                                          fontFamily: 'Cairo',
+                                          fontSize: 13.sp,
+                                          color: const Color(0xff806044),
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: 8.w),
-                              Column(
-                                children: [
+                                SizedBox(width: 8.w),
+                                if (isSelectingEmployee)
                                   Icon(
-                                    Icons.account_balance_wallet_rounded,
+                                    Icons.arrow_forward_ios_rounded,
                                     color: gold,
-                                    size: 23.sp,
+                                    size: 20.sp,
+                                  )
+                                else
+                                  Column(
+                                    children: [
+                                      Icon(
+                                        Icons.account_balance_wallet_rounded,
+                                        color: gold,
+                                        size: 23.sp,
+                                      ),
+                                      SizedBox(height: 5.h),
+                                      Text(
+                                        '\$$salary',
+                                        style: TextStyle(
+                                          fontFamily: 'Cairo',
+                                          fontSize: 15.sp,
+                                          fontWeight: FontWeight.bold,
+                                          color: primary,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  SizedBox(height: 5.h),
-                                  Text(
-                                    '\$$salary',
-                                    style: TextStyle(
-                                      fontFamily: 'Cairo',
-                                      fontSize: 15.sp,
-                                      fontWeight: FontWeight.bold,
-                                      color: primary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ));
+                        );
                       },
                     ),
                   ),

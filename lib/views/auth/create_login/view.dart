@@ -38,7 +38,17 @@ class _CreateLoginViewState extends State<CreateLoginView> {
             appBar: AppBar(
               leading: Padding(
                 padding: const EdgeInsets.all(15.0),
-                child: AppBack(pass: 'arrow-left.svg'),
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  icon: AppImage(
+                    path: 'arrow-left.svg',
+                    height: 24.h,
+                    width: 24.w,
+                  ),
+                ),
               ),
               centerTitle: true,
               backgroundColor: Colors.transparent,

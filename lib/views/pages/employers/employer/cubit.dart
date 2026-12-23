@@ -37,8 +37,7 @@ class EmployerCubit extends Cubit<EmployerState> {
 
     final response = await Supabase.instance.client
         .from('employees')
-        .select('*, departments(name)')
-        .range(page * limit, (page * limit) + limit - 1);
+        .select('*, departments(name)');
 
     allEmployees = (response as List)
         .map((e) => EmployeeModel.fromJson(e))

@@ -1,3 +1,4 @@
+
 import 'package:company_apg_2026/views/pages/order/order/state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -6,38 +7,48 @@ import '../../order/order/model.dart';
 
 class OrderCubit extends Cubit<OrderState> {
   OrderCubit() : super(OrderInitialState()) {
-    Future.delayed(Duration.zero, () async {
-      await  getShifts();
-      await getOrdersByShift();
-    });
+    getOrders();
   }
-  void changeIndex(int index) {
-    selectedIndex = index;
-    getOrdersByShift();
-    emit(OrderSuccessState());
-  }
-  int selectedIndex = 0;
-  List<Shift> shifts = [];
-  List<OrderModel> orders = [];
 
-  Future<void> getShifts() async {
-    final response = await Supabase.instance.client.from('shifts').select();
+  final supabase = Supabase.instance.client;
 
-    shifts = (response as List).map((e) => Shift.fromJson(e)).toList();
-    emit(OrderSuccessState());
-  }
-  Future<void> getOrdersByShift() async {
-    final shiftId = shifts[selectedIndex].id;
+  List<OrderModel> generalOrders = [];
+  List<OrderModel> departmentOrders = [];
+  List<OrderModel> shiftOrders = [];
+  List<OrderModel> doctorOrders = [];
 
-    final response = await Supabase.instance.client
-        .from('orders')
-        .select()
-        .eq('shift_id', shiftId);
+  Future<void> getOrders() async {
+    emit(OrderLoadingState());
 
-    orders = (response as List)
-        .map((e) => OrderModel.fromJson(e))
-        .toList();
+    try {
+      final response = await supabase
+          .from('orders')
+          .select()
+          .order('created_at', ascending: false);
 
-    emit(OrderSuccessState());
+      final allOrders = (response as List)
+          .map((e) => OrderModel.fromJson(e))
+          .toList();
+
+      generalOrders = allOrders
+          .where((order) => order.targetType == 'company')
+          .toList();
+
+      departmentOrders = allOrders
+          .where((order) => order.targetType == 'department')
+          .toList();
+
+      shiftOrders = allOrders
+          .where((order) => order.targetType == 'shift')
+          .toList();
+
+      doctorOrders = allOrders
+          .where((order) => order.targetType == 'employee')
+          .toList();
+
+      emit(OrderSuccessState());
+    } catch (e) {
+      emit(OrderErrorState(e.toString()));
+    }
   }
 }

@@ -1,3 +1,4 @@
+
 import 'package:company_apg_2026/core/components/app_button.dart';
 import 'package:company_apg_2026/core/components/app_image.dart';
 import 'package:company_apg_2026/core/components/app_input.dart';
@@ -14,12 +15,13 @@ import '../../../core/logic/helper_methods.dart';
 import '../../../core/service/service_locator.dart';
 import '../../pages/employers/add/view.dart';
 import '../../pages/home_page/view.dart';
+import '../../pages/doctor/doctor_view/view.dart';
 import '../Create_Login/cubit.dart';
 import '../create_login/view.dart';
 import 'cubit.dart';
 
 class LoginView extends StatefulWidget {
- const  LoginView({super.key});
+  const LoginView({super.key});
 
   @override
   State<LoginView> createState() => _LoginViewState();
@@ -28,18 +30,18 @@ class LoginView extends StatefulWidget {
 class _LoginViewState extends State<LoginView> {
   @override
   Widget build(BuildContext context) {
-
-
     return BlocProvider(
       create: (context) => LoginCubit(),
       child: Builder(
         builder: (context) {
           final cubit = context.read<LoginCubit>();
-          return Scaffold(
+
+          return PopScope(
+              canPop: false,
+              child: Scaffold(
             backgroundColor: Color(0xffE4E4E4),
             body: SingleChildScrollView(
               padding: EdgeInsetsGeometry.all(15.w),
-
               child: Form(
                 key: cubit.formKey,
                 child: Column(
@@ -63,7 +65,6 @@ class _LoginViewState extends State<LoginView> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-
                     SizedBox(height: 24.h),
                     Text(
                       'لتسجيل الدخول إلى حسابك في التطبيق، أدخل بريدك\nالإلكتروني وكلمة المرور.',
@@ -78,10 +79,13 @@ class _LoginViewState extends State<LoginView> {
                     AppInput(
                       controller: cubit.email,
                       validator: InputValidator.phoneValidator,
-
                       prefixIcon: Padding(
                         padding: const EdgeInsets.all(8.0),
-                        child: AppImage(path: 'email.png', height: 24.h, width: 24.w),
+                        child: AppImage(
+                          path: 'email.png',
+                          height: 24.h,
+                          width: 24.w,
+                        ),
                       ),
                       label: 'بريد إلكتروني',
                     ),
@@ -96,7 +100,6 @@ class _LoginViewState extends State<LoginView> {
                       ),
                       controller: cubit.password,
                       validator: InputValidator.passwordValidator,
-
                       isKeyboardType: true,
                       isPassword: true,
                       label: 'كلمة المرور',
@@ -104,7 +107,6 @@ class _LoginViewState extends State<LoginView> {
                     Row(
                       children: [
                         Checkbox(onChanged: (value) {}, value: true),
-
                         Spacer(),
                         Text(
                           'هل نسيت كلمة المرور؟',
@@ -118,43 +120,78 @@ class _LoginViewState extends State<LoginView> {
                       ],
                     ),
                     SizedBox(height: 15.h),
-
                     BlocConsumer<LoginCubit, StateLogin>(
                       listener: (context, state) async {
+                        if (state is StateLoginSuccess) {
+                          try {
+                            final supabase = Supabase.instance.client;
+                            final userId =
+                                supabase.auth.currentUser!.id;
 
-                        if (state is StateLoginSuccess)  {
+                            CashHelper.setIsNotFirst();
 
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('تم تسجيل الدخول بنجاح')),
-                          );
-                          CashHelper.setIsNotFirst();
+                            // التحقق من حساب الدكتور
+                            final doctor = await supabase
+                                .from('doctor')
+                                .select('id')
+                                .eq('user_id', userId)
+                                .maybeSingle();
 
-                          final userId = Supabase.instance.client.auth.currentUser!.id;
+                            if (!context.mounted) return;
 
-                          final response = await Supabase.instance.client
-                              .from('employees')
-                              .select()
-                              .eq('user_id', userId);
+                            if (doctor != null) {
+                              goTo(DoctorView());
+                              return;
+                            }
 
-                          if (response.isEmpty) {
-                            goTo(AddEmployerView());
-                          } else {
-                            goTo(HomePage(initialIndex: 0));
+                            // التحقق من حساب الأدمن الرئيسي
+                            final admin = await supabase
+                                .from('system_admins')
+                                .select('user_id')
+                                .eq('user_id', userId)
+                                .maybeSingle();
+
+                            if (!context.mounted) return;
+
+                            if (admin != null) {
+                              goTo(HomePage(initialIndex: 0));
+                              return;
+                            }
+
+                            // التحقق من حساب الموظف
+                            final employee = await supabase
+                                .from('employees')
+                                .select('id')
+                                .eq('user_id', userId)
+                                .maybeSingle();
+
+                            if (!context.mounted) return;
+
+                            if (employee != null) {
+                              goTo(HomePage(initialIndex: 0));
+                            } else {
+                              goTo(AddEmployerView());
+                            }
+                          } catch (e) {
+                            if (!context.mounted) return;
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'حدث خطأ أثناء تحديد نوع الحساب: $e',
+                                ),
+                              ),
+                            );
                           }
-
                         }
 
                         if (state is StateLoginError) {
-
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text(state.error)),
                           );
-
                         }
                       },
-
                       builder: (context, state) {
-
                         if (state is StateLoginLoading) {
                           return Center(
                             child: CircularProgressIndicator(),
@@ -165,26 +202,25 @@ class _LoginViewState extends State<LoginView> {
                           text: 'تسجيل الدخول',
                           width: double.infinity,
                           onPressed: () {
-
                             if (cubit.formKey.currentState!.validate()) {
                               cubit.sentData();
                             }
-
                           },
                         );
                       },
                     ),
                     SizedBox(height: 15.h),
-
-                    AppLoginOrRegister(onPressed: () {
-                      goTo(CreateLoginView());
-                    }),
+                    AppLoginOrRegister(
+                      onPressed: () {
+                        goTo(CreateLoginView());
+                      },
+                    ),
                   ],
                 ),
               ),
             ),
-          );
-        }
+          ) );
+        },
       ),
     );
   }

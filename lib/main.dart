@@ -6,6 +6,9 @@ import 'package:company_apg_2026/views/pages/doctor/salary_doctor/view.dart';
 import 'package:company_apg_2026/views/pages/doctor/doctor_view/view.dart';
 import 'package:company_apg_2026/views/pages/employers/employer/view.dart';
 import 'package:company_apg_2026/views/pages/home_page/view.dart';
+import 'package:company_apg_2026/views/pages/order/add_order/view.dart';
+import 'package:company_apg_2026/views/pages/order/order/view.dart';
+import 'package:company_apg_2026/views/pages/order/order_details/view.dart';
 import 'package:company_apg_2026/views/pages/products/add_products/view.dart';
 import 'package:company_apg_2026/views/pages/products/product/view.dart';
 import 'package:flutter/material.dart';
@@ -62,7 +65,7 @@ class MyApp extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 child: child!,
               ),
-              home: HomePage(),
+              home:SplashView (),
             ),
           ),
         );
