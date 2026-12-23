@@ -13,7 +13,7 @@ import 'model.dart';
 class OrderPage extends StatelessWidget {
   const OrderPage({super.key});
 
-  static const Color primary = Color(0xff5A3A22);
+  static const Color primary = Color(0xff80634F);
   static const Color gold = Color(0xffC49A55);
 
   @override
@@ -37,7 +37,7 @@ class OrderPage extends StatelessWidget {
               title: Text(
                 'التعليمات',
                 style: TextStyle(
-                  color: Theme.of(context).primaryColor,
+                  color: primary,
                   fontFamily: 'Cairo',
                   fontSize: 20.sp,
                   fontWeight: FontWeight.w800,
@@ -56,11 +56,8 @@ class OrderPage extends StatelessWidget {
                 children: [
                   AppContainerPar(),
                   SizedBox(height: 16.h),
-
                   _buildPageHeader(context),
-
                   SizedBox(height: 14.h),
-
                   Expanded(
                     child: BlocBuilder<OrderCubit, OrderState>(
                       builder: (context, state) {
@@ -83,6 +80,7 @@ class OrderPage extends StatelessWidget {
                                   style: TextStyle(
                                     fontFamily: 'Cairo',
                                     fontSize: 14.sp,
+                                    color: primary,
                                   ),
                                 ),
                                 SizedBox(height: 10.h),
@@ -126,9 +124,7 @@ class OrderPage extends StatelessWidget {
                                 emptyMessage:
                                 'لا توجد تعليمات عامة من الشركة',
                               ),
-
                               SizedBox(height: 14.h),
-
                               _buildSection(
                                 context: context,
                                 title: 'تعليمات القسم والوردية',
@@ -139,9 +135,7 @@ class OrderPage extends StatelessWidget {
                                 emptyMessage:
                                 'لا توجد تعليمات تخص القسم أو الوردية',
                               ),
-
                               SizedBox(height: 14.h),
-
                               _buildSection(
                                 context: context,
                                 title: 'تعليمات الدكتور',
@@ -188,7 +182,7 @@ class OrderPage extends StatelessWidget {
         vertical: 13.h,
       ),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: const Color(0xffFCFAF7),
         borderRadius: BorderRadius.circular(15.r),
         border: Border.all(
           color: gold.withValues(alpha: 0.3),
@@ -219,7 +213,7 @@ class OrderPage extends StatelessWidget {
                     fontFamily: 'Cairo',
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w900,
-                    color: Theme.of(context).primaryColor,
+                    color: primary,
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -228,11 +222,7 @@ class OrderPage extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Cairo',
                     fontSize: 11.sp,
-                    color: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.color
-                        ?.withValues(alpha: 0.65),
+                    color: const Color(0xff8B7868),
                   ),
                 ),
               ],
@@ -256,7 +246,7 @@ class OrderPage extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: const Color(0xffFFFEFC),
         borderRadius: BorderRadius.circular(15.r),
         border: Border.all(
           color: color.withValues(alpha: 0.4),
@@ -297,7 +287,7 @@ class OrderPage extends StatelessWidget {
                         fontFamily: 'Cairo',
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w900,
-                        color: Theme.of(context).primaryColor,
+                        color: primary,
                       ),
                     ),
                     Text(
@@ -305,11 +295,7 @@ class OrderPage extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Cairo',
                         fontSize: 10.sp,
-                        color: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.color
-                            ?.withValues(alpha: 0.6),
+                        color: const Color(0xff958477),
                       ),
                     ),
                   ],
@@ -336,16 +322,12 @@ class OrderPage extends StatelessWidget {
               ),
             ],
           ),
-
           SizedBox(height: 12.h),
-
           Divider(
             height: 1,
             color: color.withValues(alpha: 0.25),
           ),
-
           SizedBox(height: 10.h),
-
           if (orders.isEmpty)
             _buildEmptyMessage(
               context,
@@ -383,8 +365,11 @@ class OrderPage extends StatelessWidget {
         horizontal: 10.w,
       ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
+        color: const Color(0xffFAF8F5),
         borderRadius: BorderRadius.circular(10.r),
+        border: Border.all(
+          color: color.withValues(alpha: 0.15),
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -403,11 +388,7 @@ class OrderPage extends StatelessWidget {
                 fontFamily: 'Cairo',
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w600,
-                color: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.color
-                    ?.withValues(alpha: 0.7),
+                color: const Color(0xff806F61),
               ),
             ),
           ),
@@ -421,17 +402,14 @@ class OrderPage extends StatelessWidget {
       OrderModel order,
       Color color,
       ) {
-    final textColor =
-        Theme.of(context).textTheme.bodyMedium?.color;
-
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(11.w),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
+        color: const Color(0xffFAF8F5),
         borderRadius: BorderRadius.circular(11.r),
         border: Border.all(
-          color: color.withValues(alpha: 0.18),
+          color: color.withValues(alpha: 0.25),
         ),
       ),
       child: Column(
@@ -443,7 +421,7 @@ class OrderPage extends StatelessWidget {
               fontFamily: 'Cairo',
               fontSize: 13.sp,
               fontWeight: FontWeight.w900,
-              color: Theme.of(context).primaryColor,
+              color: primary,
             ),
           ),
           SizedBox(height: 6.h),
@@ -453,7 +431,7 @@ class OrderPage extends StatelessWidget {
               fontFamily: 'Cairo',
               fontSize: 12.sp,
               height: 1.8,
-              color: textColor,
+              color: const Color(0xff514438),
             ),
           ),
           SizedBox(height: 9.h),
@@ -471,7 +449,7 @@ class OrderPage extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: 'Cairo',
                     fontSize: 10.sp,
-                    color: textColor?.withValues(alpha: 0.65),
+                    color: const Color(0xff8B7868),
                   ),
                 ),
               ),
@@ -486,7 +464,7 @@ class OrderPage extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Cairo',
                   fontSize: 10.sp,
-                  color: textColor?.withValues(alpha: 0.65),
+                  color: const Color(0xff8B7868),
                 ),
               ),
             ],
