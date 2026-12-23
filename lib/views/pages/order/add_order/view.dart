@@ -280,12 +280,19 @@ class _AddOrderViewState extends State<AddOrderView> {
 
                 buildSectionTitle('القسم'),
                 buildDropdown(
-                  hint: 'كل أقسام الشركة',
-                  value: selectedDepartmentId,
-                  items: departments,
+                  hint: 'اختر القسم',
+                  value: selectedDepartmentId ?? -1,
+                  items: [
+                    {
+                      'id': -1,
+                      'name': 'كل أقسام الشركة',
+                    },
+                    ...departments,
+                  ],
                   onChanged: (value) {
                     setState(() {
-                      selectedDepartmentId = value;
+                      selectedDepartmentId =
+                      value == -1 ? null : value;
                       selectedShiftId = null;
                     });
                   },
