@@ -20,14 +20,23 @@ class SalaryCubit extends Cubit<SalaryDoctorState> {
 
       final response = await client
           .from('employees')
-          .select('*, salary_details(total_salary)');      allEmployees = response.map((employee) {
+          .select('*, salary_details(total_salary)');
+
+      allEmployees = response.map<Map<String, dynamic>>((employee) {
         double total = 0;
 
-        final salaries = employee['salary_details'] as List? ?? [];
+        final salaries = employee['salary_details'];
 
-        for (final salary in salaries) {
+        if (salaries is List) {
+          for (final salary in salaries) {
+            total += double.tryParse(
+              salary['total_salary']?.toString() ?? '0',
+            ) ??
+                0;
+          }
+        } else if (salaries is Map) {
           total += double.tryParse(
-            salary['total_salary']?.toString() ?? '0',
+            salaries['total_salary']?.toString() ?? '0',
           ) ??
               0;
         }
@@ -53,7 +62,8 @@ class SalaryCubit extends Cubit<SalaryDoctorState> {
   void searchEmployee(String value) {
     filteredEmployees = allEmployees.where((employee) {
       final name = employee['name'].toString().toLowerCase();
-      final number = employee['employee_number'].toString().toLowerCase();
+      final number =
+      employee['employee_number'].toString().toLowerCase();
       final search = value.trim().toLowerCase();
 
       return name.contains(search) || number.contains(search);

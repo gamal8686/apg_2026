@@ -113,7 +113,9 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
   }
 
   Future<void> sentData() async {
-    if (fromKey.currentState?.validate() != true) return;
+    if (fromKey.currentState?.validate() != true) {
+      return;
+    }
 
     if (departmentId == null || shiftId == null) {
       showMessage('من فضلك اختار القسم والوردية');
@@ -151,8 +153,13 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
 
       emit(AddEmployerSuccessState('تم إضافة الموظف بنجاح'));
       goTo(HomePage(initialIndex: 0));
+
     } on PostgrestException catch (e) {
       emit(AddEmployerErrorState(e.message));
+
+    } on StorageException catch (e) {
+      emit(AddEmployerErrorState('خطأ في رفع الصورة: ${e.message}'));
+
     } catch (e) {
       emit(AddEmployerErrorState('حدث خطأ أثناء إضافة الموظف: $e'));
     }
