@@ -48,7 +48,7 @@ class AddCarCubit extends Cubit<AddCarState> {
   final supabase = Supabase.instance.client;
 
   final formKey = GlobalKey<FormState>();
-
+  final companyNameController = TextEditingController();
   final orderNumberController = TextEditingController();
   final addressController = TextEditingController();
   final notesController = TextEditingController();
@@ -188,6 +188,7 @@ class AddCarCubit extends Cubit<AddCarState> {
 
   void selectCompany(ModelCompany company) {
     selectedCompany = company;
+    companyNameController.clear();
     emit(AddCarSuccessState());
   }
 
@@ -270,9 +271,13 @@ class AddCarCubit extends Cubit<AddCarState> {
       return;
     }
 
-    if (selectedCompany == null) {
+    final companyName = companyNameController.text.trim().isNotEmpty
+        ? companyNameController.text.trim()
+        : selectedCompany?.companyName ?? '';
+
+    if (companyName.isEmpty) {
       showMessage(
-        'من فضلك اختر الشركة',
+        'من فضلك اختر الشركة أو اكتب اسم شركة جديدة',
         isError: true,
       );
       return;
@@ -362,7 +367,7 @@ class AddCarCubit extends Cubit<AddCarState> {
         'create_car_with_items',
         params: {
           'p_order_number': orderNumber,
-          'p_company_name': selectedCompany!.companyName,
+          'p_company_name': companyName,
           'p_address': addressController.text.trim(),
           'p_notes': notesController.text.trim(),
           'p_created_at': DateTime.now().toUtc().toIso8601String(),
@@ -395,6 +400,7 @@ class AddCarCubit extends Cubit<AddCarState> {
     addressController.dispose();
     notesController.dispose();
     quantityMlController.dispose();
+    companyNameController.dispose();
 
     for (final item in items) {
       item.dispose();

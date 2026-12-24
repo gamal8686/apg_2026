@@ -268,8 +268,60 @@ class AddCarView extends StatelessWidget {
                             ),
                           ),
                         ),
+                        SizedBox(height: 14.h),
+
+                        _label('أو اكتب اسم شركة جديدة'),
+
+                        TextFormField(
+                          controller: cubit.companyNameController,
+                          textDirection: TextDirection.rtl,
+                          keyboardType: TextInputType.text,
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 14.sp,
+                            color: primary,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'اكتب اسم الشركة إذا لم تكن موجودة بالقائمة',
+                            hintStyle: TextStyle(
+                              fontFamily: 'Cairo',
+                              fontSize: 12.sp,
+                              color: Colors.grey.shade400,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 13.w,
+                              vertical: 15.h,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(13.r),
+                              borderSide: BorderSide(
+                                color: Colors.grey.shade300,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(13.r),
+                              borderSide: BorderSide(
+                                color: Colors.grey.shade300,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(13.r),
+                              borderSide: const BorderSide(
+                                color: gold,
+                                width: 1.4,
+                              ),
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.business_outlined,
+                              color: gold,
+                            ),
+                          ),
+                        ),
 
                         SizedBox(height: 22.h),
+
 
                         // Items section
                         _sectionTitle(
