@@ -38,16 +38,65 @@ class _CategoryPageState extends State<CategoryPage> {
                       ClipOval(
                         child: GestureDetector(
                           onTap: () {
+                            final userData = cubit.userData;
+
+                            if (userData == null || userData['id'] == null) {
+                              showMessage('بيانات الموظف غير متاحة حاليًا');
+                              return;
+                            }
+
                             goTo(
                               EditeEmployerView(
-                                employeeId: cubit.userData!['id'],
+                                employeeId: userData['id'],
                               ),
                             );
                           },
-                          child: AppImage(
-                            path: cubit.userData?['image'] ?? '',
-                            height: 70.h,
+                          child: SizedBox(
                             width: 70.w,
+                            height: 70.h,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                if (cubit.userData?['image'] != null &&
+                                    cubit.userData!['image'].toString().isNotEmpty)
+                                  AppImage(
+                                    path: cubit.userData!['image'],
+                                    height: 70.h,
+                                    width: 70.w,
+                                  )
+                                else
+                                  Container(
+                                    color: Colors.white,
+                                    child: Icon(
+                                      Icons.person,
+                                      size: 42.sp,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+
+                                Positioned(
+                                  bottom: 0,
+                                  right: 0,
+                                  child: Container(
+                                    width: 23.w,
+                                    height: 23.h,
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context).primaryColor,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.add,
+                                      color: Colors.white,
+                                      size: 15.sp,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

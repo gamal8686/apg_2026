@@ -1,3 +1,4 @@
+import 'package:company_apg_2026/core/services/storage_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'state.dart';
@@ -13,7 +14,7 @@ class EmployerCubit extends Cubit<EmployerState> {
   List<EmployeeModel> filteredEmployees = [];
   int page = 0;
   final int limit = 10;
-  int? selectedIndex ;
+  int? selectedIndex;
 
   Future<void> init() async {
     await getDepartments();
@@ -39,9 +40,17 @@ class EmployerCubit extends Cubit<EmployerState> {
         .from('employees')
         .select('*, departments(name)');
 
-    allEmployees = (response as List)
-        .map((e) => EmployeeModel.fromJson(e))
-        .toList();
+    allEmployees = await Future.wait(
+      (response as List).map((e) async {
+        final employee = EmployeeModel.fromJson(Map<String, dynamic>.from(e));
+        final image = await createStorageImageUrl(
+          client: Supabase.instance.client,
+          value: employee.image,
+          bucket: 'employees',
+        );
+        return employee.copyWith(image: image);
+      }),
+    );
 
     filteredEmployees = List.from(allEmployees);
 
@@ -66,6 +75,7 @@ class EmployerCubit extends Cubit<EmployerState> {
     filteredEmployees = List.from(allEmployees);
     emit(EmployerSuccessState());
   }
+
   Future<void> searchEmployee(String value) async {
     if (value.isEmpty) {
       page = 0;
@@ -78,13 +88,19 @@ class EmployerCubit extends Cubit<EmployerState> {
     final response = await Supabase.instance.client
         .from('employees')
         .select('*, departments(name)')
-        .or(
-      'employee_number.ilike.%$value%,name.ilike.%$value%',
-    );
+        .or('employee_number.ilike.%$value%,name.ilike.%$value%');
 
-    filteredEmployees = (response as List)
-        .map((e) => EmployeeModel.fromJson(e))
-        .toList();
+    filteredEmployees = await Future.wait(
+      (response as List).map((e) async {
+        final employee = EmployeeModel.fromJson(Map<String, dynamic>.from(e));
+        final image = await createStorageImageUrl(
+          client: Supabase.instance.client,
+          value: employee.image,
+          bucket: 'employees',
+        );
+        return employee.copyWith(image: image);
+      }),
+    );
 
     emit(EmployerSuccessState());
   }

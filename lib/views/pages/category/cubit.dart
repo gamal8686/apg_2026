@@ -1,3 +1,4 @@
+import 'package:company_apg_2026/core/services/storage_image.dart';
 import 'package:company_apg_2026/views/pages/category/state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +17,7 @@ class CategoryCubit extends Cubit<CategoryState> {
       await getEmployeesCount();
       await getOrdersCount();
       await getProductCount();
-      await getCarCount() ;
+      await getCarCount();
       emit(CategorySuccessState());
     } catch (e) {
       emit(CategoryErrorState(e.toString()));
@@ -27,7 +28,6 @@ class CategoryCubit extends Cubit<CategoryState> {
   int ordersCount = 0;
   int productCount = 0;
   int carCount = 0;
-
 
   Future<void> getCarCount() async {
     try {
@@ -45,7 +45,6 @@ class CategoryCubit extends Cubit<CategoryState> {
       emit(CategoryErrorState(e.toString()));
     }
   }
-
 
   Future<void> getProductCount() async {
     try {
@@ -129,7 +128,14 @@ class CategoryCubit extends Cubit<CategoryState> {
           .eq('user_id', user)
           .single();
 
-      userData = response;
+      userData = {
+        ...response,
+        'image': await createStorageImageUrl(
+          client: Supabase.instance.client,
+          value: response['image']?.toString(),
+          bucket: 'employees',
+        ),
+      };
     } catch (e) {
       emit(CategoryErrorState(e.toString()));
     }

@@ -210,15 +210,89 @@ class _EmployerViewState extends State<EmployerView> {
                                           CrossAxisAlignment.center,
                                       children: [
                                         Expanded(
-                                          child: ClipOval(
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(
-                                                8.0,
-                                              ),
-                                              child: AppImage(
-                                                path: employee.image,
-                                                height: 80.h,
-                                              ),
+                                          child: Center(
+                                            child: Stack(
+                                              clipBehavior: Clip.none,
+                                              children: [
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    final currentUserId = CashHelper.userId;
+
+                                                    if (widget.fromDoctor ||
+                                                        Admin.isAdmin ||
+                                                        employee.userId == currentUserId) {
+                                                      goTo(
+                                                        EmployerDetailsView(
+                                                          pass: employee.image,
+                                                          employeeId: employee.id,
+                                                        ),
+                                                      );
+                                                    } else {
+                                                      showMessage('غير مسموح لك بعرض بيانات موظف آخر');
+                                                    }
+                                                  },
+                                                  child: ClipOval(
+                                                    child: SizedBox(
+                                                      width: 80.w,
+                                                      height: 80.h,
+                                                      child: employee.image.isNotEmpty
+                                                          ? AppImage(
+                                                        path: employee.image,
+                                                        height: 80.h,
+                                                      )
+                                                          : Container(
+                                                        color: Colors.white,
+                                                        child: Icon(
+                                                          Icons.person,
+                                                          size: 48.sp,
+                                                          color: Colors.grey,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+
+                                                if (employee.image.isEmpty)
+                                                  Positioned(
+                                                    bottom: 0,
+                                                    right: 0,
+                                                    child: GestureDetector(
+                                                      onTap: () {
+                                                        final currentUserId = CashHelper.userId;
+
+                                                        if (widget.fromDoctor ||
+                                                            Admin.isAdmin ||
+                                                            employee.userId == currentUserId) {
+                                                          goTo(
+                                                            EmployerDetailsView(
+                                                              pass: employee.image,
+                                                              employeeId: employee.id,
+                                                            ),
+                                                          );
+                                                        } else {
+                                                          showMessage('غير مسموح لك بعرض بيانات موظف آخر');
+                                                        }
+                                                      },
+                                                      child: Container(
+                                                        width: 25.w,
+                                                        height: 25.h,
+                                                        decoration: BoxDecoration(
+                                                          color: Theme.of(context).primaryColor,
+                                                          shape: BoxShape.circle,
+                                                          border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 2,
+                                                          ),
+                                                        ),
+                                                        child: Icon(
+                                                          Icons.add,
+                                                          color: Colors.white,
+                                                          size: 17.sp,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
                                             ),
                                           ),
                                         ),

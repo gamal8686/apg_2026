@@ -1,5 +1,5 @@
-
 import 'package:company_apg_2026/core/components/app_image.dart';
+import 'package:company_apg_2026/core/services/storage_image.dart';
 import 'package:expansion_tile_card/expansion_tile_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,15 +19,10 @@ class EmployerDetailsView extends StatefulWidget {
   final String? pass;
   final int employeeId;
 
-  const EmployerDetailsView({
-    super.key,
-    this.pass,
-    required this.employeeId,
-  });
+  const EmployerDetailsView({super.key, this.pass, required this.employeeId});
 
   @override
-  State<EmployerDetailsView> createState() =>
-      _EmployerDetailsViewState();
+  State<EmployerDetailsView> createState() => _EmployerDetailsViewState();
 }
 
 class _EmployerDetailsViewState extends State<EmployerDetailsView> {
@@ -51,8 +46,16 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
 
       if (!mounted) return;
 
+      final employee = Map<String, dynamic>.from(resp);
+      employee['image'] = await createStorageImageUrl(
+        client: Supabase.instance.client,
+        value: employee['image']?.toString(),
+        bucket: 'employees',
+      );
+      if (!mounted) return;
+
       setState(() {
-        employeeData = resp;
+        employeeData = employee;
       });
     } catch (e) {
       debugPrint('getEmployeeData error: $e');
@@ -96,8 +99,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
         ),
         BlocProvider<EmployerSalaryCubit>(
           create: (context) {
-            return EmployerSalaryCubit()
-              ..loadSalary(widget.employeeId);
+            return EmployerSalaryCubit()..loadSalary(widget.employeeId);
           },
         ),
       ],
@@ -106,8 +108,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
           final cubit = context.read<EmployerDetailsCubit>();
 
           return Scaffold(
-            backgroundColor:
-            Theme.of(context).scaffoldBackgroundColor,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             appBar: AppBar(
               centerTitle: true,
               backgroundColor: Colors.transparent,
@@ -128,21 +129,13 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                   fontFamily: 'Cairo',
                 ),
               ),
-
             ),
-            body: BlocBuilder<
-                EmployerDetailsCubit,
-                EmployerDetailsState>(
+            body: BlocBuilder<EmployerDetailsCubit, EmployerDetailsState>(
               builder: (context, state) {
                 final orders = cubit.employeeOrders;
 
                 return ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    14.w,
-                    8.h,
-                    14.w,
-                    22.h,
-                  ),
+                  padding: EdgeInsets.fromLTRB(14.w, 8.h, 14.w, 22.h),
                   children: [
                     AppContainerPar(),
 
@@ -175,74 +168,57 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                       ),
                       child: ListView(
                         shrinkWrap: true,
-                        physics:
-                        const NeverScrollableScrollPhysics(),
+                        physics: const NeverScrollableScrollPhysics(),
                         padding: EdgeInsets.zero,
                         children: [
                           // 1 - الموجود بالصندوق
                           AppEmployerIcon(
                             pass: 'wallet_employer.png',
                             title: 'الموجود بالصندوق',
-                            subTitle:
-                            employeeData?['box']?.toString() ??
-                                '0',
+                            subTitle: employeeData?['box']?.toString() ?? '0',
                             subTitle2: 'رصيد الصندوق',
                           ),
 
-                          Divider(
-                            height: 16.h,
-                            color: borderColor,
-                          ),
+                          Divider(height: 16.h, color: borderColor),
 
                           // 2 - الإجازات
                           AppEmployerIcon(
                             pass: 'data_employer.png',
                             title: 'الإجازات',
                             subTitle:
-                            employeeData?['holiday']
-                                ?.toString() ??
+                                employeeData?['holiday']?.toString() ??
                                 'لا يوجد',
                             subTitle2: 'رصيد الإجازات',
                           ),
 
-                          Divider(
-                            height: 16.h,
-                            color: borderColor,
-                          ),
+                          Divider(height: 16.h, color: borderColor),
 
                           // 3 - الغيابات
                           AppEmployerIcon(
                             pass: 'x_employer.png',
                             title: 'الغيابات',
                             subTitle:
-                            employeeData?['penalties_count']
-                                ?.toString() ??
+                                employeeData?['penalties_count']?.toString() ??
                                 'لا يوجد',
                             subTitle2: 'هذا الشهر',
                           ),
 
-                          Divider(
-                            height: 16.h,
-                            color: borderColor,
-                          ),
+                          Divider(height: 16.h, color: borderColor),
 
                           // 4 - إجمالي الراتب
                           // قراءة مباشرة من total_salary
-                          BlocBuilder<
-                              EmployerSalaryCubit,
-                              EmployerSalaryState>(
+                          BlocBuilder<EmployerSalaryCubit, EmployerSalaryState>(
                             builder: (context, salaryState) {
-                              final salaryCubit =
-                              context.read<EmployerSalaryCubit>();
+                              final salaryCubit = context
+                                  .read<EmployerSalaryCubit>();
 
                               String totalSalary = '0';
 
-                              if (salaryState
-                              is EmployerSalarySuccessState &&
+                              if (salaryState is EmployerSalarySuccessState &&
                                   salaryCubit.salary.isNotEmpty) {
-                                totalSalary = salaryCubit
-                                    .salary.first['total_salary']
-                                    ?.toString() ??
+                                totalSalary =
+                                    salaryCubit.salary.first['total_salary']
+                                        ?.toString() ??
                                     '0';
                               }
 
@@ -261,17 +237,12 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                     SizedBox(height: 12.h),
 
                     // تفاصيل الراتب والبنود الديناميكية
-                    BlocBuilder<
-                        EmployerSalaryCubit,
-                        EmployerSalaryState>(
+                    BlocBuilder<EmployerSalaryCubit, EmployerSalaryState>(
                       builder: (context, salaryState) {
-                        final salaryCubit =
-                        context.read<EmployerSalaryCubit>();
+                        final salaryCubit = context.read<EmployerSalaryCubit>();
 
-                        if (salaryState
-                        is EmployerSalaryLoadingState ||
-                            salaryState
-                            is EmployerSalaryInitialState) {
+                        if (salaryState is EmployerSalaryLoadingState ||
+                            salaryState is EmployerSalaryInitialState) {
                           return const Center(
                             child: Padding(
                               padding: EdgeInsets.all(20),
@@ -280,8 +251,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                           );
                         }
 
-                        if (salaryState
-                        is EmployerSalaryErrorState) {
+                        if (salaryState is EmployerSalaryErrorState) {
                           return Center(
                             child: Padding(
                               padding: EdgeInsets.all(15.w),
@@ -340,14 +310,11 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
 
   // بيانات الموظف
   Widget _employeeHeader() {
-    final name =
-        employeeData?['name']?.toString() ?? 'موظف جديد';
+    final name = employeeData?['name']?.toString() ?? 'موظف جديد';
 
-    final phone =
-        employeeData?['phone']?.toString() ?? 'ادخل رقم الهاتف';
+    final phone = employeeData?['phone']?.toString() ?? 'ادخل رقم الهاتف';
 
-    final image =
-        employeeData?['image']?.toString() ?? '';
+    final image = employeeData?['image']?.toString() ?? '';
 
     return Container(
       width: double.infinity,
@@ -372,17 +339,10 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                 padding: EdgeInsets.all(3.w),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: gold,
-                    width: 2,
-                  ),
+                  border: Border.all(color: gold, width: 2),
                 ),
                 child: ClipOval(
-                  child: AppImage(
-                    path: image,
-                    height: 78.h,
-                    width: 78.w,
-                  ),
+                  child: AppImage(path: image, height: 78.h, width: 78.w),
                 ),
               ),
 
@@ -390,8 +350,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       name,
@@ -409,11 +368,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
 
                     Row(
                       children: [
-                        Icon(
-                          Icons.badge_outlined,
-                          size: 15.sp,
-                          color: gold,
-                        ),
+                        Icon(Icons.badge_outlined, size: 15.sp, color: gold),
                         SizedBox(width: 5.w),
                         Text(
                           'الرقم الوظيفي: ${widget.employeeId}',
@@ -430,11 +385,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
 
                     Row(
                       children: [
-                        Icon(
-                          Icons.phone_outlined,
-                          size: 15.sp,
-                          color: gold,
-                        ),
+                        Icon(Icons.phone_outlined, size: 15.sp, color: gold),
                         SizedBox(width: 5.w),
                         Expanded(
                           child: Text(
@@ -459,21 +410,14 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
 
           SizedBox(height: 15.h),
 
-          Container(
-            height: 1,
-            color: borderColor,
-          ),
+          Container(height: 1, color: borderColor),
 
           SizedBox(height: 12.h),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.business_center_outlined,
-                size: 16.sp,
-                color: gold,
-              ),
+              Icon(Icons.business_center_outlined, size: 16.sp, color: gold),
               SizedBox(width: 7.w),
               Text(
                 'ملف الموظف',
@@ -517,29 +461,23 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
         key: cubit.order,
         onExpansionChanged: (isExpanded) {
           if (isExpanded) {
-            Future.delayed(
-              const Duration(milliseconds: 350),
-                  () {
-                final tileContext =
-                    cubit.order.currentContext;
+            Future.delayed(const Duration(milliseconds: 350), () {
+              final tileContext = cubit.order.currentContext;
 
-                if (tileContext != null && mounted) {
-                  Scrollable.ensureVisible(
-                    tileContext,
-                    duration:
-                    const Duration(milliseconds: 450),
-                    curve: Curves.easeInOut,
-                  );
-                }
-              },
-            );
+              if (tileContext != null && mounted) {
+                Scrollable.ensureVisible(
+                  tileContext,
+                  duration: const Duration(milliseconds: 450),
+                  curve: Curves.easeInOut,
+                );
+              }
+            });
           }
         },
         baseColor: Theme.of(context).cardColor,
         expandedColor: Theme.of(context).cardColor,
         elevation: 0,
-        contentPadding:
-        EdgeInsets.symmetric(horizontal: 15.w),
+        contentPadding: EdgeInsets.symmetric(horizontal: 15.w),
         title: Row(
           children: [
             Container(
@@ -549,19 +487,14 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                 color: const Color(0xffF6EFE5),
                 borderRadius: BorderRadius.circular(13.r),
               ),
-              child: Icon(
-                Icons.campaign_rounded,
-                color: primary,
-                size: 23.sp,
-              ),
+              child: Icon(Icons.campaign_rounded, color: primary, size: 23.sp),
             ),
 
             SizedBox(width: 11.w),
 
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'تعليمات الموظف',
@@ -588,10 +521,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
             ),
 
             Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 12.w,
-                vertical: 6.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
               decoration: BoxDecoration(
                 color: count > 0
                     ? const Color(0xffF8EDDC)
@@ -612,33 +542,22 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
         ),
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              13.w,
-              0,
-              13.w,
-              14.h,
-            ),
+            padding: EdgeInsets.fromLTRB(13.w, 0, 13.w, 14.h),
             child: Column(
               children: [
-                Container(
-                  height: 1,
-                  color: borderColor,
-                ),
+                Container(height: 1, color: borderColor),
 
                 SizedBox(height: 13.h),
 
-                if (state is EmployerOrdersLoadingState)
-                  _ordersLoading(),
+                if (state is EmployerOrdersLoadingState) _ordersLoading(),
 
                 if (state is EmployerOrdersErrorState)
                   _ordersError(state.message),
 
-                if (state is EmployerOrdersSuccessState &&
-                    orders.isEmpty)
+                if (state is EmployerOrdersSuccessState && orders.isEmpty)
                   _emptyOrders(),
 
-                if (state is EmployerOrdersSuccessState &&
-                    orders.isNotEmpty)
+                if (state is EmployerOrdersSuccessState && orders.isNotEmpty)
                   ...orders.map((item) => _orderCard(item)),
               ],
             ),
@@ -705,10 +624,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 10.sp,
-              color: Colors.grey,
-            ),
+            style: TextStyle(fontSize: 10.sp, color: Colors.grey),
           ),
         ],
       ),
@@ -766,17 +682,11 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
   Widget _orderCard(Map<String, dynamic> item) {
     final title = item['title']?.toString() ?? '';
     final textValue = item['text']?.toString() ?? '';
-    final contentValue =
-        item['content']?.toString() ?? '';
+    final contentValue = item['content']?.toString() ?? '';
 
-    final content =
-    textValue.trim().isNotEmpty
-        ? textValue
-        : contentValue;
+    final content = textValue.trim().isNotEmpty ? textValue : contentValue;
 
-    final createdAt = DateTime.tryParse(
-      item['created_at']?.toString() ?? '',
-    );
+    final createdAt = DateTime.tryParse(item['created_at']?.toString() ?? '');
 
     String dateText = 'تاريخ الإرسال غير متاح';
 
@@ -784,7 +694,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
       final localDate = createdAt.toLocal();
 
       dateText =
-      '${localDate.year}/${localDate.month.toString().padLeft(2, '0')}/${localDate.day.toString().padLeft(2, '0')}'
+          '${localDate.year}/${localDate.month.toString().padLeft(2, '0')}/${localDate.day.toString().padLeft(2, '0')}'
           '  •  '
           '${localDate.hour.toString().padLeft(2, '0')}:${localDate.minute.toString().padLeft(2, '0')}';
     }
@@ -795,9 +705,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
       decoration: BoxDecoration(
         color: const Color(0xffFCFAF7),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: const Color(0xffE9DED2),
-        ),
+        border: Border.all(color: const Color(0xffE9DED2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -806,17 +714,14 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
             height: 4.h,
             decoration: BoxDecoration(
               color: gold,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(16.r),
-              ),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
             ),
           ),
 
           Padding(
             padding: EdgeInsets.all(13.w),
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
@@ -825,8 +730,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                       width: 37.w,
                       decoration: BoxDecoration(
                         color: const Color(0xffF2E7D8),
-                        borderRadius:
-                        BorderRadius.circular(11.r),
+                        borderRadius: BorderRadius.circular(11.r),
                       ),
                       child: Icon(
                         Icons.description_outlined,
@@ -839,9 +743,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
 
                     Expanded(
                       child: Text(
-                        title.trim().isEmpty
-                            ? 'تعليمات جديدة'
-                            : title,
+                        title.trim().isEmpty ? 'تعليمات جديدة' : title,
                         style: TextStyle(
                           fontFamily: 'Cairo',
                           fontSize: 13.sp,
@@ -858,8 +760,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                       ),
                       decoration: BoxDecoration(
                         color: const Color(0xffF5EBDD),
-                        borderRadius:
-                        BorderRadius.circular(20.r),
+                        borderRadius: BorderRadius.circular(20.r),
                       ),
                       child: Text(
                         'خاصة',
@@ -881,8 +782,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
                   padding: EdgeInsets.all(12.w),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius:
-                    BorderRadius.circular(11.r),
+                    borderRadius: BorderRadius.circular(11.r),
                   ),
                   child: Text(
                     content.trim().isEmpty
@@ -903,11 +803,7 @@ class _EmployerDetailsViewState extends State<EmployerDetailsView> {
 
                 Row(
                   children: [
-                    Icon(
-                      Icons.access_time_rounded,
-                      color: gold,
-                      size: 15.sp,
-                    ),
+                    Icon(Icons.access_time_rounded, color: gold, size: 15.sp),
 
                     SizedBox(width: 6.w),
 

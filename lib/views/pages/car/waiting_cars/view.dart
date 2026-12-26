@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -134,19 +133,21 @@ class _WaitingCarsContentState extends State<WaitingCarsContent> {
 
                 if (!mounted) return;
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      success
-                          ? successMessage
-                          : 'حدث خطأ أثناء تنفيذ العملية',
-                      style: const TextStyle(fontFamily: 'Cairo'),
-                      textDirection: Directionality.of(context),                    ),
-                    backgroundColor:
-                    success ? WaitingCarsView.green : Colors.red,
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
+                // عند فشل العملية ستظهر رسالة الخطأ داخل الصفحة نفسها
+                // مع زري الرجوع وإعادة التحميل؛ نعرض SnackBar للنجاح فقط.
+                if (success) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        successMessage,
+                        style: const TextStyle(fontFamily: 'Cairo'),
+                        textDirection: Directionality.of(context),
+                      ),
+                      backgroundColor: WaitingCarsView.green,
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
               },
               child: Text(
                 'تأكيد',
@@ -335,36 +336,123 @@ class _WaitingCarsContentState extends State<WaitingCarsContent> {
         }
 
         if (state.error != null) {
+          final cubit = context.read<WaitingCarsCubit>();
+          final isPermissionError = state.isPermissionError;
+
           return Center(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: EdgeInsets.all(20.w),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.error_outline,
-                    color: Colors.red,
-                    size: 42,
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(22.w),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20.r),
+                  border: Border.all(
+                    color: (isPermissionError
+                        ? WaitingCarsView.orange
+                        : Colors.red)
+                        .withValues(alpha: 0.22),
                   ),
-                  SizedBox(height: 10.h),
-                  Text(
-                    state.error!,
-                    textAlign: TextAlign.center,
-                    textDirection: Directionality.of(context),
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.red,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.035),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
                     ),
-                  ),
-                  SizedBox(height: 15.h),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      context.read<WaitingCarsCubit>().getWaitingCars();
-                    },
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('إعادة المحاولة'),
-                  ),
-                ],
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isPermissionError
+                          ? Icons.lock_outline_rounded
+                          : Icons.error_outline_rounded,
+                      color: isPermissionError
+                          ? WaitingCarsView.orange
+                          : Colors.red,
+                      size: 48.sp,
+                    ),
+                    SizedBox(height: 15.h),
+                    Text(
+                      isPermissionError
+                          ? 'الإجراء ده مش من اختصاصك'
+                          : 'تعذر تنفيذ العملية',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 17.sp,
+                        fontWeight: FontWeight.bold,
+                        color: WaitingCarsView.primary,
+                      ),
+                    ),
+                    SizedBox(height: 10.h),
+                    Text(
+                      isPermissionError
+                          ? 'حسابك لا يملك الصلاحية المطلوبة لتنفيذ هذا الإجراء. برجاء الرجوع لمسؤول النظام.'
+                          : state.error!,
+                      textAlign: TextAlign.center,
+                      textDirection: Directionality.of(context),
+                      style: TextStyle(
+                        fontFamily: 'Cairo',
+                        fontSize: 12.sp,
+                        color: Colors.grey.shade700,
+                        height: 1.8,
+                      ),
+                    ),
+                    SizedBox(height: 22.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              final navigator = Navigator.of(context);
+                              if (navigator.canPop()) {
+                                navigator.pop();
+                              } else {
+                                cubit.getWaitingCars();
+                              }
+                            },
+                            icon: const Icon(Icons.arrow_back_rounded),
+                            label: const Text('رجوع'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: WaitingCarsView.primary,
+                              side: const BorderSide(
+                                color: WaitingCarsView.primary,
+                              ),
+                              padding: EdgeInsets.symmetric(vertical: 12.h),
+                              textStyle: TextStyle(
+                                fontFamily: 'Cairo',
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: cubit.getWaitingCars,
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: const Text('إعادة تحميل'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: WaitingCarsView.primary,
+                              foregroundColor: Colors.white,
+                              padding: EdgeInsets.symmetric(vertical: 12.h),
+                              elevation: 0,
+                              textStyle: TextStyle(
+                                fontFamily: 'Cairo',
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           );

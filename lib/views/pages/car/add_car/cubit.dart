@@ -26,8 +26,9 @@ class CarItemControllers {
   final TextEditingController looseBottlesController =
   TextEditingController();
 
-  // متروك للتوافق مع أي استخدام آخر في الواجهة
-  final TextEditingController bottlesController = TextEditingController();
+  // للتوافق مع الاستخدامات الأخرى
+  final TextEditingController bottlesController =
+  TextEditingController();
 
   void dispose() {
     nameController.dispose();
@@ -48,6 +49,7 @@ class AddCarCubit extends Cubit<AddCarState> {
   final supabase = Supabase.instance.client;
 
   final formKey = GlobalKey<FormState>();
+
   final companyNameController = TextEditingController();
   final orderNumberController = TextEditingController();
   final addressController = TextEditingController();
@@ -73,7 +75,47 @@ class AddCarCubit extends Cubit<AddCarState> {
     emit(AddCarSuccessState());
   }
 
+  // تحديد هل الخطأ متعلق بالصلاحيات
+  bool _isPermissionError(dynamic error) {
+    String message = error.toString();
+    String? errorCode;
+
+    if (error is PostgrestException) {
+      errorCode = error.code;
+
+      message = [
+        error.message,
+        error.details ?? '',
+        error.hint ?? '',
+      ].join(' ');
+    }
+
+    final normalized = message.toLowerCase();
+
+    return errorCode == '42501' ||
+        normalized.contains('permission denied') ||
+        normalized.contains('insufficient privilege') ||
+        normalized.contains('not authorized') ||
+        normalized.contains('unauthorized') ||
+        normalized.contains('forbidden') ||
+        normalized.contains('row-level security') ||
+        normalized.contains('rls') ||
+        normalized.contains('ليس لديك صلاحية') ||
+        normalized.contains('لا تملك صلاحية') ||
+        normalized.contains('غير مصرح') ||
+        normalized.contains('غير مسموح') ||
+        normalized.contains('مش من اختصاصك') ||
+        normalized.contains('صلاحية');
+  }
+
+  // تحويل الخطأ إلى رسالة مفهومة
   String getFriendlyError(dynamic error) {
+    if (_isPermissionError(error)) {
+      return 'إضافة الشحنة دي مش من اختصاصك.\n\n'
+          'حسابك لا يملك الصلاحية المطلوبة لإضافة شحنة جديدة.\n\n'
+          'برجاء الرجوع لمسؤول النظام لمنحك الصلاحية المناسبة.';
+    }
+
     if (error is PostgrestException) {
       final message = error.message;
 
@@ -112,7 +154,7 @@ class AddCarCubit extends Cubit<AddCarState> {
       }
     }
 
-    return 'حدث خطأ أثناء حفظ الشحنة، حاول مرة أخرى';
+    return 'حدث خطأ أثناء حفظ الشحنة، حاول مرة أخرى.';
   }
 
   String _formatNumber(num value) {
@@ -148,7 +190,7 @@ class AddCarCubit extends Cubit<AddCarState> {
     return total;
   }
 
-  // إجمالي الزجاجات = البالتات الكاملة + الزجاجات المفردة
+  // إجمالي الزجاجات
   double get totalBottles {
     double total = 0;
 
@@ -189,6 +231,7 @@ class AddCarCubit extends Cubit<AddCarState> {
   void selectCompany(ModelCompany company) {
     selectedCompany = company;
     companyNameController.clear();
+
     emit(AddCarSuccessState());
   }
 
@@ -206,7 +249,7 @@ class AddCarCubit extends Cubit<AddCarState> {
 
       emit(AddCarSuccessState());
     } catch (e) {
-      print(e);
+      print('GET COMPANIES ERROR: $e');
 
       showMessage(
         'حدث خطأ أثناء تحميل الشركات: $e',
@@ -215,7 +258,7 @@ class AddCarCubit extends Cubit<AddCarState> {
     }
   }
 
-  // جلب الأصناف وعدد الزجاجات بالبالتة من Supabase
+  // جلب الأصناف وعدد الزجاجات بالبالتة
   Future<void> getProducts() async {
     try {
       final response = await supabase
@@ -240,7 +283,7 @@ class AddCarCubit extends Cubit<AddCarState> {
 
       emit(AddCarSuccessState());
     } catch (e) {
-      print(e);
+      print('GET PRODUCTS ERROR: $e');
 
       showMessage(
         'حدث خطأ أثناء تحميل الأصناف: $e',
@@ -271,7 +314,8 @@ class AddCarCubit extends Cubit<AddCarState> {
       return;
     }
 
-    final companyName = companyNameController.text.trim().isNotEmpty
+    final companyName =
+    companyNameController.text.trim().isNotEmpty
         ? companyNameController.text.trim()
         : selectedCompany?.companyName ?? '';
 
@@ -385,10 +429,12 @@ class AddCarCubit extends Cubit<AddCarState> {
       print(e);
       print(stackTrace);
 
-      emit(AddCarFailedState(e.toString()));
+      final friendlyError = getFriendlyError(e);
+
+      emit(AddCarFailedState(friendlyError));
 
       showMessage(
-        getFriendlyError(e),
+        friendlyError,
         isError: true,
       );
     }

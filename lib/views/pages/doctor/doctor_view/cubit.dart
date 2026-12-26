@@ -1,6 +1,7 @@
 
 import 'package:company_apg_2026/views/pages/doctor/salary_doctor/view.dart';
 import 'package:company_apg_2026/views/pages/doctor/doctor_view/state.dart';
+import 'package:company_apg_2026/core/services/storage_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -34,15 +35,12 @@ class DoctorCubit extends Cubit<DoctorState> {
 
       _refreshTimer?.cancel();
 
-      _refreshTimer = Timer(
-        const Duration(milliseconds: 300),
-            () {
-          if (!isClosed) {
-            print('DOCTOR DASHBOARD REFRESH STARTED');
-            getDoctorData(showLoading: false);
-          }
-        },
-      );
+      _refreshTimer = Timer(const Duration(milliseconds: 300), () {
+        if (!isClosed) {
+          print('DOCTOR DASHBOARD REFRESH STARTED');
+          getDoctorData(showLoading: false);
+        }
+      });
     }
 
     _doctorChannel!
@@ -138,13 +136,17 @@ class DoctorCubit extends Cubit<DoctorState> {
     doctorData = response;
 
     doctorName = response['name']?.toString() ?? '';
-    doctorImage = response['image_url']?.toString() ?? '';
+
+    doctorImage = await createStorageImageUrl(
+      client: client,
+      value: response['image_url']?.toString(),
+      bucket: 'president-images',
+    );
+
     doctorJobTitle = response['job_title']?.toString() ?? '';
 
-    doctorSalary = double.tryParse(
-      response['salary']?.toString() ?? '0',
-    ) ??
-        0;
+    doctorSalary =
+        double.tryParse(response['salary']?.toString() ?? '0') ?? 0;
   }
 
   // ================= GET INVENTORY VALUE =================
@@ -157,10 +159,9 @@ class DoctorCubit extends Cubit<DoctorState> {
     double total = 0;
 
     for (final item in products) {
-      total += double.tryParse(
-        item['total_bottles_value']?.toString() ?? '0',
-      ) ??
-          0;
+      total +=
+          double.tryParse(item['total_bottles_value']?.toString() ?? '0') ??
+              0;
     }
 
     totalInventoryValue = total;
@@ -176,22 +177,16 @@ class DoctorCubit extends Cubit<DoctorState> {
 
       // ================= EMPLOYEES DATA =================
 
-      final employees = await client
-          .from('employees')
-          .select('id');
+      final employees = await client.from('employees').select('id');
 
-      final salaries = await client
-          .from('salary_details')
-          .select('total_salary');
+      // ================= TOTAL EMPLOYEES SALARY =================
+      // الجمع يتم داخل Supabase من خلال الدالة المنشأة
 
-      double total = 0;
+      final salaryResponse =
+      await client.rpc('get_total_employees_salary');
 
-      for (final item in salaries) {
-        total += double.tryParse(
-          item['total_salary']?.toString() ?? '0',
-        ) ??
-            0;
-      }
+      final total =
+          double.tryParse(salaryResponse.toString()) ?? 0;
 
       departments[0]['subtitle_2'] = employees.length.toString();
 
@@ -222,14 +217,12 @@ class DoctorCubit extends Cubit<DoctorState> {
       print('END UTC: $endUtc');
 
       // السيارات الموجودة حاليًا في جدول car
-      final todayCarRecords = await client
-          .from('car')
-          .select('id');
+      final todayCarRecords =
+      await client.from('car').select('id');
 
       // كل السيارات الموجودة حاليًا في جدول waiting_cars
-      final waitingCars = await client
-          .from('waiting_cars')
-          .select('id');
+      final waitingCars =
+      await client.from('waiting_cars').select('id');
 
       // السيارات التي تم تحميلها فعليًا خلال آخر 24 ساعة
       // باستخدام loaded_at وليس created_at
@@ -241,20 +234,18 @@ class DoctorCubit extends Cubit<DoctorState> {
 
       // ================= UPDATE DEPARTMENTS =================
 
-      departments[2]['subtitle_2'] =
-          todayCarRecords.length.toString();
+      departments[2]['subtitle_2'] = todayCarRecords.length.toString();
 
-      departments[3]['subtitle_2'] =
-          waitingCars.length.toString();
+      departments[3]['subtitle_2'] = waitingCars.length.toString();
 
-      departments[4]['subtitle_2'] =
-          loadedCars.length.toString();
+      departments[4]['subtitle_2'] = loadedCars.length.toString();
 
       print('DOCTOR CARS CURRENT IN CAR: ${todayCarRecords.length}');
       print('DOCTOR WAITING CURRENT: ${waitingCars.length}');
       print('DOCTOR LOADED LAST 24 HOURS: ${loadedCars.length}');
       print('DOCTOR LOADED RECORDS: $loadedCars');
       print('DOCTOR INVENTORY VALUE: $totalInventoryValue');
+      print('DOCTOR TOTAL EMPLOYEES SALARY: $totalEmployeesSalary');
       print('========== DOCTOR CARS DATA SUCCESS ==========');
 
       // ================= PRESIDENT DATA =================

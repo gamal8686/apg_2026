@@ -1,3 +1,4 @@
+
 import 'package:company_apg_2026/core/logic/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,7 +15,9 @@ class CreateLoginCubit extends Cubit<StateCreateLogin> {
   final email = TextEditingController();
   final password = TextEditingController();
   final newPassword = TextEditingController();
+
   bool isLoading = false;
+
   final supabase = Supabase.instance.client;
 
   Future<void> sentData() async {
@@ -25,14 +28,21 @@ class CreateLoginCubit extends Cubit<StateCreateLogin> {
       return;
     }
 
-    isLoading = true;
+    if (name.text.trim().isEmpty) {
+      emit(StateCreateLoginError('اكتب اسم الموظف'));
+      return;
+    }
 
+    isLoading = true;
     emit(StateCreateLoginLoading());
 
     try {
       final response = await supabase.auth.signUp(
         email: email.text.trim(),
         password: password.text.trim(),
+        data: {
+          'name': name.text.trim(),
+        },
       );
 
       final user = response.user ?? response.session?.user;
@@ -49,10 +59,17 @@ class CreateLoginCubit extends Cubit<StateCreateLogin> {
       emit(StateCreateLoginError(e.message));
     } catch (e) {
       emit(StateCreateLoginError(e.toString()));
-    }finally {
+    } finally {
       isLoading = false;
     }
+  }
 
-
+  @override
+  Future<void> close() {
+    name.dispose();
+    email.dispose();
+    password.dispose();
+    newPassword.dispose();
+    return super.close();
   }
 }

@@ -1,4 +1,3 @@
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,6 +9,34 @@ class WaitingCarsCubit extends Cubit<WaitingCarsState> {
   }
 
   final supabase = Supabase.instance.client;
+
+  bool _isPermissionError(Object error) {
+    final value = error.toString().toLowerCase();
+
+    return value.contains('42501') ||
+        value.contains('permission denied') ||
+        value.contains('permission') ||
+        value.contains('forbidden') ||
+        value.contains('not authorized') ||
+        value.contains('not allowed') ||
+        value.contains('not permitted') ||
+        value.contains('insufficient privilege') ||
+        value.contains('row-level security') ||
+        value.contains('rls') ||
+        value.contains('ليس لديك صلاحية') ||
+        value.contains('لا تملك صلاحية') ||
+        value.contains('غير مصرح') ||
+        value.contains('غير مسموح') ||
+        value.contains('صلاحية');
+  }
+
+  String _friendlyError(Object error) {
+    if (_isPermissionError(error)) {
+      return 'حسابك لا يملك الصلاحية المطلوبة لتنفيذ هذا الإجراء.';
+    }
+    return error.toString();
+  }
+
   Future<bool> deleteWaitingCar(int carId) async {
     return performAction(
       carId: carId,
@@ -34,11 +61,8 @@ class WaitingCarsCubit extends Cubit<WaitingCarsState> {
           .select()
           .order('created_at', ascending: true);
 
-      final loadedCars =
-      List<Map<String, dynamic>>.from(carsResponse);
-
-      final loadedItems =
-      List<Map<String, dynamic>>.from(itemsResponse);
+      final loadedCars = List<Map<String, dynamic>>.from(carsResponse);
+      final loadedItems = List<Map<String, dynamic>>.from(itemsResponse);
 
       final Map<int, List<Map<String, dynamic>>> groupedItems = {};
 
@@ -56,10 +80,14 @@ class WaitingCarsCubit extends Cubit<WaitingCarsState> {
         isLoading: false,
         clearError: true,
       ));
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('GET WAITING CARS ERROR: $e');
+      print('STACK TRACE: $stackTrace');
+
       emit(state.copyWith(
         isLoading: false,
-        error: e.toString(),
+        error: _friendlyError(e),
+        isPermissionError: _isPermissionError(e),
       ));
     }
   }
@@ -121,8 +149,8 @@ class WaitingCarsCubit extends Cubit<WaitingCarsState> {
         },
       );
 
-      final remainingProcessing =
-      Set<int>.from(state.processingCars)..remove(carId);
+      final remainingProcessing = Set<int>.from(state.processingCars)
+        ..remove(carId);
 
       emit(state.copyWith(
         processingCars: remainingProcessing,
@@ -131,13 +159,17 @@ class WaitingCarsCubit extends Cubit<WaitingCarsState> {
       await getWaitingCars();
 
       return true;
-    } catch (e) {
-      final remainingProcessing =
-      Set<int>.from(state.processingCars)..remove(carId);
+    } catch (e, stackTrace) {
+      print('WAITING CAR ACTION ERROR ($functionName): $e');
+      print('STACK TRACE: $stackTrace');
+
+      final remainingProcessing = Set<int>.from(state.processingCars)
+        ..remove(carId);
 
       emit(state.copyWith(
         processingCars: remainingProcessing,
-        error: e.toString(),
+        error: _friendlyError(e),
+        isPermissionError: _isPermissionError(e),
       ));
 
       return false;

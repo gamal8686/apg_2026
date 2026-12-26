@@ -16,21 +16,18 @@ class CarCubit extends Cubit<CarState> {
 
   Map<int, List<DetailsCarModel>> carItemsById = {};
 
-  // عدد السيارات المضافة خلال يوم التشغيل الحالي
+  // عدد السيارات المضافة خلال يوم التشغيل الحالي.
   int addedTodayCount = 0;
 
-  // عدد السيارات التي تم تحميلها خلال يوم التشغيل الحالي
+  // عدد السيارات التي تم تحميلها خلال يوم التشغيل الحالي.
   int loadedTodayCount = 0;
 
-  // العربيات التي تم تحميلها من القائمة الحالية
   List<CarModel> get loadedCars =>
       car.where((element) => element.status == 'loaded').toList();
 
-  // العربيات التي لم يتم تحميلها
   List<CarModel> get waitingCars =>
       car.where((element) => element.status == 'waiting').toList();
 
-  // تحديد يوم التشغيل من الساعة 8 صباحاً إلى 8 صباحاً في اليوم التالي
   DateTime get loadingDayStart {
     final now = DateTime.now();
 
@@ -48,12 +45,58 @@ class CarCubit extends Cubit<CarState> {
     return start;
   }
 
-  // جلب بيانات العربيات والأصناف وعدد الإضافات والتحميلات اليومية
+  // تحديد هل الخطأ متعلق بالصلاحيات.
+  bool _isPermissionError(Object error) {
+    if (error is PostgrestException) {
+      if (error.code == '42501') {
+        return true;
+      }
+    }
+
+    final message = error.toString().toLowerCase();
+
+    return message.contains('permission denied') ||
+        message.contains('insufficient privilege') ||
+        message.contains('not authorized') ||
+        message.contains('unauthorized') ||
+        message.contains('ليس لديك صلاحية') ||
+        message.contains('لا تملك صلاحية') ||
+        message.contains('غير مصرح') ||
+        message.contains('غير مسموح') ||
+        message.contains('صلاحية');
+  }
+
+  // تحويل الخطأ إلى رسالة مفهومة.
+  String _friendlyError(Object error) {
+    if (_isPermissionError(error)) {
+      return 'الإجراء ده مش من اختصاصك.\n'
+          'حسابك لا يملك الصلاحية المطلوبة لتنفيذ العملية.\n'
+          'برجاء الرجوع لمسؤول النظام.';
+    }
+
+    if (error is PostgrestException) {
+      return error.message;
+    }
+
+    return error.toString();
+  }
+
+  // إصدار حالة الخطأ مع تحديد نوعه.
+  void _emitError(Object error) {
+    emit(
+      CarErrorState(
+        _friendlyError(error),
+        isPermissionError: _isPermissionError(error),
+      ),
+    );
+  }
+
+  // جلب بيانات العربيات والأصناف والعدادات اليومية.
   Future<void> getCars() async {
     try {
       emit(CarLoadingState());
 
-      // STEP 1: جلب العربيات
+      // STEP 1: جلب العربيات.
       final data = await supabase
           .from('car')
           .select()
@@ -61,7 +104,7 @@ class CarCubit extends Cubit<CarState> {
 
       car = data.map((e) => CarModel.fromJson(e)).toList();
 
-      // STEP 2: جلب أصناف العربيات
+      // STEP 2: جلب أصناف العربيات.
       final itemsResponse = await supabase
           .from('car_items')
           .select()
@@ -84,20 +127,20 @@ class CarCubit extends Cubit<CarState> {
 
       carItemsById = groupedItems;
 
-      // STEP 3: حساب يوم التشغيل من الساعة 8 صباحاً
+      // STEP 3: حساب يوم التشغيل من الساعة 8 صباحاً.
       final start = loadingDayStart;
       final end = start.add(const Duration(days: 1));
 
       final startUtc = start.toUtc().toIso8601String();
       final endUtc = end.toUtc().toIso8601String();
 
-      // STEP 4: حساب السيارات المضافة اليوم من created_at
+      // STEP 4: حساب السيارات المضافة اليوم.
       addedTodayCount = car.where((element) {
         return !element.createdAt.isBefore(start) &&
             element.createdAt.isBefore(end);
       }).length;
 
-      // STEP 5: جلب عدد السيارات المحملة من وقت التحميل الفعلي
+      // STEP 5: جلب عدد السيارات المحملة اليوم.
       final loadedData = await supabase
           .from('new_storage')
           .select('id, loaded_at')
@@ -108,19 +151,19 @@ class CarCubit extends Cubit<CarState> {
 
       emit(CarSuccessState(car));
     } catch (e, stackTrace) {
-      print('ERROR: $e');
+      print('CAR ERROR: $e');
       print('STACK TRACE: $stackTrace');
 
-      emit(CarErrorState(e.toString()));
+      _emitError(e);
     }
   }
 
-  // جلب أصناف عربية معينة
+  // جلب أصناف سيارة معينة.
   List<DetailsCarModel> getItemsForCar(int carId) {
     return carItemsById[carId] ?? [];
   }
 
-  // نقل العربية وأصنافها إلى التخزين الجديد
+  // نقل السيارة وأصنافها إلى المخزن الجديد.
   Future<void> moveCarToStorage(int carId) async {
     try {
       emit(CarLoadingState());
@@ -132,14 +175,16 @@ class CarCubit extends Cubit<CarState> {
         },
       );
 
-      // إعادة تحميل البيانات وتحديث العدادات
       await getCars();
-    } catch (e) {
-      emit(CarErrorState(e.toString()));
+    } catch (e, stackTrace) {
+      print('MOVE CAR TO STORAGE ERROR: $e');
+      print('STACK TRACE: $stackTrace');
+
+      _emitError(e);
     }
   }
 
-  // نقل العربية وأصنافها إلى جدول السيارات المنتظرة
+  // نقل السيارة وأصنافها إلى سيارات الانتظار.
   Future<void> moveCarToWaiting(int carId) async {
     try {
       emit(CarLoadingState());
@@ -152,12 +197,15 @@ class CarCubit extends Cubit<CarState> {
       );
 
       await getCars();
-    } catch (e) {
-      emit(CarErrorState(e.toString()));
+    } catch (e, stackTrace) {
+      print('MOVE CAR TO WAITING ERROR: $e');
+      print('STACK TRACE: $stackTrace');
+
+      _emitError(e);
     }
   }
 
-  // حذف عربية
+  // حذف سيارة.
   Future<void> deleteCar(int carId) async {
     try {
       await supabase
@@ -166,8 +214,11 @@ class CarCubit extends Cubit<CarState> {
           .eq('id', carId);
 
       await getCars();
-    } catch (e) {
-      emit(CarErrorState(e.toString()));
+    } catch (e, stackTrace) {
+      print('DELETE CAR ERROR: $e');
+      print('STACK TRACE: $stackTrace');
+
+      _emitError(e);
     }
   }
 }
