@@ -1,3 +1,4 @@
+
 import 'package:company_apg_2026/core/services/storage_image.dart';
 import 'package:company_apg_2026/views/pages/category/state.dart';
 import 'package:flutter/foundation.dart';
@@ -9,135 +10,131 @@ class CategoryCubit extends Cubit<CategoryState> {
     init();
   }
 
-  Future<void> init() async {
-    try {
-      emit(CategoryLoadingState());
-      await createEmployeeIfNotExists();
-      await getUserData();
-      await getEmployeesCount();
-      await getOrdersCount();
-      await getProductCount();
-      await getCarCount();
-      emit(CategorySuccessState());
-    } catch (e) {
-      emit(CategoryErrorState(e.toString()));
-    }
-  }
+  final supabase = Supabase.instance.client;
 
   int employeesCount = 0;
   int ordersCount = 0;
   int productCount = 0;
   int carCount = 0;
 
+  Map<String, dynamic>? userData;
+
+  // المنتج النهائي فقط له صلاحية كاملة.
+  bool get isFullAccess {
+    final departmentId = int.tryParse(
+      userData?['department_id']?.toString() ?? '',
+    );
+
+    return departmentId == 1;
+  }
+
+  Future<void> init() async {
+    try {
+      emit(CategoryLoadingState());
+
+      await getUserData();
+
+      if (userData == null) {
+        throw Exception('لم يتم العثور على بيانات الموظف');
+      }
+
+      await getEmployeesCount();
+      await getOrdersCount();
+
+      // لا نحمل بيانات الإنتاج والسيارات للأقسام المحدودة.
+      if (isFullAccess) {
+        await getProductCount();
+        await getCarCount();
+      }
+
+      emit(CategorySuccessState());
+    } catch (e) {
+      debugPrint('CATEGORY INIT ERROR: $e');
+      emit(CategoryErrorState(e.toString()));
+    }
+  }
+
+  Future<void> getUserData() async {
+    final user = supabase.auth.currentUser;
+
+    if (user == null) {
+      throw Exception('لا يوجد مستخدم مسجل الدخول');
+    }
+
+    final response = await supabase
+        .from('employees')
+        .select()
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+    if (response == null) {
+      throw Exception('سجل الموظف غير موجود');
+    }
+
+    userData = {
+      ...response,
+      'image': await createStorageImageUrl(
+        client: supabase,
+        value: response['image']?.toString(),
+        bucket: 'employees',
+      ),
+    };
+
+    debugPrint('EMPLOYEE DEPARTMENT ID: ${userData?['department_id']}');
+    debugPrint('EMPLOYEE FULL ACCESS: $isFullAccess');
+  }
+
+  Future<void> getEmployeesCount() async {
+    try {
+      final response = await supabase
+          .from('employees')
+          .select('id');
+
+      employeesCount = (response as List).length;
+    } catch (e) {
+      debugPrint('GET EMPLOYEES COUNT ERROR: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> getOrdersCount() async {
+    try {
+      final response = await supabase
+          .from('orders')
+          .select('id');
+
+      ordersCount = (response as List).length;
+    } catch (e) {
+      debugPrint('GET ORDERS COUNT ERROR: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> getProductCount() async {
+    try {
+      final response = await supabase
+          .from('glass_products')
+          .select('id');
+
+      productCount = (response as List).length;
+    } catch (e) {
+      debugPrint('GET PRODUCT COUNT ERROR: $e');
+      rethrow;
+    }
+  }
+
   Future<void> getCarCount() async {
     try {
-      final count = await Supabase.instance.client
+      final count = await supabase
           .from('car')
           .count(CountOption.exact);
 
       carCount = count;
 
       debugPrint('CATEGORY CAR COUNT FROM SUPABASE: $carCount');
-
-      emit(CategorySuccessState());
     } catch (e) {
       debugPrint('GET CAR COUNT ERROR: $e');
-      emit(CategoryErrorState(e.toString()));
-    }
-  }
-
-  Future<void> getProductCount() async {
-    try {
-      final response = await Supabase.instance.client
-          .from('glass_products')
-          .select('id');
-
-      productCount = (response as List).length;
-
-      emit(CategorySuccessState());
-    } catch (e) {
-      print(e);
-      emit(CategoryErrorState(e.toString()));
-    }
-  }
-
-  Future<void> getOrdersCount() async {
-    try {
-      final response = await Supabase.instance.client
-          .from('orders')
-          .select('id');
-
-      ordersCount = (response as List).length;
-
-      emit(CategorySuccessState());
-    } catch (e) {
-      print(e);
-      emit(CategoryErrorState(e.toString()));
-    }
-  }
-
-  Future<void> getEmployeesCount() async {
-    try {
-      final response = await Supabase.instance.client
-          .from('employees')
-          .select('id');
-
-      employeesCount = (response as List).length;
-
-      emit(CategorySuccessState());
-    } catch (e) {
-      emit(CategoryErrorState(e.toString()));
-    }
-  }
-
-  Future<void> createEmployeeIfNotExists() async {
-    try {
-      final user = Supabase.instance.client.auth.currentUser!.id;
-
-      if (user == null) return;
-
-      final res = await Supabase.instance.client
-          .from('employees')
-          .select()
-          .eq('user_id', user)
-          .maybeSingle();
-
-      if (res == null) {
-        await Supabase.instance.client.from('employees').insert({
-          'user_id': user,
-          'name': '',
-          'phone': '',
-          'address': '',
-        });
-      }
-    } catch (e) {
-      debugPrint('createEmployeeIfNotExists Error: $e');
-      emit(CategoryErrorState(e.toString()));
-    }
-  }
-
-  Map<String, dynamic>? userData;
-
-  Future<void> getUserData() async {
-    try {
-      final user = Supabase.instance.client.auth.currentUser!.id;
-
-      final response = await Supabase.instance.client
-          .from('employees')
-          .select()
-          .eq('user_id', user)
-          .single();
-
-      userData = {
-        ...response,
-        'image': await createStorageImageUrl(
-          client: Supabase.instance.client,
-          value: response['image']?.toString(),
-          bucket: 'employees',
-        ),
-      };
-    } catch (e) {
-      emit(CategoryErrorState(e.toString()));
+      rethrow;
     }
   }
 }

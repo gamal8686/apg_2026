@@ -161,9 +161,9 @@ class _DoctorViewState extends State<DoctorView> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => DoctorCubit()
-        ..getDoctorData()
-        ..subscribeToDoctorUpdates(),
+      // الـ Cubit بيبدأ التحميل والـ Realtime من الـ constructor.
+      // ممنوع نكرر getDoctorData أو subscribeToDoctorUpdates هنا.
+      create: (context) => DoctorCubit(),
       child: Builder(
         builder: (context) {
           final cubit = context.read<DoctorCubit>();
@@ -456,7 +456,8 @@ class _DoctorViewState extends State<DoctorView> {
                                                 fontFamily: 'Cairo',
                                                 fontSize: 16.sp,
                                                 fontWeight: FontWeight.w800,
-                                                color: const Color(0xff39734A),
+                                                color:
+                                                const Color(0xff39734A),
                                               ),
                                             ),
                                           ],
@@ -472,45 +473,113 @@ class _DoctorViewState extends State<DoctorView> {
                                   ),
                                 ),
                               ),
+                              SizedBox(height: 25.h),
+                              // Salary Details
+                              BlocBuilder<DoctorCubit, DoctorState>(
+                                builder: (context, state) {
+                                  final cubit = context.read<DoctorCubit>();
+
+                                  return Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: 15.w),
+                                    child: ExpansionTileCard(
+                                      baseColor: Colors.white,
+                                      expandedColor: Colors.white,
+                                      borderRadius: BorderRadius.circular(18.r),
+                                      leading: Icon(
+                                        Icons.account_balance_wallet_rounded,
+                                        color: gold,
+                                      ),
+                                      title: Text(
+                                        'تفاصيل الراتب',
+                                        style: TextStyle(
+                                          fontFamily: 'Cairo',
+                                          fontWeight: FontWeight.bold,
+                                          color: primary,
+                                          fontSize: 16.sp,
+                                        ),
+                                      ),
+                                      children: [
+                                        const Divider(),
+
+                                        if (cubit.salaryError != null)
+                                          Padding(
+                                            padding: EdgeInsets.all(12.w),
+                                            child: Text(
+                                              'تعذر تحميل تفاصيل الراتب\n${cubit.salaryError}',
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                fontFamily: 'Cairo',
+                                                fontSize: 12.sp,
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          )
+                                        else if (cubit.salaryDetails.isEmpty)
+                                          Padding(
+                                            padding: EdgeInsets.all(16.w),
+                                            child: Text(
+                                              'لا توجد بنود راتب مسجلة',
+                                              style: TextStyle(
+                                                fontFamily: 'Cairo',
+                                                fontSize: 13.sp,
+                                                color: primary,
+                                              ),
+                                            ),
+                                          )
+                                        else
+                                          ...cubit.salaryDetails.map((item) {
+                                            return _salaryRow(
+                                              item['title']?.toString() ?? '',
+                                              item['value']?.toString() ?? '0 جنيه',
+                                              item['type']?.toString() ?? 'neutral',
+                                            );
+                                          }),
+
+                                        const Divider(),
+
+                                        Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 16.w,
+                                            vertical: 13.h,
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                'إجمالي مرتب الدكتور',
+                                                style: TextStyle(
+                                                  fontFamily: 'Cairo',
+                                                  fontSize: 15.sp,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: primary,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${_formatMoney(cubit.doctorSalary)} جنيه',
+                                                style: TextStyle(
+                                                  fontFamily: 'Cairo',
+                                                  fontSize: 16.sp,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: const Color(0xff39734A),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                             ],
                           ),
                         );
                       },
                     ),
 
-                    SizedBox(height: 25.h),
 
-                    // Salary Details
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 15.w),
-                      child: ExpansionTileCard(
-                        baseColor: Colors.white,
-                        expandedColor: Colors.white,
-                        borderRadius: BorderRadius.circular(18.r),
-                        leading: Icon(
-                          Icons.account_balance_wallet_rounded,
-                          color: gold,
-                        ),
-                        title: Text(
-                          'تفاصيل الراتب',
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontWeight: FontWeight.bold,
-                            color: primary,
-                            fontSize: 16.sp,
-                          ),
-                        ),
-                        children: [
-                          const Divider(),
-                          ...cubit.salaryDetails.map(
-                                (item) => _salaryRow(
-                              item['title']!,
-                              item['value']!,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+
 
                     SizedBox(height: 20.h),
 
@@ -557,7 +626,22 @@ class _DoctorViewState extends State<DoctorView> {
     );
   }
 
-  Widget _salaryRow(String title, String value) {
+  Widget _salaryRow(String title, String value, String type) {
+    Color valueColor;
+
+    switch (type.toLowerCase()) {
+      case 'addition':
+        valueColor = const Color(0xff39734A);
+        break;
+
+      case 'deduction':
+        valueColor = const Color(0xffC62828);
+        break;
+
+      default:
+        valueColor = primary;
+    }
+
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: 16.w,
@@ -566,21 +650,24 @@ class _DoctorViewState extends State<DoctorView> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 14.sp,
-              color: primary,
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontFamily: 'Cairo',
+                fontSize: 14.sp,
+                color: primary,
+              ),
             ),
           ),
+          SizedBox(width: 10.w),
           Text(
             value,
             style: TextStyle(
               fontFamily: 'Cairo',
               fontSize: 14.sp,
               fontWeight: FontWeight.bold,
-              color: primary,
+              color: valueColor,
             ),
           ),
         ],

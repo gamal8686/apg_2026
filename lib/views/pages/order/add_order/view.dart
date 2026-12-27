@@ -86,6 +86,42 @@ class _AddOrderViewState extends State<AddOrderView> {
     }
   }
 
+  Future<String> getSenderName() async {
+    final user = supabase.auth.currentUser;
+
+    if (user == null) {
+      throw Exception('لا يوجد مستخدم مسجل الدخول');
+    }
+
+    // أولاً: التحقق من حساب الدكتور.
+    final doctorData = await supabase
+        .from('doctor')
+        .select('name')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+    final doctorName = doctorData?['name']?.toString().trim();
+
+    if (doctorName != null && doctorName.isNotEmpty) {
+      return doctorName;
+    }
+
+    // ثانياً: التحقق من حساب الموظف.
+    final employeeData = await supabase
+        .from('employees')
+        .select('name')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+    final employeeName = employeeData?['name']?.toString().trim();
+
+    if (employeeName != null && employeeName.isNotEmpty) {
+      return employeeName;
+    }
+
+    throw Exception('لم يتم العثور على اسم صاحب الحساب الحالي');
+  }
+
   Future<void> publishOrder() async {
     if (!fromKey.currentState!.validate()) return;
 
@@ -94,14 +130,7 @@ class _AddOrderViewState extends State<AddOrderView> {
     setState(() => isPublishing = true);
 
     try {
-      final doctorData = await supabase
-          .from('doctor')
-          .select('name')
-          .eq('id', 1)
-          .maybeSingle();
-
-      final doctorName =
-          doctorData?['name']?.toString() ?? 'الدكتور';
+      final senderName = await getSenderName();
 
       String targetType;
       int? departmentId;
@@ -122,7 +151,7 @@ class _AddOrderViewState extends State<AddOrderView> {
       final data = {
         'title': instructionTitleController.text.trim(),
         'content': instructionContentController.text.trim(),
-        'text': doctorName,
+        'text': senderName,
         'target_type': targetType,
         'department_id': departmentId,
         'shift_id': shiftId,
@@ -259,9 +288,7 @@ class _AddOrderViewState extends State<AddOrderView> {
                   return null;
                 },
               ),
-
               SizedBox(height: 18.h),
-
               buildSectionTitle('محتوى التعليمات'),
               AppInput(
                 controller: instructionContentController,
@@ -274,10 +301,8 @@ class _AddOrderViewState extends State<AddOrderView> {
                   return null;
                 },
               ),
-
               if (!isEmployeeMessage) ...[
                 SizedBox(height: 22.h),
-
                 buildSectionTitle('القسم'),
                 buildDropdown(
                   hint: 'اختر القسم',
@@ -297,10 +322,8 @@ class _AddOrderViewState extends State<AddOrderView> {
                     });
                   },
                 ),
-
                 if (selectedDepartmentId != null) ...[
                   SizedBox(height: 18.h),
-
                   buildSectionTitle('الوردية'),
                   buildDropdown(
                     hint: 'كل الورديات',
@@ -314,7 +337,6 @@ class _AddOrderViewState extends State<AddOrderView> {
                   ),
                 ],
               ],
-
               if (isEmployeeMessage) ...[
                 SizedBox(height: 20.h),
                 Container(
@@ -336,9 +358,7 @@ class _AddOrderViewState extends State<AddOrderView> {
                   ),
                 ),
               ],
-
               SizedBox(height: 18.h),
-
               Container(
                 padding: EdgeInsets.all(12.w),
                 decoration: BoxDecoration(
@@ -366,9 +386,7 @@ class _AddOrderViewState extends State<AddOrderView> {
                   ],
                 ),
               ),
-
               SizedBox(height: 24.h),
-
               AppButton(
                 width: 390.w,
                 text: isPublishing

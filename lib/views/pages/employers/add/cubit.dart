@@ -101,11 +101,16 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
   Future<String> uploadImage() async {
     if (imageFile == null) return '';
 
-    final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final fileName =
+        '${DateTime.now().millisecondsSinceEpoch}.jpg';
 
-    await client.storage.from('employees').upload(fileName, imageFile!);
+    await client.storage
+        .from('employees')
+        .upload(fileName, imageFile!);
 
-    return 'employees/$fileName';
+    return client.storage
+        .from('employees')
+        .getPublicUrl(fileName);
   }
 
   Future<void> sentData() async {
@@ -114,7 +119,7 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
     }
 
     if (departmentId == null || shiftId == null) {
-      showMessage('من فضلك اختار القسم والوردية');
+      showMessage('من فضلك اختر القسم والوردية');
       return;
     }
 
@@ -152,18 +157,32 @@ class AddEmployerCubit extends Cubit<AddEmployerState> {
           .maybeSingle();
 
       if (updatedEmployee == null) {
-        throw Exception('لم يتم العثور على سجل الموظف المرتبط بالحساب');
+        throw Exception(
+          'لم يتم العثور على سجل الموظف المرتبط بالحساب',
+        );
       }
 
-      emit(AddEmployerSuccessState('تم استكمال بيانات الموظف بنجاح'));
+      emit(
+        AddEmployerSuccessState(
+          'تم استكمال بيانات الموظف بنجاح',
+        ),
+      );
 
       goTo(HomePage(initialIndex: 0));
     } on PostgrestException catch (e) {
       emit(AddEmployerErrorState(e.message));
     } on StorageException catch (e) {
-      emit(AddEmployerErrorState('خطأ في رفع الصورة: ${e.message}'));
+      emit(
+        AddEmployerErrorState(
+          'خطأ في رفع الصورة: ${e.message}',
+        ),
+      );
     } catch (e) {
-      emit(AddEmployerErrorState('حدث خطأ أثناء حفظ بيانات الموظف: $e'));
+      emit(
+        AddEmployerErrorState(
+          'حدث خطأ أثناء حفظ بيانات الموظف: $e',
+        ),
+      );
     }
   }
 }

@@ -98,9 +98,11 @@ class OrderPage extends StatelessWidget {
                   onRefresh: cubit.getOrders,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 14.w,
-                      vertical: 10.h,
+                    padding: EdgeInsets.only(
+                      left: 14.w,
+                      right: 14.w,
+                      top: 10.h,
+                      bottom: 150.h,
                     ),
                     children: [
                       AppContainerPar(),

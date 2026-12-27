@@ -1,6 +1,6 @@
+
 import 'dart:io';
 
-import 'package:company_apg_2026/core/services/storage_image.dart';
 import 'package:company_apg_2026/views/pages/employers/edite/model.dart';
 import 'package:company_apg_2026/views/pages/employers/edite/state.dart';
 import 'package:flutter/cupertino.dart';
@@ -63,7 +63,9 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
   Future<void> getShifts() async {
     final response = await supabase.from('shifts').select();
 
-    shifts = (response as List).map((e) => Shift.fromJson(e)).toList();
+    shifts = (response as List)
+        .map((e) => Shift.fromJson(e))
+        .toList();
   }
 
   Future<void> getEmployeeData() async {
@@ -76,18 +78,16 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
     nameController.text = response['name'] ?? '';
     phoneController.text = response['phone'] ?? '';
     addressController.text = response['address'] ?? '';
-    numberController.text = response['employee_number']?.toString() ?? '';
+    numberController.text =
+        response['employee_number']?.toString() ?? '';
     jobTitleController.text = response['job_title'] ?? '';
-    nationalIdController.text = response['national_id']?.toString() ?? '';
+    nationalIdController.text =
+        response['national_id']?.toString() ?? '';
 
     departmentId = response['department_id'] as int?;
     shiftId = response['shift_id'] as int?;
 
-    currentImageUrl = await createStorageImageUrl(
-      client: supabase,
-      value: response['image']?.toString(),
-      bucket: 'employees',
-    );
+    currentImageUrl = response['image']?.toString();
   }
 
   Future<String> uploadImage() async {
@@ -98,9 +98,13 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
     final fileName =
         '${employeeId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
 
-    await supabase.storage.from('employees').upload(fileName, imageFile!);
+    await supabase.storage
+        .from('employees')
+        .upload(fileName, imageFile!);
 
-    return 'employees/$fileName';
+    return supabase.storage
+        .from('employees')
+        .getPublicUrl(fileName);
   }
 
   void pickImage(File file) {
@@ -119,7 +123,8 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
   }
 
   Future<void> sentData() async {
-    if (fromKey.currentState == null || !fromKey.currentState!.validate()) {
+    if (fromKey.currentState == null ||
+        !fromKey.currentState!.validate()) {
       return;
     }
 
@@ -135,16 +140,16 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
       final response = await supabase
           .from('employees')
           .update({
-            'employee_number': numberController.text.trim(),
-            'name': nameController.text.trim(),
-            'phone': phoneController.text.trim(),
-            'address': addressController.text.trim(),
-            'department_id': departmentId,
-            'shift_id': shiftId,
-            'job_title': jobTitleController.text.trim(),
-            'national_id': nationalIdController.text.trim(),
-            if (imageUrl != null) 'image': imageUrl,
-          })
+        'employee_number': numberController.text.trim(),
+        'name': nameController.text.trim(),
+        'phone': phoneController.text.trim(),
+        'address': addressController.text.trim(),
+        'department_id': departmentId,
+        'shift_id': shiftId,
+        'job_title': jobTitleController.text.trim(),
+        'national_id': nationalIdController.text.trim(),
+        if (imageUrl != null) 'image': imageUrl,
+      })
           .eq('id', employeeId)
           .select('id')
           .maybeSingle();
@@ -152,22 +157,22 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
       if (response == null) {
         emit(
           EditEmployerErrorState(
-            'لم يتم تعديل أي بيانات. تأكد من رقم الموظف وصلاحيات التعديل RLS',
+            'لم يتم تعديل أي بيانات. تأكد من رقم الموظف وصلاحيات التعديل.',
           ),
         );
         return;
       }
 
       if (imageUrl != null) {
-        currentImageUrl = await createStorageImageUrl(
-          client: supabase,
-          value: imageUrl,
-          bucket: 'employees',
-        );
+        currentImageUrl = imageUrl;
         imageFile = null;
       }
 
-      emit(EditEmployerSuccessState('تم تعديل بيانات الموظف بنجاح'));
+      emit(
+        EditEmployerSuccessState(
+          'تم تعديل بيانات الموظف بنجاح',
+        ),
+      );
     } on PostgrestException catch (e) {
       emit(EditEmployerErrorState(e.message));
     } on StorageException catch (e) {

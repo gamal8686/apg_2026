@@ -100,33 +100,49 @@ class HomePage extends StatelessWidget {
         builder: (context, state) {
           final navCubit = context.read<HomeNavCubit>();
 
-          final items = [
+          final allItems = [
             const _NavItem(
+              pageIndex: 0,
               image: 'category.png',
               label: 'الرئيسية',
               count: 0,
             ),
             const _NavItem(
+              pageIndex: 1,
               image: 'product_home.png',
               label: 'الإنتاج',
               count: 0,
             ),
             _NavItem(
+              pageIndex: 2,
               image: 'car.png',
               label: 'الشحن',
               count: navCubit.carsTodayCount,
             ),
             const _NavItem(
+              pageIndex: 3,
               image: 'parson.png',
               label: 'الموظفين',
               count: 0,
             ),
             _NavItem(
+              pageIndex: 4,
               image: 'orders.png',
               label: 'التعليمات',
               count: navCubit.ordersCount,
             ),
+            const _NavItem(
+              pageIndex: 5,
+              image: 'orders.png',
+              label: 'إرسال تعليمات',
+              count: 0,
+            ),
           ];
+
+          // إظهار الصفحات المسموح بها فقط.
+          final items = allItems
+              .where((item) => cubit.canOpenPage(item.pageIndex))
+              .toList();
 
           return Container(
             padding: EdgeInsets.only(
@@ -151,15 +167,18 @@ class HomePage extends StatelessWidget {
                 children: List.generate(
                   items.length,
                       (index) {
-                    final selected = cubit.currentIndex == index;
                     final item = items[index];
+
+                    // المقارنة برقم الصفحة الأصلي وليس ترتيب العنصر الظاهر.
+                    final selected =
+                        cubit.currentIndex == item.pageIndex;
 
                     return Expanded(
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () {
-                          if (cubit.currentIndex != index) {
-                            cubit.changeIndex(index);
+                          if (cubit.currentIndex != item.pageIndex) {
+                            cubit.changeIndex(item.pageIndex);
                           }
 
                           navCubit.loadCounts();
@@ -196,7 +215,6 @@ class HomePage extends StatelessWidget {
                                       height: 23.h,
                                     ),
                                   ),
-
                                   if (item.count > 0)
                                     Positioned(
                                       top: -10.h,
@@ -241,9 +259,7 @@ class HomePage extends StatelessWidget {
                                     ),
                                 ],
                               ),
-
                               SizedBox(height: 5.h),
-
                               AnimatedDefaultTextStyle(
                                 duration: const Duration(
                                   milliseconds: 250,
@@ -265,9 +281,7 @@ class HomePage extends StatelessWidget {
                                   softWrap: false,
                                 ),
                               ),
-
                               SizedBox(height: 5.h),
-
                               AnimatedContainer(
                                 duration: const Duration(
                                   milliseconds: 300,
@@ -296,11 +310,13 @@ class HomePage extends StatelessWidget {
 }
 
 class _NavItem {
+  final int pageIndex;
   final String image;
   final String label;
   final int count;
 
   const _NavItem({
+    required this.pageIndex,
     required this.image,
     required this.label,
     required this.count,
