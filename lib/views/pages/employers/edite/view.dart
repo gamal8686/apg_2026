@@ -178,28 +178,6 @@ class EditeEmployerView extends StatelessWidget {
                       controller: cubit.nationalIdController,
                     ),
 
-                    _title(context, 'القسم'),
-                    _dropdownContainer(
-                      child: DropdownButton<int>(
-                        value: cubit.departments.any(
-                              (e) => e.id == cubit.departmentId,
-                        )
-                            ? cubit.departmentId
-                            : null,
-                        isExpanded: true,
-                        hint: const Text('اختر القسم'),
-                        underline: const SizedBox(),
-                        items: cubit.departments.map((department) {
-                          return DropdownMenuItem<int>(
-                            value: department.id,
-                            child: Text(department.name),
-                          );
-                        }).toList(),
-                        onChanged: cubit.departments.isEmpty
-                            ? null
-                            : cubit.changeDepartment,
-                      ),
-                    ),
 
                     _title(context, 'الوردية'),
                     _dropdownContainer(

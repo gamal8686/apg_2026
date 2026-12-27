@@ -31,17 +31,16 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
   File? imageFile;
   String? currentImageUrl;
 
-  int? departmentId;
+
   int? shiftId;
 
-  List<Department> departments = [];
+
   List<Shift> shifts = [];
 
   bool dataLoaded = false;
 
   Future<void> init() async {
     try {
-      await getDepartments();
       await getShifts();
       await getEmployeeData();
 
@@ -52,13 +51,7 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
     }
   }
 
-  Future<void> getDepartments() async {
-    final response = await supabase.from('departments').select();
 
-    departments = (response as List)
-        .map((e) => Department.fromJson(e))
-        .toList();
-  }
 
   Future<void> getShifts() async {
     final response = await supabase.from('shifts').select();
@@ -84,7 +77,6 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
     nationalIdController.text =
         response['national_id']?.toString() ?? '';
 
-    departmentId = response['department_id'] as int?;
     shiftId = response['shift_id'] as int?;
 
     currentImageUrl = response['image']?.toString();
@@ -112,10 +104,7 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
     emit(EditEmployerUpdateState());
   }
 
-  void changeDepartment(int? value) {
-    departmentId = value;
-    emit(EditEmployerUpdateState());
-  }
+
 
   void changeShift(int? value) {
     shiftId = value;
@@ -144,7 +133,7 @@ class EditEmployerCubit extends Cubit<EditEmployerState> {
         'name': nameController.text.trim(),
         'phone': phoneController.text.trim(),
         'address': addressController.text.trim(),
-        'department_id': departmentId,
+
         'shift_id': shiftId,
         'job_title': jobTitleController.text.trim(),
         'national_id': nationalIdController.text.trim(),

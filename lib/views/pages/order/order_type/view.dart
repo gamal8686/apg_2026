@@ -113,13 +113,11 @@ class OrderTypeView extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xffF5F3F0),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: primary,
         foregroundColor: Colors.white,
         centerTitle: true,
-        leading: AppBack(
-          pass: 'arrow-left.svg',
-          onTap: () => Navigator.pop(context),
-        ),
+
         title: Text(
           'إرسال تعليمات',
           style: TextStyle(

@@ -12,11 +12,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/components/app_validator.dart';
 import '../../../core/logic/helper_methods.dart';
-import '../../../core/service/service_locator.dart';
 import '../../pages/employers/add/view.dart';
 import '../../pages/home_page/view.dart';
 import '../../pages/doctor/doctor_view/view.dart';
-import '../Create_Login/cubit.dart';
 import '../create_login/view.dart';
 import 'cubit.dart';
 
@@ -39,7 +37,7 @@ class _LoginViewState extends State<LoginView> {
           return PopScope(
             canPop: false,
             child: Scaffold(
-              backgroundColor: Color(0xffE4E4E4),
+              backgroundColor: const Color(0xffE4E4E4),
               body: SingleChildScrollView(
                 padding: EdgeInsetsGeometry.all(15.w),
                 child: Form(
@@ -110,14 +108,14 @@ class _LoginViewState extends State<LoginView> {
                             onChanged: (value) {},
                             value: true,
                           ),
-                          Spacer(),
+                          const Spacer(),
                           Text(
                             'هل نسيت كلمة المرور؟',
                             style: TextStyle(
                               fontSize: 15.sp,
                               fontFamily: 'Cairo',
                               fontWeight: FontWeight.w500,
-                              color: Color(0xff4E4E4E),
+                              color: const Color(0xff4E4E4E),
                             ),
                           ),
                         ],
@@ -127,8 +125,7 @@ class _LoginViewState extends State<LoginView> {
                         listener: (context, state) async {
                           if (state is StateLoginSuccess) {
                             try {
-                              final supabase =
-                                  Supabase.instance.client;
+                              final supabase = Supabase.instance.client;
                               final userId =
                                   supabase.auth.currentUser!.id;
 
@@ -162,63 +159,23 @@ class _LoginViewState extends State<LoginView> {
                                 return;
                               }
 
-                              // التحقق من حساب الموظف واكتمال بياناته
                               // التحقق من حساب الموظف
                               final employee = await supabase
                                   .from('employees')
-                                  .select('employee_number')
+                                  .select('id')
                                   .eq('user_id', userId)
                                   .maybeSingle();
 
                               if (!context.mounted) return;
 
-                              if (employee == null ||
-                                  (employee['employee_number'] ?? '').toString().trim().isEmpty) {
-                                goTo(AddEmployerView());
-                              } else {
-                                goTo(HomePage(initialIndex: 0));
-                              }
-
-                              // لو مفيش سجل موظف
                               if (employee == null) {
+                                // لا يوجد سجل للموظف حتى الآن
                                 goTo(AddEmployerView());
-                                return;
-                              }
-
-                              // التحقق من اكتمال البيانات المطلوبة
-                              final isEmployeeComplete =
-                                  (employee['employee_number'] ?? '')
-                                      .toString()
-                                      .trim()
-                                      .isNotEmpty &&
-                                      (employee['name'] ?? '')
-                                          .toString()
-                                          .trim()
-                                          .isNotEmpty &&
-                                      (employee['phone'] ?? '')
-                                          .toString()
-                                          .trim()
-                                          .isNotEmpty &&
-                                      (employee['address'] ?? '')
-                                          .toString()
-                                          .trim()
-                                          .isNotEmpty &&
-                                      (employee['job_title'] ?? '')
-                                          .toString()
-                                          .trim()
-                                          .isNotEmpty &&
-                                      (employee['national_id'] ?? '')
-                                          .toString()
-                                          .trim()
-                                          .isNotEmpty &&
-                                      employee['department_id'] != null &&
-                                      employee['shift_id'] != null;
-
-                              if (isEmployeeComplete) {
-                                goTo(HomePage(initialIndex: 0));
                               } else {
-                                goTo(AddEmployerView());
+                                // الموظف لديه سجل بالفعل
+                                goTo(HomePage(initialIndex: 0));
                               }
+
                             } catch (e) {
                               if (!context.mounted) return;
 
@@ -242,7 +199,7 @@ class _LoginViewState extends State<LoginView> {
                         },
                         builder: (context, state) {
                           if (state is StateLoginLoading) {
-                            return Center(
+                            return const Center(
                               child: CircularProgressIndicator(),
                             );
                           }

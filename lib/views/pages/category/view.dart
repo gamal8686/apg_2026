@@ -11,6 +11,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/components/app_admin_card.dart';
+import '../../../core/logic/shared_preferences.dart';
 import '../employers/edite/view.dart';
 
 class CategoryPage extends StatefulWidget {
@@ -201,7 +202,11 @@ class _CategoryPageState extends State<CategoryPage> {
                         GestureDetector(
                           onTap: () async {
                             await Supabase.instance.client.auth.signOut();
+
+                            await CashHelper.logeOut();
+
                             if (!context.mounted) return;
+
                             goTo(LoginView(), canPop: false);
                           },
                           child: AppBack(

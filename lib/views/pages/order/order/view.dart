@@ -31,9 +31,7 @@ class OrderPage extends StatelessWidget {
                 pass: 'arrow-left.svg',
                 onTap: () => Navigator.pop(context),
               ),
-              actions: [
-                AppLightDark(),
-              ],
+
               title: Text(
                 'التعليمات',
                 style: TextStyle(
@@ -82,16 +80,14 @@ class OrderPage extends StatelessWidget {
                 final companyOrders =
                 List<OrderModel>.from(cubit.generalOrders);
 
-                final departmentOrders = <OrderModel>[
-                  ...cubit.departmentOrders,
-                  ...cubit.shiftOrders,
-                ];
+                final employeeOrders =
+                List<OrderModel>.from(cubit.employeeOrders);
 
                 final doctorOrders =
                 List<OrderModel>.from(cubit.doctorOrders);
 
                 _sortOrders(companyOrders);
-                _sortOrders(departmentOrders);
+                _sortOrders(employeeOrders);
                 _sortOrders(doctorOrders);
 
                 return RefreshIndicator(
@@ -124,13 +120,12 @@ class OrderPage extends StatelessWidget {
                       SizedBox(height: 12.h),
 
                       _buildExpandableSection(
-                        title: 'تعليمات القسم والوردية',
-                        subtitle: 'التعليمات الخاصة بقسمك أو ورديتك',
-                        icon: Icons.groups_outlined,
+                        title: 'التعليمات الخاصة',
+                        subtitle: 'التعليمات الموجهة إليك من مدير الوردية',
+                        icon: Icons.person_pin_outlined,
                         color: const Color(0xff83A8D0),
-                        orders: departmentOrders,
-                        emptyMessage:
-                        'لا توجد تعليمات تخص القسم أو الوردية',
+                        orders: employeeOrders,
+                        emptyMessage: 'لا توجد تعليمات خاصة موجهة إليك',
                       ),
 
                       SizedBox(height: 12.h),
