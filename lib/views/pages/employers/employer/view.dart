@@ -82,13 +82,11 @@ class _EmployerViewState extends State<EmployerView> {
         builder: (context) {
           return Scaffold(
             appBar: AppBar(
-              automaticallyImplyLeading: !widget.fromDoctor,
+              automaticallyImplyLeading: false,
               leading: widget.fromDoctor
                   ? IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                ),
+                icon: const Icon(Icons.arrow_back_ios_new_rounded),
                 color: Colors.black87,
               )
                   : null,
@@ -118,7 +116,7 @@ class _EmployerViewState extends State<EmployerView> {
                       SizedBox(height: 10.h),
 
                       AppSearch(
-                        labelText: ' ابحث بالرقم الوظيفي',
+                        labelText: 'البحث بالرقم الوظيفى او الاسم',
                         onChanged: (value) {
                           cubit.searchEmployee(value);
                         },

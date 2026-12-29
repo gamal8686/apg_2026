@@ -27,10 +27,7 @@ class OrderPage extends StatelessWidget {
           return Scaffold(
             backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             appBar: AppBar(
-              leading: AppBack(
-                pass: 'arrow-left.svg',
-                onTap: () => Navigator.pop(context),
-              ),
+              automaticallyImplyLeading: false,
 
               title: Text(
                 'التعليمات',
