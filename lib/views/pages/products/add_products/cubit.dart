@@ -108,12 +108,26 @@ class AddProductsCubit extends Cubit<AddProductsState> {
       showMessage('تم إضافة الصنف بنجاح');
 
     } catch (e) {
-      print('ADD PRODUCT ERROR: $e');
+      debugPrint('ADD PRODUCT ERROR: $e');
+
+      bool isUnauthorized = false;
+
+      if (e is PostgrestException) {
+        isUnauthorized =
+            e.code == '42501' ||
+                e.message.toLowerCase().contains('row-level security') ||
+                e.message.toLowerCase().contains('permission denied');
+      }
+
+      if (isUnauthorized) {
+        emit(AddProductsUnauthorizedState());
+        return;
+      }
 
       emit(AddProductsErrorState(e.toString()));
 
       showMessage(
-        'حدث خطأ أثناء إضافة الصنف: $e',
+        'حدث خطأ أثناء إضافة الصنف',
         isError: true,
       );
     }

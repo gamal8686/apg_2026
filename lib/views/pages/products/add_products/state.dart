@@ -6,3 +6,5 @@ class AddProductsErrorState extends AddProductsState {
   final String error;
   AddProductsErrorState(this.error);
 }
+
+class AddProductsUnauthorizedState extends AddProductsState {}
