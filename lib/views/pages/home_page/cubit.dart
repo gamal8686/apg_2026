@@ -1,21 +1,17 @@
-
-import 'package:company_apg_2026/views/pages/home_page/state.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../car/car/view.dart';
-import '../category/view.dart';
 import '../employers/employer/view.dart';
 import '../order/order/view.dart';
 import '../order/order_type/view.dart';
 import '../products/product/view.dart';
-
+import '../category/view.dart' as category;
 class HomepageCubit extends Cubit<HomePageState> {
   HomepageCubit({this.initialIndex = 0})
-      : currentIndex = 0,
-        super(HomePageInitialState()) {
+    : currentIndex = 0,
+      super(HomePageInitialState()) {
     loadAccess();
   }
 
@@ -26,8 +22,25 @@ class HomepageCubit extends Cubit<HomePageState> {
   bool isFullAccess = false;
   bool canSendInstructions = false;
 
+  // الأقسام المسموح لها بإرسال التعليمات.
+  static const Set<int> instructionSenderDepartmentIds = {
+    14, // مهندسين
+    15, // مدير وردية ب
+    16, // مدير وردية أ
+    17, // مدير وردية ج
+    18, // مدير وردية د
+    19, // رئيس قطاع الإنتاج
+    20, // رئيس القطاع الإداري
+    21, // رئيس قطاع المخازن
+    22, // رئيس قطاع الأمن الإداري
+    23, // رئيس قطاع الجراج
+    24, // رئيس قطاع الأمن الصناعي
+    25, // رئيس قطاع الصيانة
+    26, // رئيس قطاع الجودة
+  };
+
   final List<Model> list = [
-    Model(CategoryPage()),
+    Model(category.CategoryPage()),
     Model(ProductPage()),
     Model(CarView()),
     Model(EmployerView()),
@@ -37,7 +50,13 @@ class HomepageCubit extends Cubit<HomePageState> {
 
   List<int> get visiblePageIndices {
     if (isFullAccess) {
-      return [0, 1, 2, 3, 4];
+      final pages = [0, 1, 2, 3, 4];
+
+      if (canSendInstructions) {
+        pages.add(5);
+      }
+
+      return pages;
     }
 
     final pages = [0, 3, 4];
@@ -75,8 +94,10 @@ class HomepageCubit extends Cubit<HomePageState> {
         employee?['department_id']?.toString() ?? '',
       );
 
-      // الأقسام المسموح لها بإرسال التعليمات.
-      canSendInstructions = [12, 13, 14].contains(departmentId);
+      // صلاحية إرسال التعليمات للمديرين ورؤساء القطاعات والمهندسين.
+      canSendInstructions =
+          departmentId != null &&
+          instructionSenderDepartmentIds.contains(departmentId);
 
       // المنتج النهائي له كل الصلاحيات.
       if (departmentId == 1) {
@@ -133,4 +154,20 @@ class Model {
   final Widget page;
 
   Model(this.page);
+}
+
+abstract class HomePageState {}
+
+class HomePageInitialState extends HomePageState {}
+
+class HomePageLoadingState extends HomePageState {}
+
+class HomePageSuccessState extends HomePageState {}
+
+class HomePageChangeBottomNavState extends HomePageState {}
+
+class HomePageErrorState extends HomePageState {
+  final String error;
+
+  HomePageErrorState(this.error);
 }

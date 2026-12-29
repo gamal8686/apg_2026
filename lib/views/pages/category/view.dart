@@ -1,4 +1,3 @@
-
 import 'package:company_apg_2026/core/components/app_back.dart';
 import 'package:company_apg_2026/core/components/app_image.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
@@ -11,7 +10,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/components/app_admin_card.dart';
-import '../../../core/logic/shared_preferences.dart';
 import '../employers/edite/view.dart';
 
 class CategoryPage extends StatefulWidget {
@@ -22,10 +20,6 @@ class CategoryPage extends StatefulWidget {
 }
 
 class _CategoryPageState extends State<CategoryPage> {
-  static const Color primaryColor = Color(0xff80634F);
-  static const Color goldColor = Color(0xffC49A55);
-  static const Color backgroundColor = Color(0xffFCFAF7);
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -33,309 +27,155 @@ class _CategoryPageState extends State<CategoryPage> {
       child: Builder(
         builder: (context) {
           final cubit = context.watch<CategoryCubit>();
-          final bool isFullAccess = cubit.isFullAccess;
-
-          final departmentId = int.tryParse(
-            cubit.userData?['department_id']?.toString() ?? '',
-          );
-
-          final bool canSendInstructions =
-          [12, 13, 14].contains(departmentId);
-
-          final List<_DashboardItem> items = [
-            if (isFullAccess)
-              _DashboardItem(
-                title: 'الإنتاج التام',
-                subtitle: 'عرض الزجاجات والعبوات وأماكن تخزينها',
-                path: 'box_admin.png',
-                count: '${cubit.productCount}',
-                pageIndex: 1,
-              ),
-            _DashboardItem(
-              title: 'العاملين',
-              subtitle: 'بيانات العاملين ومتابعة شؤونهم',
-              path: 'under_ review.png',
-              count: '${cubit.employeesCount}',
-              pageIndex: 3,
-            ),
-            if (isFullAccess)
-              _DashboardItem(
-                title: 'سيارات التحميل',
-                subtitle: 'متابعة سيارات التحميل والشحنات',
-                path: 'car_car.png',
-                count: '${cubit.carCount}',
-                pageIndex: 2,
-              ),
-            _DashboardItem(
-              title: 'التعليمات',
-              subtitle: 'تعليمات الإدارة والتعليمات الخاصة بك',
-              path: 'sheet.png',
-              count: '${cubit.ordersCount}',
-              pageIndex: 4,
-            ),
-            if (canSendInstructions)
-              const _DashboardItem(
-                title: 'إرسال تعليمات',
-                subtitle: 'إرسال تعليمات عامة أو خاصة للعاملين',
-                path: 'sheet.png',
-                count: 'إرسال',
-                pageIndex: 5,
-              ),
-          ];
-
           return Scaffold(
-            backgroundColor: backgroundColor,
             body: SafeArea(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(16.w, 15.h, 16.w, 25.h),
+                padding: EdgeInsets.all(15.h),
+
                 children: [
-                  // بيانات الموظف
-                  Container(
-                    padding: EdgeInsets.all(13.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(22.r),
-                      border: Border.all(
-                        color: const Color(0xffEEE8E2),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        GestureDetector(
+                  Row(
+                    children: [
+                      ClipOval(
+                        child: GestureDetector(
                           onTap: () {
-                            final userData = cubit.userData;
-
-                            if (userData == null || userData['id'] == null) {
-                              showMessage('بيانات الموظف غير متاحة حاليًا');
-                              return;
-                            }
-
                             goTo(
                               EditeEmployerView(
-                                employeeId: userData['id'],
+                                employeeId: cubit.userData!['id'],
                               ),
                             );
                           },
-                          child: SizedBox(
-                            width: 67.w,
-                            height: 67.h,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                ClipOval(
-                                  child: cubit.userData?['image'] != null &&
-                                      cubit.userData!['image']
-                                          .toString()
-                                          .isNotEmpty
-                                      ? AppImage(
-                                    path: cubit.userData!['image'],
-                                    width: 67.w,
-                                    height: 67.h,
-                                  )
-                                      : Container(
-                                    color: const Color(0xffF3ECE6),
-                                    child: Icon(
-                                      Icons.person,
-                                      size: 38.sp,
-                                      color: primaryColor,
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: 0,
-                                  right: 0,
-                                  child: Container(
-                                    width: 22.w,
-                                    height: 22.h,
-                                    decoration: BoxDecoration(
-                                      color: goldColor,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      Icons.edit,
-                                      size: 11.sp,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          child: AppImage(
+                            path: cubit.userData?['image'] ?? '',
+                            height: 70.h,
+                            width: 70.w,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 10.w),
+                      Column(
+                        children: [
+                          Text(
+                            cubit.userData?['name'] ?? 'موظف جديد',
+                            textAlign: TextAlign.center,
+
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 20.sp,
+                              fontFamily: 'Cairo',
+                              color: Color(0xff292D32),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.clip,
+                          ),
+                          SizedBox(width: 15.h),
+
+                          Text(
+                            cubit.userData?['job_title'] ?? '',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15.sp,
+                              fontFamily: 'Cairo',
+                              color: Color(0xff292D32),
                             ),
                           ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                cubit.userData?['name']?.toString() ??
-                                    'موظف جديد',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: 'Cairo',
-                                  fontSize: 17.sp,
-                                  fontWeight: FontWeight.w900,
-                                  color: const Color(0xff292D32),
-                                ),
-                              ),
-                              SizedBox(height: 3.h),
-                              Text(
-                                cubit.userData?['job_title']?.toString() ?? '',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontFamily: 'Cairo',
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xff8A817A),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(width: 5.w),
-                        GestureDetector(
-                          onTap: () async {
-                            await Supabase.instance.client.auth.signOut();
-
-                            await CashHelper.logeOut();
-
-                            if (!context.mounted) return;
-
-                            goTo(LoginView(), canPop: false);
-                          },
-                          child: AppBack(
-                            pass: 'logout.svg',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: 25.h),
-
-                  // الترحيب
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 18.w,
-                      vertical: 21.h,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22.r),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                        colors: [
-                          Color(0xff80634F),
-                          Color(0xffA68A73),
                         ],
                       ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'مرحباً بك',
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 23.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(height: 5.h),
-                        Text(
-                          'الشركة العربية للزجاج الدوائي',
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(height: 7.h),
-                        Text(
-                          'إدارة ومتابعة أعمال الشركة بكفاءة',
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 12.sp,
-                            color: Colors.white.withValues(alpha: 0.85),
-                          ),
-                        ),
-                      ],
+                      Spacer(),
+                      AppBack(
+                        pass: 'logout.svg',
+                        onTap: () async {
+                          await Supabase.instance.client.auth.signOut();
+
+                          goTo(LoginView(), canPop: false);
+                        },
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 30.h),
+                  Text(
+                    'اهلا بكم في الشركة العربية للزجاج الدوائى',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18.sp,
+                      fontFamily: 'Cairo',
+                      color: Theme.of(context).primaryColor,
                     ),
                   ),
-
-                  SizedBox(height: 25.h),
-
-                  // عنوان الخدمات
+                  SizedBox(height: 15.h),
+                  Text(
+                    'اداره الانتاج والمخزون بكفاءه',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18.sp,
+                      fontFamily: 'Cairo',
+                      color: Theme.of(context).primaryColor.withValues(alpha: 0.70),
+                    ),
+                  ),
+                  SizedBox(height: 15.h),
                   Row(
                     children: [
-                      Container(
-                        width: 4.w,
-                        height: 25.h,
-                        decoration: BoxDecoration(
-                          color: goldColor,
-                          borderRadius: BorderRadius.circular(5.r),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            goTo(HomePage(initialIndex: 1));
+                          },
+                          child: AppParsonCard(
+                            title: 'الانتاج التام',
+                            subtitle: '     عرض كل الزجاجات \n     والعبوات واماكنها',
+                            path: 'box_admin.png',
+                            count:'${cubit.productCount} ',
+                          ),
                         ),
                       ),
-                      SizedBox(width: 9.w),
-                      Text(
-                        'الخدمات والأقسام',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 19.sp,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xff44372F),
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        '${items.length} خدمات',
-                        style: TextStyle(
-                          fontFamily: 'Cairo',
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xff9A8D82),
+                      SizedBox(width: 5.w),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            goTo(HomePage(initialIndex: 3));
+                          },
+                          child: AppParsonCard(
+                            title: 'العاملين',
+                            subtitle: 'تحديث عدد العاملين:\n      لهذا اليوم',
+                            path: 'under_ review.png',
+                            count: ' ${cubit.employeesCount}',
+                          ),
                         ),
                       ),
                     ],
                   ),
-
-                  SizedBox(height: 15.h),
-
-                  // شبكة مرنة: كارتين في كل صف
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: items.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12.w,
-                      mainAxisSpacing: 14.h,
-                      mainAxisExtent: 225.h,
-                    ),
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-
-                      return GestureDetector(
-                        onTap: () {
-                          goTo(HomePage(initialIndex: item.pageIndex));
-                        },
-                        child: AppParsonCard(
-                          title: item.title,
-                          subtitle: item.subtitle,
-                          path: item.path,
-                          count: item.count,
+                  SizedBox(height: 5.h),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            goTo(HomePage(initialIndex: 2));
+                          },
+                          child: AppParsonCard(
+                            title: 'سيارات التحميل',
+                            subtitle: 'مواعيد الشحنات \nالقادمه وتفاصيلها',
+                            path: 'car_car.png',
+                            count: '${cubit.carCount}',
+                          ),
                         ),
-                      );
-                    },
+                      ),
+                      SizedBox(width: 5.w),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            goTo(HomePage(initialIndex: 4));
+                          },
+                          child: AppParsonCard(
+                            title: 'التعليمات',
+                            subtitle: 'اطلع علي تعليماتك\n او تعليمات المدير',
+                            path: 'sheet.png',
+                            count: '${cubit.ordersCount}',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -345,20 +185,4 @@ class _CategoryPageState extends State<CategoryPage> {
       ),
     );
   }
-}
-
-class _DashboardItem {
-  final String title;
-  final String subtitle;
-  final String path;
-  final String count;
-  final int pageIndex;
-
-  const _DashboardItem({
-    required this.title,
-    required this.subtitle,
-    required this.path,
-    required this.count,
-    required this.pageIndex,
-  });
 }

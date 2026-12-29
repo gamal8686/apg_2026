@@ -160,19 +160,22 @@ class _LoginViewState extends State<LoginView> {
                               }
 
                               // التحقق من حساب الموظف
+                              // التحقق من حساب الموظف
                               final employee = await supabase
                                   .from('employees')
-                                  .select('id')
+                                  .select('employee_number')
                                   .eq('user_id', userId)
                                   .maybeSingle();
 
                               if (!context.mounted) return;
 
-                              if (employee == null) {
-                                // لا يوجد سجل للموظف حتى الآن
+                              if (employee == null ||
+                                  employee['employee_number'] == null ||
+                                  employee['employee_number'].toString().trim().isEmpty) {
+                                // حساب جديد لم يستكمل بياناته
                                 goTo(AddEmployerView());
                               } else {
-                                // الموظف لديه سجل بالفعل
+                                // موظف مكتمل البيانات
                                 goTo(HomePage(initialIndex: 0));
                               }
 

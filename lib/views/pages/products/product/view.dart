@@ -16,6 +16,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/components/app_container_par.dart';
 import '../../../../core/components/app_light_dark.dart';
 import '../add_products/view.dart';
+import '../items_management/view.dart';
 import 'app_product.dart';
 
 class ProductPage extends StatefulWidget {
@@ -63,7 +64,35 @@ class _ProductPageState extends State<ProductPage> {
               backgroundColor:
               Theme.of(context).scaffoldBackgroundColor,
               appBar: AppBar(
-                actions: [AppLightDark()],
+                leading: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+
+                    IconButton(
+                      onPressed: () async {
+                        final result = await Navigator.push<bool>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const AddProductView(),
+                          ),
+                        );
+
+                        if (!mounted) return;
+
+                        if (result == true) {
+                          await context.read<ProductCubit>().getProduct();
+                        }
+                      },
+                      icon: Icon(
+                        Icons.add_circle_outline,
+                        color: Theme.of(context).primaryColor,
+                        size: 25.sp,
+                      ),
+                      tooltip: 'إضافة نوع زجاج',
+                    ),
+                  ],
+                ),
+
                 title: Text(
                   'إدارة الإنتاج',
                   style: TextStyle(
@@ -137,7 +166,7 @@ class _ProductPageState extends State<ProductPage> {
                             },
                             onPressed: () {},
                             labelText:
-                            'ابحث عن منتج أو زجاج أو عبوة',
+                            '   البحث بحجم الزجاجة',
                           ),
                         ],
                       ),
@@ -213,6 +242,25 @@ class _ProductPageState extends State<ProductPage> {
                                 child: Material(
                                   color: Colors.transparent,
                                   child: InkWell(
+                                    onLongPress: () {
+                                      if (dataProduct.id == null || dataProduct.id!.isEmpty) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('رقم المنتج غير موجود'),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => ItemsManagementView(
+                                            productId: dataProduct.id!,
+                                          ),
+                                        ),
+                                      );
+                                    },
                                     borderRadius: BorderRadius.circular(14.r),
                                     onTap: () {
                                       if (dataProduct.id == null || dataProduct.id!.isEmpty) {
@@ -251,22 +299,7 @@ class _ProductPageState extends State<ProductPage> {
                   ],
                 ),
               ),
-              floatingActionButton: AppAdmin(
-                onTap: () async {
-                  final result = await Navigator.push<bool>(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const AddProductView(),
-                    ),
-                  );
 
-                  if (!mounted) return;
-
-                  if (result == true) {
-                    await context.read<ProductCubit>().getProduct();
-                  }
-                },
-              ),
             ),
           );
         },

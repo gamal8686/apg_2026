@@ -26,15 +26,10 @@ class AppProduct extends StatelessWidget {
   static const Color background = Color(0xffF5F3F0);
 
   String _formatNumber(num? value) {
-    if (value == null) return '0';
+    if (value == null) return '0.00';
 
-    if (value % 1 == 0) {
-      return value.toInt().toString();
-    }
-
-    return value.toString();
+    return value.toStringAsFixed(2);
   }
-
   @override
   Widget build(BuildContext context) {
     return Container(

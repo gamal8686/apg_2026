@@ -19,7 +19,6 @@ class CategoryCubit extends Cubit<CategoryState> {
 
   Map<String, dynamic>? userData;
 
-  // المنتج النهائي فقط له صلاحية كاملة.
   bool get isFullAccess {
     final departmentId = int.tryParse(
       userData?['department_id']?.toString() ?? '',
@@ -29,28 +28,46 @@ class CategoryCubit extends Cubit<CategoryState> {
   }
 
   Future<void> init() async {
+    if (isClosed) return;
+
     try {
       emit(CategoryLoadingState());
 
       await getUserData();
+      if (isClosed) return;
 
       if (userData == null) {
         throw Exception('لم يتم العثور على بيانات الموظف');
       }
 
       await getEmployeesCount();
-      await getOrdersCount();
+      if (isClosed) return;
 
-      // لا نحمل بيانات الإنتاج والسيارات للأقسام المحدودة.
+      await getOrdersCount();
+      if (isClosed) return;
+
       if (isFullAccess) {
         await getProductCount();
+        if (isClosed) return;
+
         await getCarCount();
+        if (isClosed) return;
       }
 
       emit(CategorySuccessState());
-    } catch (e) {
+
+      debugPrint('CATEGORY INIT SUCCESS');
+      debugPrint('EMPLOYEES COUNT: $employeesCount');
+      debugPrint('ORDERS COUNT: $ordersCount');
+      debugPrint('PRODUCT COUNT: $productCount');
+      debugPrint('CAR COUNT: $carCount');
+    } catch (e, stackTrace) {
       debugPrint('CATEGORY INIT ERROR: $e');
-      emit(CategoryErrorState(e.toString()));
+      debugPrint('$stackTrace');
+
+      if (!isClosed) {
+        emit(CategoryErrorState(e.toString()));
+      }
     }
   }
 
@@ -63,21 +80,27 @@ class CategoryCubit extends Cubit<CategoryState> {
 
     final response = await supabase
         .from('employees')
-        .select()
+        .select('*, departments(name)')
         .eq('user_id', user.id)
         .maybeSingle();
+
+    if (isClosed) return;
 
     if (response == null) {
       throw Exception('سجل الموظف غير موجود');
     }
 
+    final imageUrl = await createStorageImageUrl(
+      client: supabase,
+      value: response['image']?.toString(),
+      bucket: 'employees',
+    );
+
+    if (isClosed) return;
+
     userData = {
       ...response,
-      'image': await createStorageImageUrl(
-        client: supabase,
-        value: response['image']?.toString(),
-        bucket: 'employees',
-      ),
+      'image': imageUrl,
     };
 
     debugPrint('EMPLOYEE DEPARTMENT ID: ${userData?['department_id']}');
@@ -85,56 +108,44 @@ class CategoryCubit extends Cubit<CategoryState> {
   }
 
   Future<void> getEmployeesCount() async {
-    try {
-      final response = await supabase
-          .from('employees')
-          .select('id');
+    final response = await supabase
+        .from('employees')
+        .select('id');
 
-      employeesCount = (response as List).length;
-    } catch (e) {
-      debugPrint('GET EMPLOYEES COUNT ERROR: $e');
-      rethrow;
-    }
+    if (isClosed) return;
+
+    employeesCount = (response as List).length;
   }
 
   Future<void> getOrdersCount() async {
-    try {
-      final response = await supabase
-          .from('orders')
-          .select('id');
+    final response = await supabase
+        .from('orders')
+        .select('id');
 
-      ordersCount = (response as List).length;
-    } catch (e) {
-      debugPrint('GET ORDERS COUNT ERROR: $e');
-      rethrow;
-    }
+    if (isClosed) return;
+
+    ordersCount = (response as List).length;
   }
 
   Future<void> getProductCount() async {
-    try {
-      final response = await supabase
-          .from('glass_products')
-          .select('id');
+    final response = await supabase
+        .from('glass_products')
+        .select('id');
 
-      productCount = (response as List).length;
-    } catch (e) {
-      debugPrint('GET PRODUCT COUNT ERROR: $e');
-      rethrow;
-    }
+    if (isClosed) return;
+
+    productCount = (response as List).length;
   }
 
   Future<void> getCarCount() async {
-    try {
-      final count = await supabase
-          .from('car')
-          .count(CountOption.exact);
+    final count = await supabase
+        .from('car')
+        .count(CountOption.exact);
 
-      carCount = count;
+    if (isClosed) return;
 
-      debugPrint('CATEGORY CAR COUNT FROM SUPABASE: $carCount');
-    } catch (e) {
-      debugPrint('GET CAR COUNT ERROR: $e');
-      rethrow;
-    }
+    carCount = count;
+
+    debugPrint('CATEGORY CAR COUNT FROM SUPABASE: $carCount');
   }
 }
