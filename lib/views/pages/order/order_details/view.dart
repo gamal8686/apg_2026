@@ -22,7 +22,7 @@ class OrderDetails extends StatelessWidget {
             goTo(HomePage(initialIndex: 4,));
           },
         ),
-        actions: [AppLightDark()],
+
         title: Text(
           'تفاصيل التعليمات',
           style: TextStyle(

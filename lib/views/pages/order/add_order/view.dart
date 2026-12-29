@@ -86,7 +86,7 @@ class _AddOrderViewState extends State<AddOrderView> {
     }
   }
 
-  Future<String> getSenderName() async {
+  Future<Map<String, String>> getSenderDetails() async {
     final user = supabase.auth.currentUser;
 
     if (user == null) {
@@ -103,7 +103,10 @@ class _AddOrderViewState extends State<AddOrderView> {
     final doctorName = doctorData?['name']?.toString().trim();
 
     if (doctorName != null && doctorName.isNotEmpty) {
-      return doctorName;
+      return {
+        'name': doctorName,
+        'type': 'doctor',
+      };
     }
 
     // ثانياً: التحقق من حساب الموظف.
@@ -116,7 +119,10 @@ class _AddOrderViewState extends State<AddOrderView> {
     final employeeName = employeeData?['name']?.toString().trim();
 
     if (employeeName != null && employeeName.isNotEmpty) {
-      return employeeName;
+      return {
+        'name': employeeName,
+        'type': 'employee',
+      };
     }
 
     throw Exception('لم يتم العثور على اسم صاحب الحساب الحالي');
@@ -125,12 +131,15 @@ class _AddOrderViewState extends State<AddOrderView> {
   Future<void> publishOrder() async {
     if (!fromKey.currentState!.validate()) return;
 
-    if (isEmployeeMessage && widget.employeeId == null) return;
+    if (isPublishing) return;
 
     setState(() => isPublishing = true);
 
     try {
-      final senderName = await getSenderName();
+      final senderDetails = await getSenderDetails();
+
+      final senderName = senderDetails['name']!;
+      final senderType = senderDetails['type']!;
 
       String targetType;
       int? departmentId;
@@ -152,11 +161,18 @@ class _AddOrderViewState extends State<AddOrderView> {
         'title': instructionTitleController.text.trim(),
         'content': instructionContentController.text.trim(),
         'text': senderName,
+        'sender_type': senderType,
         'target_type': targetType,
         'department_id': departmentId,
         'shift_id': shiftId,
         'employee_id': employeeId,
       };
+
+      debugPrint('========== PUBLISH ORDER ==========');
+      debugPrint('SENDER NAME: $senderName');
+      debugPrint('SENDER TYPE: $senderType');
+      debugPrint('TARGET TYPE: $targetType');
+      debugPrint('EMPLOYEE ID: $employeeId');
 
       await supabase.from('orders').insert(data);
 
@@ -171,6 +187,8 @@ class _AddOrderViewState extends State<AddOrderView> {
 
       Navigator.pop(context);
     } catch (e) {
+      debugPrint('PUBLISH ORDER ERROR: $e');
+
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(

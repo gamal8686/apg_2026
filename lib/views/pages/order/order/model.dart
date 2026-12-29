@@ -5,6 +5,7 @@ class OrderModel {
   final int? departmentId;
   final int? employeeId;
   final String targetType;
+  final String senderType;
   final String title;
   final String text;
   final String? content;
@@ -17,6 +18,7 @@ class OrderModel {
     this.departmentId,
     this.employeeId,
     required this.targetType,
+    this.senderType = '',
     required this.title,
     required this.text,
     this.content,
@@ -31,6 +33,7 @@ class OrderModel {
       departmentId: (json['department_id'] as num?)?.toInt(),
       employeeId: (json['employee_id'] as num?)?.toInt(),
       targetType: json['target_type']?.toString() ?? 'shift',
+      senderType: json['sender_type']?.toString().trim().toLowerCase() ?? '',
       title: json['title']?.toString() ?? '',
       text: json['text']?.toString() ?? '',
       content: json['content']?.toString(),
