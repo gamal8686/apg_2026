@@ -70,12 +70,12 @@ class _CategoryPageState extends State<CategoryPage> {
                           SizedBox(width: 15.h),
 
                           Text(
-                            cubit.userData?['job_title'] ?? '',
+                            cubit.userData?['departments']?['name'] ?? 'غير محدد',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 15.sp,
                               fontFamily: 'Cairo',
-                              color: Color(0xff292D32),
+                              color: const Color(0xff292D32),
                             ),
                           ),
                         ],

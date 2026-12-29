@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
+import 'package:url_launcher/url_launcher.dart';
 import 'package:company_apg_2026/core/components/app_search.dart';
 import 'package:company_apg_2026/views/pages/order/add_order/view.dart';
 
@@ -163,12 +163,82 @@ class SalaryDoctorView extends StatelessWidget {
                                         ),
                                       ),
                                       SizedBox(height: 5.h),
-                                      Text(
-                                        'الهاتف: ${employee['phone']}',
-                                        style: TextStyle(
-                                          fontFamily: 'Cairo',
-                                          fontSize: 13.sp,
-                                          color: const Color(0xff806044),
+                                      InkWell(
+                                        onTap: () async {
+                                          final phone = employee['phone']?.toString().trim() ?? '';
+
+                                          if (phone.isEmpty) {
+                                            showMessage('رقم الهاتف غير متوفر');
+                                            return;
+                                          }
+
+                                          final cleanPhone = phone.replaceAll(RegExp(r'\s+'), '');
+
+                                          final uri = Uri(
+                                            scheme: 'tel',
+                                            path: cleanPhone,
+                                          );
+
+                                          if (await canLaunchUrl(uri)) {
+                                            await launchUrl(
+                                              uri,
+                                              mode: LaunchMode.externalApplication,
+                                            );
+                                          } else {
+                                            showMessage('تعذر فتح تطبيق الاتصال');
+                                          }
+                                        },
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+
+                                            InkWell(
+                                              onTap: () async {
+                                                final phone = employee['phone']?.toString().trim() ?? '';
+
+                                                if (phone.isEmpty) {
+                                                  showMessage('رقم الهاتف غير متوفر');
+                                                  return;
+                                                }
+
+                                                final cleanPhone = phone.replaceAll(RegExp(r'\s+'), '');
+                                                final uri = Uri(scheme: 'tel', path: cleanPhone);
+
+                                                if (await canLaunchUrl(uri)) {
+                                                  await launchUrl(
+                                                    uri,
+                                                    mode: LaunchMode.externalApplication,
+                                                  );
+                                                } else {
+                                                  showMessage('تعذر فتح تطبيق الاتصال');
+                                                }
+                                              },
+                                              borderRadius: BorderRadius.circular(8.r),
+                                              child: Padding(
+                                                padding: EdgeInsets.symmetric(vertical: 3.h),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Icon(
+                                                      Icons.call_rounded,
+                                                      color: const Color(0xff39734A),
+                                                      size: 23.sp,
+                                                    ),
+                                                    SizedBox(width: 8.w),
+                                                    Text(
+                                                      employee['phone']?.toString() ?? 'غير متوفر',
+                                                      style: TextStyle(
+                                                        fontFamily: 'Cairo',
+                                                        fontSize: 15.sp,
+                                                        fontWeight: FontWeight.bold,
+                                                        color: const Color(0xff39734A),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ],

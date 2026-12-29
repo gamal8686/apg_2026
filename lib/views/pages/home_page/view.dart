@@ -1,4 +1,3 @@
-
 import 'package:company_apg_2026/views/pages/home_page/cubit.dart';
 import 'package:company_apg_2026/views/pages/home_page/home_nav_cubit.dart';
 import 'package:flutter/material.dart';
@@ -10,10 +9,7 @@ import '../../../core/components/app_image.dart';
 class HomePage extends StatelessWidget {
   final int initialIndex;
 
-  const HomePage({
-    super.key,
-    this.initialIndex = 0,
-  });
+  const HomePage({super.key, this.initialIndex = 0});
 
   static const Color primary = Color(0xff80634F);
   static const Color gold = Color(0xffC49A55);
@@ -23,14 +19,8 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (_) => HomepageCubit(
-            initialIndex: initialIndex,
-          ),
-        ),
-        BlocProvider(
-          create: (_) => HomeNavCubit(),
-        ),
+        BlocProvider(create: (_) => HomepageCubit(initialIndex: initialIndex)),
+        BlocProvider(create: (_) => HomeNavCubit()),
       ],
       child: Builder(
         builder: (context) {
@@ -44,34 +34,35 @@ class HomePage extends StatelessWidget {
             child: Scaffold(
               extendBody: true,
               backgroundColor: primary,
-              body: Container(
-                color: background,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 350),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0.04, 0),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
+              body: !cubit.isAccessLoaded
+                  ? const Center(child: CircularProgressIndicator(color: gold))
+                  : Container(
+                      color: background,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 350),
+                        switchInCurve: Curves.easeOutCubic,
+                        switchOutCurve: Curves.easeInCubic,
+                        transitionBuilder: (child, animation) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0.04, 0),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: KeyedSubtree(
+                          key: ValueKey(cubit.currentIndex),
+                          child: cubit.list[cubit.currentIndex].page,
+                        ),
                       ),
-                    );
-                  },
-                  child: KeyedSubtree(
-                    key: ValueKey(cubit.currentIndex),
-                    child: cubit.list[cubit.currentIndex].page,
-                  ),
-                ),
-              ),
-              bottomNavigationBar: _bottomNavigationBar(
-                context,
-                cubit,
-              ),
+                    ),
+              bottomNavigationBar: cubit.isAccessLoaded
+                  ? _bottomNavigationBar(context, cubit)
+                  : null,
             ),
           );
         },
@@ -79,23 +70,13 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _bottomNavigationBar(
-      BuildContext context,
-      HomepageCubit cubit,
-      ) {
+  Widget _bottomNavigationBar(BuildContext context, HomepageCubit cubit) {
     return Container(
       decoration: const BoxDecoration(
         color: primary,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: EdgeInsets.only(
-        left: 12.w,
-        right: 12.w,
-        bottom: 5.h,
-        top: 5.h,
-      ),
+      padding: EdgeInsets.only(left: 12.w, right: 12.w, bottom: 5.h, top: 5.h),
       child: BlocBuilder<HomeNavCubit, int>(
         builder: (context, state) {
           final navCubit = context.read<HomeNavCubit>();
@@ -145,10 +126,7 @@ class HomePage extends StatelessWidget {
               .toList();
 
           return Container(
-            padding: EdgeInsets.only(
-              top: 10.h,
-              bottom: 8.h,
-            ),
+            padding: EdgeInsets.only(top: 10.h, bottom: 8.h),
             decoration: BoxDecoration(
               color: primary,
               borderRadius: BorderRadius.circular(22.r),
@@ -164,142 +142,129 @@ class HomePage extends StatelessWidget {
               top: false,
               bottom: true,
               child: Row(
-                children: List.generate(
-                  items.length,
-                      (index) {
-                    final item = items[index];
+                children: List.generate(items.length, (index) {
+                  final item = items[index];
 
-                    // المقارنة برقم الصفحة الأصلي وليس ترتيب العنصر الظاهر.
-                    final selected =
-                        cubit.currentIndex == item.pageIndex;
+                  // المقارنة برقم الصفحة الأصلي وليس ترتيب العنصر الظاهر.
+                  final selected = cubit.currentIndex == item.pageIndex;
 
-                    return Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (cubit.currentIndex != item.pageIndex) {
-                            cubit.changeIndex(item.pageIndex);
-                          }
+                  return Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        if (cubit.currentIndex != item.pageIndex) {
+                          cubit.changeIndex(item.pageIndex);
+                        }
 
-                          navCubit.loadCounts();
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOutBack,
-                          margin: EdgeInsets.symmetric(
-                            horizontal: 3.w,
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            vertical: 7.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: selected
-                                ? Colors.white.withValues(alpha: 0.15)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(16.r),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Stack(
-                                clipBehavior: Clip.none,
-                                alignment: Alignment.center,
-                                children: [
-                                  AnimatedScale(
-                                    scale: selected ? 1.13 : 1,
-                                    duration: const Duration(
-                                      milliseconds: 250,
-                                    ),
-                                    child: AppImage(
-                                      path: item.image,
-                                      height: 23.h,
-                                    ),
+                        navCubit.loadCounts();
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutBack,
+                        margin: EdgeInsets.symmetric(horizontal: 3.w),
+                        padding: EdgeInsets.symmetric(vertical: 7.h),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? Colors.white.withValues(alpha: 0.15)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(16.r),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Stack(
+                              clipBehavior: Clip.none,
+                              alignment: Alignment.center,
+                              children: [
+                                AnimatedScale(
+                                  scale: selected ? 1.13 : 1,
+                                  duration: const Duration(milliseconds: 250),
+                                  child: AppImage(
+                                    path: item.image,
+                                    height: 23.h,
                                   ),
-                                  if (item.count > 0)
-                                    Positioned(
-                                      top: -10.h,
-                                      right: -12.w,
-                                      child: AnimatedScale(
-                                        scale: selected ? 1.1 : 1,
-                                        duration: const Duration(
-                                          milliseconds: 250,
+                                ),
+                                if (item.count > 0)
+                                  Positioned(
+                                    top: -10.h,
+                                    right: -12.w,
+                                    child: AnimatedScale(
+                                      scale: selected ? 1.1 : 1,
+                                      duration: const Duration(
+                                        milliseconds: 250,
+                                      ),
+                                      child: Container(
+                                        constraints: BoxConstraints(
+                                          minWidth: 17.w,
+                                          minHeight: 17.h,
                                         ),
-                                        child: Container(
-                                          constraints: BoxConstraints(
-                                            minWidth: 17.w,
-                                            minHeight: 17.h,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 4.w,
+                                          vertical: 1.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: gold,
+                                          borderRadius: BorderRadius.circular(
+                                            20.r,
                                           ),
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 4.w,
-                                            vertical: 1.h,
+                                          border: Border.all(
+                                            color: primary,
+                                            width: 1.5,
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: gold,
-                                            borderRadius:
-                                            BorderRadius.circular(20.r),
-                                            border: Border.all(
-                                              color: primary,
-                                              width: 1.5,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            item.count > 99
-                                                ? '99+'
-                                                : '${item.count}',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 9.sp,
-                                              fontWeight: FontWeight.w900,
-                                              fontFamily: 'Cairo',
-                                            ),
+                                        ),
+                                        child: Text(
+                                          item.count > 99
+                                              ? '99+'
+                                              : '${item.count}',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9.sp,
+                                            fontWeight: FontWeight.w900,
+                                            fontFamily: 'Cairo',
                                           ),
                                         ),
                                       ),
                                     ),
-                                ],
+                                  ),
+                              ],
+                            ),
+                            SizedBox(height: 5.h),
+                            AnimatedDefaultTextStyle(
+                              duration: const Duration(milliseconds: 250),
+                              style: TextStyle(
+                                fontFamily: 'Cairo',
+                                fontSize: selected ? 11.sp : 9.sp,
+                                fontWeight: selected
+                                    ? FontWeight.w900
+                                    : FontWeight.w600,
+                                color: selected
+                                    ? Colors.white
+                                    : Colors.white.withValues(alpha: 0.65),
                               ),
-                              SizedBox(height: 5.h),
-                              AnimatedDefaultTextStyle(
-                                duration: const Duration(
-                                  milliseconds: 250,
-                                ),
-                                style: TextStyle(
-                                  fontFamily: 'Cairo',
-                                  fontSize: selected ? 11.sp : 9.sp,
-                                  fontWeight: selected
-                                      ? FontWeight.w900
-                                      : FontWeight.w600,
-                                  color: selected
-                                      ? Colors.white
-                                      : Colors.white.withValues(alpha: 0.65),
-                                ),
-                                child: Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.visible,
-                                  softWrap: false,
-                                ),
+                              child: Text(
+                                item.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.visible,
+                                softWrap: false,
                               ),
-                              SizedBox(height: 5.h),
-                              AnimatedContainer(
-                                duration: const Duration(
-                                  milliseconds: 300,
-                                ),
-                                width: selected ? 20.w : 0,
-                                height: 3.h,
-                                decoration: BoxDecoration(
-                                  color: gold,
-                                  borderRadius: BorderRadius.circular(10.r),
-                                ),
+                            ),
+                            SizedBox(height: 5.h),
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              width: selected ? 20.w : 0,
+                              height: 3.h,
+                              decoration: BoxDecoration(
+                                color: gold,
+                                borderRadius: BorderRadius.circular(10.r),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                }),
               ),
             ),
           );

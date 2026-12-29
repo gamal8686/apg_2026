@@ -1,3 +1,4 @@
+
 import 'package:company_apg_2026/core/services/storage_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -42,12 +43,16 @@ class EmployerCubit extends Cubit<EmployerState> {
 
     allEmployees = await Future.wait(
       (response as List).map((e) async {
-        final employee = EmployeeModel.fromJson(Map<String, dynamic>.from(e));
+        final employee = EmployeeModel.fromJson(
+          Map<String, dynamic>.from(e),
+        );
+
         final image = await createStorageImageUrl(
           client: Supabase.instance.client,
           value: employee.image,
           bucket: 'employees',
         );
+
         return employee.copyWith(image: image);
       }),
     );
@@ -92,12 +97,16 @@ class EmployerCubit extends Cubit<EmployerState> {
 
     filteredEmployees = await Future.wait(
       (response as List).map((e) async {
-        final employee = EmployeeModel.fromJson(Map<String, dynamic>.from(e));
+        final employee = EmployeeModel.fromJson(
+          Map<String, dynamic>.from(e),
+        );
+
         final image = await createStorageImageUrl(
           client: Supabase.instance.client,
           value: employee.image,
           bucket: 'employees',
         );
+
         return employee.copyWith(image: image);
       }),
     );
