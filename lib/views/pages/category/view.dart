@@ -1,4 +1,3 @@
-
 import 'package:company_apg_2026/core/components/app_back.dart';
 import 'package:company_apg_2026/core/components/app_image.dart';
 import 'package:company_apg_2026/core/logic/helper_methods.dart';
@@ -13,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/components/app_admin_card.dart';
 import '../../../core/logic/shared_preferences.dart';
 import '../employers/edite/view.dart';
+import '../employers/employer_details/view.dart';
 
 class CategoryPage extends StatefulWidget {
   const CategoryPage({super.key});
@@ -56,8 +56,8 @@ class _CategoryPageState extends State<CategoryPage> {
             cubit.userData?['department_id']?.toString() ?? '',
           );
 
-          final bool canSendInstructions =
-          instructionSenderDepartmentIds.contains(departmentId);
+          final bool canSendInstructions = instructionSenderDepartmentIds
+              .contains(departmentId);
 
           final List<_DashboardItem> items = [
             if (isFullAccess)
@@ -112,9 +112,7 @@ class _CategoryPageState extends State<CategoryPage> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(22.r),
-                      border: Border.all(
-                        color: const Color(0xffEEE8E2),
-                      ),
+                      border: Border.all(color: const Color(0xffEEE8E2)),
                     ),
                     child: Row(
                       children: [
@@ -127,11 +125,7 @@ class _CategoryPageState extends State<CategoryPage> {
                               return;
                             }
 
-                            goTo(
-                              EditeEmployerView(
-                                employeeId: userData['id'],
-                              ),
-                            );
+                            goTo(EditeEmployerView(employeeId: userData['id']));
                           },
                           child: SizedBox(
                             width: 67.w,
@@ -140,23 +134,24 @@ class _CategoryPageState extends State<CategoryPage> {
                               fit: StackFit.expand,
                               children: [
                                 ClipOval(
-                                  child: cubit.userData?['image'] != null &&
-                                      cubit.userData!['image']
-                                          .toString()
-                                          .isNotEmpty
+                                  child:
+                                      cubit.userData?['image'] != null &&
+                                          cubit.userData!['image']
+                                              .toString()
+                                              .isNotEmpty
                                       ? AppImage(
-                                    path: cubit.userData!['image'],
-                                    width: 67.w,
-                                    height: 67.h,
-                                  )
+                                          path: cubit.userData!['image'],
+                                          width: 67.w,
+                                          height: 67.h,
+                                        )
                                       : Container(
-                                    color: const Color(0xffF3ECE6),
-                                    child: Icon(
-                                      Icons.person,
-                                      size: 38.sp,
-                                      color: primaryColor,
-                                    ),
-                                  ),
+                                          color: const Color(0xffF3ECE6),
+                                          child: Icon(
+                                            Icons.person,
+                                            size: 38.sp,
+                                            color: primaryColor,
+                                          ),
+                                        ),
                                 ),
                                 Positioned(
                                   bottom: 0,
@@ -203,11 +198,11 @@ class _CategoryPageState extends State<CategoryPage> {
                               SizedBox(height: 3.h),
                               Text(
                                 cubit.userData?['department_name']
-                                    ?.toString()
-                                    .isNotEmpty ==
-                                    true
+                                            ?.toString()
+                                            .isNotEmpty ==
+                                        true
                                     ? cubit.userData!['department_name']
-                                    .toString()
+                                          .toString()
                                     : 'بدون وظيفة محددة',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -232,9 +227,7 @@ class _CategoryPageState extends State<CategoryPage> {
 
                             goTo(LoginView(), canPop: false);
                           },
-                          child: AppBack(
-                            pass: 'logout.svg',
-                          ),
+                          child: AppBack(pass: 'logout.svg'),
                         ),
                       ],
                     ),
@@ -254,42 +247,103 @@ class _CategoryPageState extends State<CategoryPage> {
                       gradient: const LinearGradient(
                         begin: Alignment.topRight,
                         end: Alignment.bottomLeft,
-                        colors: [
-                          Color(0xff80634F),
-                          Color(0xffA68A73),
-                        ],
+                        colors: [Color(0xff80634F), Color(0xffA68A73)],
                       ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
+                      textDirection: TextDirection.ltr,
                       children: [
-                        Text(
-                          'مرحباً بك',
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 23.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(height: 5.h),
-                        Text(
-                          'الشركة العربية للزجاج الدوائي',
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                        SizedBox(height: 7.h),
-                        Text(
-                          'إدارة ومتابعة أعمال الشركة بكفاءة',
-                          style: TextStyle(
-                            fontFamily: 'Cairo',
-                            fontSize: 12.sp,
-                            color: Colors.white.withValues(alpha: 0.85),
-                          ),
+                        Row(
+                          children: [
+
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'مرحباً بك',
+                                  textAlign: TextAlign.right,
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: 23.sp,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                SizedBox(height: 5.h),
+                                Text(
+                                  'الشركة العربية للزجاج الدوائي',
+                                  textAlign: TextAlign.right,
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                SizedBox(height: 7.h),
+                                Text(
+                                  'إدارة ومتابعة أعمال الشركة بكفاءة',
+                                  textAlign: TextAlign.right,
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: 12.sp,
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                  ),
+                                ),
+                                SizedBox(height: 12.h),
+                              ],
+                            ),
+                            SizedBox(width: 25.w),
+                            // أيقونة الملف الشخصي
+                            Column(
+                              children: [
+                                Material(
+                                  color: Colors.white.withValues(alpha: 0.18),
+                                  shape: const CircleBorder(),
+                                  child: InkWell(
+                                    customBorder: const CircleBorder(),
+                                    onTap: () {
+                                      final employeeData = cubit.userData;
+
+                                      if (employeeData == null ||
+                                          employeeData['id'] == null) {
+                                        showMessage(
+                                          'بيانات الموظف غير متاحة حاليًا',
+                                        );
+                                        return;
+                                      }
+
+                                      goTo(
+                                          EmployerDetailsView(
+                                            pass: employeeData['image'] ?? '',
+                                            employeeId: employeeData['id'],
+                                          )
+                                      );
+                                    },
+                                    child: Padding(
+                                      padding: EdgeInsets.all(12.r),
+                                      child: Icon(
+                                        Icons.account_circle_outlined,
+                                        color: Colors.white,
+                                        size: 32.sp,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: 5.h),
+                                Text(
+                                  '  الملف الشخصي',
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: 11.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+
                         ),
                       ],
                     ),
